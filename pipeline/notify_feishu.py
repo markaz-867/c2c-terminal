@@ -46,18 +46,26 @@ def fmt_num(val: Any, digits: int = 2) -> str:
 
 
 def compute_sector_summary(snap: Dict[str, Any]) -> List[Dict[str, Any]]:
-    buckets: Dict[str, List[float]] = {}
+    """按赛道内唯一代码去重计算均涨跌（避免跨金属/跨子类重复标的多重计权）。"""
+    buckets: Dict[str, Dict[str, float]] = {}
     for row in snap.get("stocks", []):
         sec = row.get("sector") or "其他"
+        code = row.get("code")
         chg = row.get("chg_pct")
-        if isinstance(chg, (int, float)):
-            buckets.setdefault(sec, []).append(chg)
-    metal_chgs = [r["chg_pct"] for r in snap.get("metal", {}).get("stocks", []) if isinstance(r.get("chg_pct"), (int, float))]
-    if metal_chgs:
-        buckets["上游小金属"] = metal_chgs
+        if code and isinstance(chg, (int, float)):
+            buckets.setdefault(sec, {})[code] = chg
+    metal_map: Dict[str, float] = {}
+    for row in snap.get("metal", {}).get("stocks", []):
+        code = row.get("code")
+        chg = row.get("chg_pct")
+        if code and isinstance(chg, (int, float)):
+            metal_map[code] = chg
+    if metal_map:
+        buckets["上游小金属"] = metal_map
 
     out = []
-    for sec, vals in buckets.items():
+    for sec, code_map in buckets.items():
+        vals = list(code_map.values())
         if vals:
             out.append({"sector": sec, "avg_chg": round(sum(vals) / len(vals), 2), "n": len(vals)})
     out.sort(key=lambda x: x["avg_chg"], reverse=True)
@@ -68,6 +76,10 @@ def build_card(site_url: str) -> Dict[str, Any]:
     index = load_json(SNAPSHOT_DIR / "index.json")
     delta = load_json(SNAPSHOT_DIR / "delta_latest.json")
     latest_date = index["latest"]
+    if delta.get("asof_date") != latest_date:
+        raise RuntimeError(
+            f"delta_latest.json 日期 ({delta.get('asof_date')}) 与 index.json 最新日期 ({latest_date}) 不一致，中止推送"
+        )
     latest_meta = next((s for s in index["snapshots"] if s["date"] == latest_date), {})
     snap = load_json(SNAPSHOT_DIR / f"{latest_date}.json")
 

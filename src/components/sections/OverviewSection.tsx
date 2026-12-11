@@ -72,7 +72,7 @@ export function OverviewSection({ snapshot, indexItem, annual, diff, theme, onOp
       id: 'tbl-broad',
       label: `② 宽基+代理 (${(s?.indices.length ?? 0) + (s?.etf_proxy.length ?? 0) + upstreamRows.length})`,
       title: '② 宽基指数 + ETF 代理（15 行）',
-      note: `${intradayNote}${windowNote}｜实时 ${s?.indices.length ?? 0} 指数 + ${s?.etf_proxy.length ?? 0} ETF 代理（12-01 [L]）；IC / IM 为上游 2026-11-30 收盘层（未刷新），实时列显示 —，两组时点不调和。`,
+      note: `${intradayNote}${windowNote}｜实时 ${s?.indices.length ?? 0} 指数 + ${s?.etf_proxy.length ?? 0} ETF 代理（${s?._meta.asof_date?.slice(5) ?? '—'} [L]）；IC / IM 为上游 2026-11-30 收盘层（未刷新），实时列显示 —，两组时点不调和。`,
       rows: [...(s?.indices ?? []), ...(s?.etf_proxy ?? []), ...upstreamRows],
     },
     {

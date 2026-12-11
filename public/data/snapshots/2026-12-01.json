@@ -91,7 +91,8 @@
       "metal_etf_rows": 4,
       "metal_etf_unique": 4,
       "metal_rows_total": 53
-    }
+    },
+    "is_intraday": true
   },
   "stocks": [
     {

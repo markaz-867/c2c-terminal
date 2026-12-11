@@ -69,7 +69,7 @@ export function L2BoardsSection({ boards, ledger, snapshot, diff, active, onChan
         <div>
           <h2 className="serif text-[17px] font-bold">三 · L2 半导体八赛道深度工作台</h2>
           <p className="mt-0.5 text-[11px] text-ink-2">
-            [S] 研究快照 asof {boards._meta.ref_asof} · {VERIFIED_NOTE}。
+            [S] 研究快照 原 7 赛道 asof {boards._meta.ref_asof} / 上游小金属 asof {boards._meta.metal_asof ?? '2026-12-01'} · {VERIFIED_NOTE}。
           </p>
         </div>
         <span className="chip chip-s">懒加载 · 当前仅渲染 1 / {sectorKeys.length} 赛道</span>

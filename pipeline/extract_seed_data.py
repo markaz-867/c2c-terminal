@@ -217,7 +217,7 @@ def extract_catalysts_and_matrices(html_text: str) -> dict[str, Any]:
             color = (
                 "green" if "rv_green" in cls else
                 "red" if "rv_red" in cls else
-                "amber" if "rv_amber" in cls else "gray"
+                "amber" if ("rv_amber" in cls or "rv_yellow" in cls) else "gray"
             )
             parsed = parse_kv_body(dbody)
             st_m = re.search(r'<div class="rv_st">(.*?)</div>', inner, re.S)

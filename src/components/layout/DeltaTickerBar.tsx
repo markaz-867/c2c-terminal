@@ -31,9 +31,58 @@ export function DeltaTickerBar({ delta, activeSnapshot, compareMode, diff, onOpe
   const [expanded, setExpanded] = useState(false);
   const rowMap = useMemo(() => flatten(activeSnapshot), [activeSnapshot]);
 
+  const isHistoricalSingle =
+    compareMode.kind === 'none' &&
+    Boolean(activeSnapshot && delta && activeSnapshot._meta.asof_date !== delta.asof_date);
+
+  const displayDate = activeSnapshot?._meta.asof_date ?? delta?.asof_date ?? '';
+
+  const displayIndices = useMemo(() => {
+    if (isHistoricalSingle && activeSnapshot) {
+      return activeSnapshot.indices.map((i) => ({
+        code: i.code,
+        name: i.name,
+        last: i.last,
+        chg_pct: i.chg_pct,
+      }));
+    }
+    return delta?.indices ?? [];
+  }, [isHistoricalSingle, activeSnapshot, delta]);
+
   const movers = useMemo(() => {
     if (!delta) return { gainers: [], losers: [], deepest: [] };
     if (compareMode.kind === 'none') {
+      if (isHistoricalSingle && activeSnapshot) {
+        const seen = new Map<string, DeltaMoverRow>();
+        const buckets: [string, LiveEquityRow[]][] = [
+          ['L2 半导体', activeSnapshot.stocks],
+          ['L3 AI 应用', activeSnapshot.l3.stocks],
+          ['上游小金属', activeSnapshot.metal.stocks],
+        ];
+        buckets.forEach(([layer, list]) => {
+          list.forEach((r) => {
+            if (seen.has(r.code)) return;
+            seen.set(r.code, {
+              code: r.code,
+              name: r.name,
+              layer,
+              tag: r.sector ?? r.app ?? r.metal ?? '—',
+              last: r.last,
+              chg_pct: r.chg_pct,
+              dd_hi52_pct: r.dd_hi52_pct,
+              pe_ttm: r.pe_ttm,
+            });
+          });
+        });
+        const all = [...seen.values()];
+        const byChg = all.filter((x) => x.chg_pct != null).sort((a, b) => (b.chg_pct ?? 0) - (a.chg_pct ?? 0));
+        const byDd = all.filter((x) => x.dd_hi52_pct != null).sort((a, b) => (a.dd_hi52_pct ?? 0) - (b.dd_hi52_pct ?? 0));
+        return {
+          gainers: byChg.slice(0, 5),
+          losers: byChg.slice(-5).reverse(),
+          deepest: byDd.slice(0, 5),
+        };
+      }
       return { gainers: delta.top_gainers, losers: delta.top_losers, deepest: delta.deepest_drawdown };
     }
     const ranked = [...diff.rows.values()]
@@ -57,7 +106,7 @@ export function DeltaTickerBar({ delta, activeSnapshot, compareMode, diff, onOpe
       losers: ranked.slice(-5).reverse().map((d) => toMover(d.code, d.name)),
       deepest: delta.deepest_drawdown,
     };
-  }, [delta, compareMode, diff, rowMap]);
+  }, [delta, compareMode, diff, rowMap, isHistoricalSingle, activeSnapshot]);
 
   const openMover = (m: DeltaMoverRow) => {
     const row = rowMap.get(m.code);
@@ -84,12 +133,12 @@ export function DeltaTickerBar({ delta, activeSnapshot, compareMode, diff, onOpe
         <div className="flex shrink-0 items-center gap-1.5 text-[11px] font-semibold">
           <Bell size={13} className="text-amber" />
           <span>每日异动</span>
-          <span className="font-normal text-ink-3">{shortDate(delta.asof_date)}</span>
+          <span className="font-normal text-ink-3">{shortDate(displayDate)}</span>
           {compareMode.kind !== 'none' && <span className="chip chip-l">{compareLabel(compareMode)}</span>}
         </div>
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
-          {delta.indices.map((i) => (
+          {displayIndices.map((i) => (
             <span key={i.code} className="whitespace-nowrap">
               <span className="text-ink-3">{i.name}</span>{' '}
               <span className="num text-ink">{i.last?.toFixed(2) ?? '—'}</span>{' '}

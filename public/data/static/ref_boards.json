@@ -2065,7 +2065,7 @@
       },
       {
         "title": "1.6T（商用元年 2026） · 供 CW 光源",
-        "color": "gray",
+        "color": "amber",
         "status": "",
         "who": "",
         "grade": "事实",
@@ -2075,7 +2075,7 @@
       },
       {
         "title": "3.2T（验证期 2026 / 商用 2027E） · 工程验证",
-        "color": "gray",
+        "color": "amber",
         "status": "",
         "who": "",
         "grade": "推断",
@@ -2085,7 +2085,7 @@
       },
       {
         "title": "3.2T（验证期 2026 / 商用 2027E） · 同步测试",
-        "color": "gray",
+        "color": "amber",
         "status": "",
         "who": "",
         "grade": "推断",
@@ -2095,7 +2095,7 @@
       },
       {
         "title": "CPO / 硅光（量产元年 2026） · 光引擎领先",
-        "color": "gray",
+        "color": "amber",
         "status": "",
         "who": "",
         "grade": "事实",
@@ -2105,7 +2105,7 @@
       },
       {
         "title": "CPO / 硅光（量产元年 2026） · 交换 ASIC 主导",
-        "color": "gray",
+        "color": "amber",
         "status": "",
         "who": "",
         "grade": "事实",
@@ -2157,7 +2157,7 @@
       },
       {
         "title": "CoWoS-S（全硅中介层+TSV） · 可量产·代际落后",
-        "color": "gray",
+        "color": "amber",
         "status": "",
         "who": "",
         "grade": "事实",
@@ -2197,7 +2197,7 @@
       },
       {
         "title": "CoWoS-L（LSI+RDL，12×HBM4） · 对标研发",
-        "color": "gray",
+        "color": "amber",
         "status": "",
         "who": "",
         "grade": "事实",
@@ -2269,7 +2269,7 @@
       },
       {
         "title": "KrF（248nm · 90-28nm） · 放量(市占>40%)",
-        "color": "gray",
+        "color": "amber",
         "status": "",
         "who": "",
         "grade": "事实",
@@ -2289,7 +2289,7 @@
       },
       {
         "title": "ArF 干法（193nm · 130-65nm） · 独家量产",
-        "color": "gray",
+        "color": "amber",
         "status": "",
         "who": "",
         "grade": "事实",
@@ -2391,7 +2391,7 @@
       },
       {
         "title": "训练加速卡（国内可量产 · 对标 A100/H20） · 量产但受 HBM/产能约束",
-        "color": "gray",
+        "color": "amber",
         "status": "",
         "who": "",
         "grade": "事实",
@@ -2431,7 +2431,7 @@
       },
       {
         "title": "系统级超节点 / 万卡集群（对标 NVL72） · 堆系统补单卡·成本更高",
-        "color": "gray",
+        "color": "amber",
         "status": "",
         "who": "",
         "grade": "事实",

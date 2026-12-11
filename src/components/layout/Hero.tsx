@@ -54,7 +54,7 @@ export function Hero({ snapshot, indexItem, ledger, boards, compareMode, diff }:
       label: 'L2 · 半导体产业链赛道',
       value: String(l2Sectors),
       unit: '赛道',
-      sub: `${l2Verified} 条 [C] VERIFIED 观测 · 含上游小金属`,
+      sub: `18 条账本 [C]（按模块展开 ${l2Verified} 处）· 含上游小金属`,
       tone: 'text-slate',
       icon: Layers,
     },

@@ -102,6 +102,7 @@ export interface SnapshotMeta {
   quote_ts: number;
   quote_ts_bjt: string;
   quote_ts_source: string;
+  is_intraday?: boolean;
   tx_quote_rows: number;
   quote_kind: string;
   state: string;

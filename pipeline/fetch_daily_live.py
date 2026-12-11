@@ -223,6 +223,16 @@ def compute_fields(
     lo52 = min((b["low"] for b in w52), default=None)
     hi3y = max((b["high"] for b in w3y), default=None)
     lo3y = min((b["low"] for b in w3y), default=None)
+    # 盘中现价若突破历史高低点，将其纳入窗口边界确保回撤 <= 0、上行 >= 0
+    if last is not None:
+        if hi52 is not None and last > hi52:
+            hi52 = last
+        if lo52 is not None and last < lo52:
+            lo52 = last
+        if hi3y is not None and last > hi3y:
+            hi3y = last
+        if lo3y is not None and last < lo3y:
+            lo3y = last
     ytd_base = latest_prior_year_close(bars, year)
     w3_pos = None
     if last is not None and hi3y is not None and lo3y is not None and hi3y > lo3y:
@@ -298,6 +308,32 @@ def validate(
         calc = (row["last"] / row["prev_close"] - 1.0) * 100.0
         if row.get("chg_pct") is None or abs(calc - row["chg_pct"]) > 0.05:
             errors.append(f"{code} 涨跌幅重算误差超限: 接口 {row.get('chg_pct')} / 重算 {calc:.4f}")
+        # 派生区间与百分比数学自洽校验
+        hi52, lo52, hi3y, lo3y = row.get("hi52"), row.get("lo52"), row.get("hi3y"), row.get("lo3y")
+        if hi52 is not None and lo52 is not None and hi52 < lo52:
+            errors.append(f"{code} hi52({hi52}) < lo52({lo52})")
+        if hi3y is not None and lo3y is not None and hi3y < lo3y:
+            errors.append(f"{code} hi3y({hi3y}) < lo3y({lo3y})")
+        if hi3y is not None and hi52 is not None and hi3y < hi52:
+            errors.append(f"{code} hi3y({hi3y}) < hi52({hi52})")
+        if lo3y is not None and lo52 is not None and lo3y > lo52:
+            errors.append(f"{code} lo3y({lo3y}) > lo52({lo52})")
+        for fld, base_key in [
+            ("ytd_pct", "ytd_base"),
+            ("d60_pct", "d60_base"),
+            ("dd_hi52_pct", "hi52"),
+            ("up_lo52_pct", "lo52"),
+        ]:
+            bv = row.get(base_key)
+            fv = row.get(fld)
+            if bv is not None and bv != 0 and fv is not None:
+                expect = (row["last"] / bv - 1.0) * 100.0
+                if abs(expect - fv) > 0.1:
+                    errors.append(f"{code} {fld} 重算偏差超限: 值 {fv} / 重算 {expect:.2f}")
+        if hi3y is not None and lo3y is not None and hi3y > lo3y and row.get("w3_pos_pct") is not None:
+            expect_pos = max(0.0, min(100.0, (row["last"] - lo3y) / (hi3y - lo3y) * 100.0))
+            if abs(expect_pos - row["w3_pos_pct"]) > 0.2:
+                errors.append(f"{code} w3_pos_pct 重算偏差超限: 值 {row['w3_pos_pct']} / 重算 {expect_pos:.1f}")
         if bucket_kind != "stock" and (row.get("pe_ttm") is not None or row.get("pb") is not None):
             errors.append(f"{code} ({bucket_kind}) 不应含 PE/PB")
         if not allow_missing_quote_name:

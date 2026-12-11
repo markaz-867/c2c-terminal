@@ -266,6 +266,19 @@ export function MispricingRadar({ snapshot, theme, onOpen }: Props) {
 
       <div ref={ref} className="h-[400px] w-full" role="img" aria-label="错杀雷达四象限气泡图" />
 
+      {yKey === 'pe' && points.length === 0 && filtered.length > 0 && (
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded border border-line bg-surface-2 px-3 py-2 text-[11px] text-ink-2">
+          <span>当前为历史收盘回填快照，按诚实口径不穿越今日 PE 估值（全部留空 —，非数据异常）。</span>
+          <button
+            type="button"
+            onClick={() => setYKey('d60')}
+            className="rounded border border-accent bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-accent hover:bg-accent/20"
+          >
+            切换 Y 轴为近 60 日涨跌
+          </button>
+        </div>
+      )}
+
       <div className="mt-3 rounded border border-amber/40 bg-amber/5 p-2.5">
         <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold text-amber">
           <span>负 PE / 无估值警示带（不静默丢弃）</span>

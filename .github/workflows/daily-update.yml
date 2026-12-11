@@ -79,7 +79,16 @@ jobs:
         run: npm ci
 
       - name: Type check and build
-        run: npm run build
+        run: |
+          npm run build
+          npm run build:offline
+
+      - name: Upload offline C2C.html artifact (7 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: c2c-offline-html
+          path: C2C.html
+          retention-days: 7
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
