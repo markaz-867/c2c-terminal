@@ -1,0 +1,105 @@
+import { AlertTriangle, FileCheck2, ShieldCheck } from 'lucide-react';
+import type { LedgerVerified, MetaContract } from '../../types/c2c';
+
+interface Props {
+  meta: MetaContract | null;
+  ledger: LedgerVerified | null;
+}
+
+export function GovernanceSection({ meta, ledger }: Props) {
+  const warnings = meta?.warnings ?? [];
+  const sources = meta?.data_sources ?? [];
+
+  return (
+    <section id="sec-governance" className="section-anchor mb-8">
+      <div className="mb-3">
+        <h2 className="serif text-[17px] font-bold">七 · 数据契约、项目状态与口径警示</h2>
+        <p className="mt-0.5 text-[11px] text-ink-2">
+          四态隔离 · 不补零 · 不调和 · 不含因果结论；15 条警示与 13 个装配契约完整保留。
+        </p>
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-3">
+        <div className="card p-4 xl:col-span-2">
+          <div className="mb-3 flex items-center justify-between">
+            <div className="flex items-center gap-2 text-[12px] font-semibold">
+              <AlertTriangle size={14} className="text-amber" /> 15 条口径警示
+            </div>
+            <span className="chip chip-l">{warnings.length} 条</span>
+          </div>
+          <ol className="space-y-2">
+            {warnings.map((w, i) => (
+              <li key={w.key} className="flex gap-2 rounded border border-line bg-surface-2/40 px-2.5 py-2 text-[11px] leading-relaxed">
+                <span className="num shrink-0 font-semibold text-amber">{String(i + 1).padStart(2, '0')}</span>
+                <span className="shrink-0 code-font text-ink-3">{w.key}</span>
+                <span className="text-ink-2">{w.text}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div className="space-y-4">
+          <div className="card p-4">
+            <div className="mb-2 flex items-center gap-2 text-[12px] font-semibold">
+              <ShieldCheck size={14} className="text-accent" /> 项目边界声明
+            </div>
+            <div className="chip chip-l">{meta?.release_gate ?? '—'}</div>
+            <p className="mt-2 text-[11px] leading-relaxed text-ink-2">
+              保留真实边界：L1 / L2 / L3 缺少 ≥12 个月连续月度序列，CAR=None 属窗口不足；
+              [C] 与 [S] 冲突处并列呈现，不作算术调和。账本事实日志 {meta?.ledger_rows ?? 0} 行。
+            </p>
+          </div>
+
+          <div className="card p-4">
+            <div className="mb-2 flex items-center gap-2 text-[12px] font-semibold">
+              <FileCheck2 size={14} className="text-purple" /> [C] 账本覆盖
+            </div>
+            <div className="space-y-1 text-[11px] text-ink-2">
+              <div>L1 观测 <span className="num font-semibold">{ledger?.l1.length ?? 0}</span> 条</div>
+              <div>L2 VERIFIED <span className="num font-semibold">
+                {ledger ? Object.values(ledger.l2_verified_by_sector).reduce((n, a) => n + a.length, 0) : 0}
+              </span> 条 · 覆盖 {Object.keys(ledger?.l2_verified_by_sector ?? {}).length} 赛道</div>
+              <div>L3 VERIFIED <span className="num font-semibold">{ledger?.l3_verified.length ?? 0}</span> 条</div>
+              <div>传导边 <span className="num font-semibold">{ledger?.conduction_edges.length ?? 0}</span> 条 [S] 结构映射</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="card mt-4 overflow-hidden">
+        <div className="border-b border-line px-3 py-2 text-[12px] font-semibold">
+          13 个数据源装配契约
+        </div>
+        <div className="table-shell scrollbar-thin">
+          <table className="market-table">
+            <thead>
+              <tr>
+                <th className="sticky-col left-0 text-left">#</th>
+                <th className="text-left">路径</th>
+                <th className="text-left">类型 / 状态</th>
+                <th className="text-left">登记说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sources.map((s) => (
+                <tr key={`${s.idx}-${s.path}`}>
+                  <td className="sticky-col left-0 num text-ink-3">{s.idx}</td>
+                  <td className="code-font text-[11px]">{s.path}</td>
+                  <td>
+                    <span className="chip">{s.type}</span>{' '}
+                    <span className={`chip ${s.state === 'C' ? 'chip-c' : s.state === 'S' ? 'chip-s' : 'chip-l'}`}>{s.state}</span>
+                  </td>
+                  <td className="whitespace-normal text-[11px] leading-relaxed text-ink-2">{s.desc}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <p className="mt-3 text-[10px] leading-relaxed text-ink-3">
+        研究监测口径与行情整理，不构成投资建议；页面展示对齐与传导穿透路径，不作因果结论与收益承诺。
+      </p>
+    </section>
+  );
+}

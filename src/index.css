@@ -1,0 +1,144 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --surface-2: #F1F5F9;
+  --ink: #111827;
+  --ink-2: #4B5563;
+  --ink-3: #94A3B8;
+  --line: #E2E8F0;
+  --accent: #185FA5;
+  --slate: #3E6E8C;
+  --purple: #7C3AED;
+  --up: #D7263D;
+  --down: #1B7F4B;
+  --amber: #B8791B;
+}
+
+:root.dark {
+  --bg: #0B0F17;
+  --surface: #121824;
+  --surface-2: #1A2233;
+  --ink: #F1F5F9;
+  --ink-2: #94A3B8;
+  --ink-3: #64748B;
+  --line: #243045;
+  --accent: #3B82F6;
+  --slate: #38BDF8;
+  --purple: #A78BFA;
+  --up: #F43F5E;
+  --down: #10B981;
+  --amber: #F59E0B;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 所有数字强制等宽对齐 */
+.num, .tabular, td.num, th.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+.code-font { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.serif { font-family: "Songti SC", "Source Han Serif SC", "Noto Serif CJK SC", serif; }
+
+.text-up { color: var(--up) !important; }
+.text-down { color: var(--down) !important; }
+.text-flat { color: var(--ink-2) !important; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+}
+.divider { border-color: var(--line); }
+.section-anchor { scroll-margin-top: 118px; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 11px;
+  line-height: 18px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.chip-c { color: var(--accent); border-color: var(--accent); }
+.chip-s { color: var(--purple); border-color: var(--purple); }
+.chip-l { color: var(--amber); border-color: var(--amber); }
+.chip-na { color: var(--ink-3); font-style: italic; }
+
+.databar-track {
+  position: relative;
+  height: 16px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.databar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  opacity: .22;
+}
+
+.table-shell { overflow-x: auto; }
+table.market-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+}
+table.market-table th, table.market-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+table.market-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+table.market-table thead th:hover { color: var(--accent); }
+table.market-table tbody tr:hover { background: var(--surface-2); cursor: pointer; }
+table.market-table .sticky-col {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface);
+}
+table.market-table thead .sticky-col { z-index: 3; background: var(--surface-2); }
+
+.scrollbar-thin::-webkit-scrollbar { height: 7px; width: 7px; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+
+@keyframes breathe {
+  0%, 100% { box-shadow: 0 0 0 0 var(--accent); opacity: 1; }
+  50% { box-shadow: 0 0 0 5px transparent; opacity: .65; }
+}
+.axis-active { animation: breathe 2.4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .axis-active { animation: none; }
+}
