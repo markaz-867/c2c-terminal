@@ -59,6 +59,17 @@ if (html.includes('</head>')) {
 fs.writeFileSync(OUT_FILE, html, 'utf8');
 fs.rmSync(DIST_SINGLE, { recursive: true, force: true });
 
+// 若位于本机 C2C 工作目录下（存在 ../archive_v1 或 ../docs_plan_b），自动同步一份到外层 C2C/C2C.html
+const parentDir = path.dirname(ROOT);
+const outerOut = path.join(parentDir, 'C2C.html');
+if (
+  fs.existsSync(path.join(parentDir, 'archive_v1')) ||
+  fs.existsSync(path.join(parentDir, 'docs_plan_b'))
+) {
+  fs.copyFileSync(OUT_FILE, outerOut);
+  console.log(`    已同步更新外层双击版: ${outerOut}`);
+}
+
 const sizeMB = (fs.statSync(OUT_FILE).size / (1024 * 1024)).toFixed(2);
 const keys = Object.keys(embedded);
 console.log(`3/3 ✅ 单文件离线版已生成: ${OUT_FILE}`);
