@@ -1,6 +1,70 @@
 {
-  "latest": "2026-12-01",
+  "latest": "2026-12-11",
   "snapshots": [
+    {
+      "date": "2026-12-11",
+      "file": "2026-12-11.json",
+      "quote_ts_bjt": "2026-12-11 13:41:00 BJT",
+      "is_intraday": true,
+      "total_codes": 157,
+      "total_rows": 198
+    },
+    {
+      "date": "2026-12-10",
+      "file": "2026-12-10.json",
+      "quote_ts_bjt": "2026-12-10 15:00:00 BJT（收盘回填）",
+      "is_intraday": false,
+      "total_codes": 157,
+      "total_rows": 198
+    },
+    {
+      "date": "2026-12-09",
+      "file": "2026-12-09.json",
+      "quote_ts_bjt": "2026-12-09 15:00:00 BJT（收盘回填）",
+      "is_intraday": false,
+      "total_codes": 157,
+      "total_rows": 198
+    },
+    {
+      "date": "2026-12-08",
+      "file": "2026-12-08.json",
+      "quote_ts_bjt": "2026-12-08 15:00:00 BJT（收盘回填）",
+      "is_intraday": false,
+      "total_codes": 157,
+      "total_rows": 198
+    },
+    {
+      "date": "2026-12-07",
+      "file": "2026-12-07.json",
+      "quote_ts_bjt": "2026-12-07 15:00:00 BJT（收盘回填）",
+      "is_intraday": false,
+      "total_codes": 157,
+      "total_rows": 198
+    },
+    {
+      "date": "2026-12-04",
+      "file": "2026-12-04.json",
+      "quote_ts_bjt": "2026-12-04 15:00:00 BJT（收盘回填）",
+      "is_intraday": false,
+      "total_codes": 157,
+      "total_rows": 198
+    },
+    {
+      "date": "2026-12-03",
+      "file": "2026-12-03.json",
+      "quote_ts_bjt": "2026-12-03 15:00:00 BJT（收盘回填）",
+      "is_intraday": false,
+      "total_codes": 157,
+      "total_rows": 198
+    },
+    {
+      "date": "2026-12-02",
+      "file": "2026-12-02.json",
+      "quote_ts_bjt": "2026-12-02 15:00:00 BJT（收盘回填）",
+      "is_intraday": false,
+      "total_codes": 157,
+      "total_rows": 198
+    },
     {
       "date": "2026-12-01",
       "file": "2026-12-01.json",

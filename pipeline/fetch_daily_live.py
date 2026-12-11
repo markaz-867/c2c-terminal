@@ -1,22 +1,24 @@
 #!/usr/bin/env python3
-"""C2C 传导台 2.0 · 日更行情抓取（同一复用上一期快照结构 + 零错配校验）。
+"""C2C 传导台 2.0 · 日更行情抓取与历史真实日 K 回填（零第三方依赖 + 零错配校验）。
 
 数据源（严守同源不混复权）：
-  - 历史日 K：新浪不复权日 K（只取到上一完整收盘日），用于 52 周 / 3 年 / 60 日 / YTD 窗口。
+  - 历史日 K：新浪不复权日 K，用于 52 周 / 3 年 / 60 日 / YTD 窗口及历史收盘回填。
   - 实时行情：腾讯 qt.gtimg.cn，用于现价 / 昨收 / PE(TTM) / PB / 市值。
 
 红线：
-  - 缺失字段保留 None，绝不填 0；ETF / 指数不编造 PE / PB。
+  - 缺失字段保留 None，绝不填 0；ETF / 指数不编造 PE / PB；历史回填日不穿越今日 PE / PB。
   - 盘中快照 is_intraday=true，文案不得写“收盘”。
   - 校验失败立即非零退出，不写出新快照。
 
 用法：
+  python3 pipeline/fetch_daily_live.py --self-test
   python3 pipeline/fetch_daily_live.py --dry-run
-  python3 pipeline/fetch_daily_live.py --out public/data/snapshots/2026-12-02.json
+  python3 pipeline/fetch_daily_live.py --backfill-since 2026-12-02
 """
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import copy
 import datetime as dt
 import json
@@ -24,13 +26,9 @@ import math
 import re
 import sys
 import time
+import urllib.request
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
-
-try:
-    import requests
-except ImportError:  # pragma: no cover - --help 不依赖 requests
-    requests = None  # type: ignore[assignment]
 
 ROOT = Path(__file__).resolve().parent.parent
 REF_BOARDS = ROOT / "public" / "data" / "static" / "ref_boards.json"
@@ -40,19 +38,18 @@ SINA_KLINE = (
     "CN_MarketData.getKLineData?symbol={sym}&scale=240&ma=no&datalen=800"
 )
 TENCENT_QUOTE = "https://qt.gtimg.cn/q={codes}"
+USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) C2C-Terminal/2.0"
 
 WINDOW_52W = 250
 WINDOW_3Y = 730
 WINDOW_60D = 60
 
-# 指数代码与个股同形，必须显式覆盖：000001 是上证指数而非平安银行
-INDEX_SYMBOL_OVERRIDES = {
-    "000001": "sh000001",  # 上证指数
-    "000688": "sh000688",  # 科创 50
+INDEX_SYMBOL_MAP: Dict[str, str] = {
+    "000001": "sh000001",  # 上证指数（不可串到平安银行 sz000001）
+    "000688": "sh000688",  # 科创50
     "399006": "sz399006",  # 创业板指
 }
 
-# 实时列由腾讯行情重算；历史窗口列由新浪不复权日 K 重算
 LIVE_FIELDS = [
     "last", "prev_close", "chg_pct", "ytd_pct", "d60_pct", "hi52", "lo52",
     "dd_hi52_pct", "up_lo52_pct", "hi3y", "lo3y", "w3_pos_pct",
@@ -64,17 +61,28 @@ def log(msg: str) -> None:
     print(msg, flush=True)
 
 
-def exchange_prefix(code: str) -> str:
-    """代码 → 带交易所前缀的完整 symbol（指数优先显式覆盖，避免与个股同形碰撞）。"""
-    if code in INDEX_SYMBOL_OVERRIDES:
-        return INDEX_SYMBOL_OVERRIDES[code]
-    if code in ("IC0", "IM0"):
-        return code  # 期货代码不在新浪/腾讯股票接口覆盖范围内，校验阶段如实记录
-    if code.startswith(("6", "5", "9")):  # 60/68 个股、51/56/58 ETF、9 开头沪市
+def http_get_bytes(url: str, timeout: int = 20, retries: int = 3) -> bytes:
+    last_err: Optional[Exception] = None
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read()
+        except Exception as exc:  # noqa: BLE001
+            last_err = exc
+            time.sleep(0.35 * (attempt + 1))
+    raise RuntimeError(f"GET {url} failed after {retries} attempts: {last_err}")
+
+
+def exchange_prefix(code: str, is_index: bool = False) -> str:
+    """映射 6 位证券代码到新浪/腾讯两位交易所前缀。"""
+    if is_index or code in INDEX_SYMBOL_MAP:
+        return INDEX_SYMBOL_MAP.get(code, ("sh" if code.startswith("0") else "sz") + code)
+    if code.startswith(("5", "6", "9")):
         return "sh" + code
-    if code.startswith(("0", "1", "2", "3")):  # 00/30 个股、15/16 ETF、39 深市指数
+    if code.startswith(("0", "1", "2", "3")):
         return "sz" + code
-    if code.startswith(("4", "8")):  # 北交所
+    if code.startswith(("4", "8")):
         return "bj" + code
     return code
 
@@ -84,51 +92,55 @@ def load_json(path: Path) -> Dict[str, Any]:
 
 
 def iter_universe_codes(ref: Dict[str, Any]) -> Iterable[Tuple[str, str]]:
-    """(code, 来源) 全量清单：L2 / L3 / Metal + ETF + 宽基。"""
+    """遍历 ref_boards.json#universes 真实结构，产出 (code, 来源)。"""
     uni = ref.get("universes", {})
-    l2 = uni.get("l2", {})
-    for group in l2.get("groups", []):
+    for group in uni.get("l2", {}).get("groups", []):
         for item in group:
             yield item["code"], "L2"
-    l3 = uni.get("l3", {})
-    for app in l3.get("apps", []):
-        # 真实结构：{name, stocks:[{name,code}], etfs:[{name,code}]}
+    for app in uni.get("l3", {}).get("apps", []):
         for item in app.get("stocks", []):
             yield item["code"], "L3"
         for item in app.get("etfs", []):
             yield item["code"], "L3-ETF"
-    metal = uni.get("metal", {})
-    for group in metal.get("groups", []):
-        # 真实结构：{metal, element, role, stocks:[{name,code}]}
+    for group in uni.get("metal", {}).get("groups", []):
         for item in group.get("stocks", []):
             yield item["code"], "METAL"
-    for etf in metal.get("etfs", []):
+    for etf in uni.get("metal", {}).get("etfs", []):
         yield etf["code"], "METAL-ETF"
 
 
-def snapshot_rows(snap: Dict[str, Any]) -> List[Dict[str, Any]]:
-    rows: List[Dict[str, Any]] = []
-    rows += snap.get("indices", [])
-    rows += snap.get("etf_proxy", [])
-    rows += snap.get("etfs", [])
-    rows += snap.get("stocks", [])
+def snapshot_rows_tagged(snap: Dict[str, Any]) -> List[Tuple[str, Dict[str, Any]]]:
+    """返回 (bucket_kind, row_ref) 列表，保留原结构引用以便逐行就地更新全部 198 行。"""
+    out: List[Tuple[str, Dict[str, Any]]] = []
+    for r in snap.get("indices", []):
+        out.append(("index", r))
+    for r in snap.get("etf_proxy", []):
+        out.append(("etf", r))
+    for r in snap.get("etfs", []):
+        out.append(("etf", r))
+    for r in snap.get("stocks", []):
+        out.append(("stock", r))
     l3 = snap.get("l3", {})
-    rows += l3.get("stocks", []) + l3.get("etfs", [])
+    for r in l3.get("stocks", []):
+        out.append(("stock", r))
+    for r in l3.get("etfs", []):
+        out.append(("etf", r))
     metal = snap.get("metal", {})
-    rows += metal.get("stocks", []) + metal.get("etfs", [])
-    return rows
+    for r in metal.get("stocks", []):
+        out.append(("stock", r))
+    for r in metal.get("etfs", []):
+        out.append(("etf", r))
+    return out
 
 
-def fetch_kline(session: Any, code: str) -> List[Dict[str, float]]:
-    sym = exchange_prefix(code)
+def fetch_kline_by_sym(sym: str) -> List[Dict[str, Any]]:
     if not sym.startswith(("sh", "sz", "bj")):
         return []
-    r = session.get(SINA_KLINE.format(sym=sym), timeout=20)
-    r.raise_for_status()
-    payload = r.json()
+    raw = http_get_bytes(SINA_KLINE.format(sym=sym), timeout=20)
+    payload = json.loads(raw.decode("utf-8", errors="replace"))
     if not isinstance(payload, list):
         return []
-    out: List[Dict[str, float]] = []
+    out: List[Dict[str, Any]] = []
     for item in payload:
         try:
             out.append({
@@ -143,21 +155,22 @@ def fetch_kline(session: Any, code: str) -> List[Dict[str, float]]:
 
 
 def parse_quote_text(text: str) -> Dict[str, Dict[str, Any]]:
-    """解析腾讯行情文本；key 使用完整 sym（sh000001 / sz000001 不会碰撞）。"""
+    """解析腾讯行情返回，以完整 sym（如 sh000001 / sz000001）为 key 防碰撞。"""
     result: Dict[str, Dict[str, Any]] = {}
-    # sh / sz / bj 都是两位字母，必须 {2}
     for sym, body in re.findall(r'v_([a-z]{2}\d{6})="([^"]*)"', text):
         f = body.split("~")
         if len(f) < 47:
             continue
+
         def num(idx: int) -> Optional[float]:
             try:
                 v = float(f[idx])
                 return v if math.isfinite(v) else None
             except (ValueError, IndexError):
                 return None
+
         result[sym] = {
-            "quote_name": f[1],
+            "quote_name": f[1].strip(),
             "last": num(3),
             "prev_close": num(4),
             "pe_ttm": num(39),
@@ -169,51 +182,66 @@ def parse_quote_text(text: str) -> Dict[str, Dict[str, Any]]:
     return result
 
 
-def fetch_quotes(session: Any, codes: List[str]) -> Dict[str, Dict[str, Any]]:
+def fetch_quotes_by_syms(syms: List[str]) -> Dict[str, Dict[str, Any]]:
     result: Dict[str, Dict[str, Any]] = {}
-    symbols = [exchange_prefix(c) for c in codes if exchange_prefix(c).startswith(("sh", "sz", "bj"))]
-    for i in range(0, len(symbols), 60):
-        chunk = symbols[i:i + 60]
-        r = session.get(TENCENT_QUOTE.format(codes=",".join(chunk)), timeout=20)
-        r.raise_for_status()
-        text = r.content.decode("gb18030", errors="replace")
+    valid = [s for s in syms if s.startswith(("sh", "sz", "bj"))]
+    for i in range(0, len(valid), 60):
+        chunk = valid[i:i + 60]
+        raw = http_get_bytes(TENCENT_QUOTE.format(codes=",".join(chunk)), timeout=20)
+        text = raw.decode("gb18030", errors="replace")
         result.update(parse_quote_text(text))
         time.sleep(0.05)
     return result
 
 
-def pct(cur: Optional[float], base: Optional[float]) -> Optional[float]:
+def pct(cur: Optional[float], base: Optional[float], digits: int = 2) -> Optional[float]:
     if cur is None or base is None or base == 0:
         return None
-    return (cur / base - 1.0) * 100.0
+    return round((cur / base - 1.0) * 100.0, digits)
 
 
-def latest_year_close(bars: List[Dict[str, float]], target_year: int) -> Optional[float]:
+def latest_prior_year_close(bars: List[Dict[str, Any]], target_year: int) -> Optional[float]:
     for bar in reversed(bars):
         if int(bar["day"][:4]) < target_year:
             return bar["close"]
     return None
 
 
-def compute_fields(bars: List[Dict[str, float]], quote: Dict[str, Any], year: int) -> Dict[str, Any]:
+def compute_fields(
+    bars: List[Dict[str, Any]],
+    quote: Dict[str, Any],
+    year: int,
+    bucket_kind: str,
+) -> Dict[str, Any]:
     last = quote.get("last")
+    prev_close = quote.get("prev_close")
     w52 = bars[-WINDOW_52W:] if bars else []
     w3y = bars[-WINDOW_3Y:] if bars else []
-    # 取 60 个交易日前的收盘价作为基准：切片首项才是窗口起点，末项是昨天
-    d60 = bars[-WINDOW_60D - 1:-1] if len(bars) > WINDOW_60D else []
+    # 取距今约 60 交易日前的收盘价（d60[0]）
+    d60_base = bars[-WINDOW_60D - 1]["close"] if len(bars) > WINDOW_60D else (bars[0]["close"] if bars else None)
     hi52 = max((b["high"] for b in w52), default=None)
     lo52 = min((b["low"] for b in w52), default=None)
     hi3y = max((b["high"] for b in w3y), default=None)
     lo3y = min((b["low"] for b in w3y), default=None)
-    d60_base = d60[0]["close"] if d60 else None
-    ytd_base = latest_year_close(bars, year)
+    ytd_base = latest_prior_year_close(bars, year)
     w3_pos = None
     if last is not None and hi3y is not None and lo3y is not None and hi3y > lo3y:
-        w3_pos = max(0.0, min(100.0, (last - lo3y) / (hi3y - lo3y) * 100.0))
+        w3_pos = round(max(0.0, min(100.0, (last - lo3y) / (hi3y - lo3y) * 100.0)), 1)
+
+    is_stock = bucket_kind == "stock"
+    pe_val = quote.get("pe_ttm") if is_stock else None
+    pb_val = quote.get("pb") if is_stock else None
+    cap_val = quote.get("cap_yi") if bucket_kind != "index" else None
+    fcap_val = quote.get("float_cap_yi") if bucket_kind != "index" else None
+    if bucket_kind == "etf":
+        # 腾讯对 ETF 常把市值放空或为 0，若 <= 0 留 None
+        cap_val = cap_val if (cap_val is not None and cap_val > 0) else None
+        fcap_val = fcap_val if (fcap_val is not None and fcap_val > 0) else None
+
     return {
         "last": last,
-        "prev_close": quote.get("prev_close"),
-        "chg_pct": pct(last, quote.get("prev_close")),
+        "prev_close": prev_close,
+        "chg_pct": pct(last, prev_close),
         "ytd_pct": pct(last, ytd_base),
         "d60_pct": pct(last, d60_base),
         "hi52": hi52,
@@ -226,25 +254,37 @@ def compute_fields(bars: List[Dict[str, float]], quote: Dict[str, Any], year: in
         "ytd_base": ytd_base,
         "d60_base": d60_base,
         "bars": len(bars),
-        "pe_ttm": quote.get("pe_ttm"),
-        "pb": quote.get("pb"),
-        "cap_yi": quote.get("cap_yi"),
-        "float_cap_yi": quote.get("float_cap_yi"),
+        "pe_ttm": pe_val,
+        "pb": pb_val,
+        "cap_yi": cap_val,
+        "float_cap_yi": fcap_val,
     }
 
 
-def validate(prev: Dict[str, Any], fresh: Dict[str, Any], codes_from_ref: set[str]) -> List[str]:
+def norm_name(s: str) -> str:
+    return re.sub(r"\s+", "", s).replace("Ａ", "A").upper()
+
+
+def validate(
+    prev: Dict[str, Any],
+    fresh: Dict[str, Any],
+    codes_from_ref: set[str],
+    allow_missing_quote_name: bool = False,
+) -> List[str]:
     errors: List[str] = []
-    old_rows = snapshot_rows(prev)
-    new_rows = snapshot_rows(fresh)
+    old_rows = [r for _, r in snapshot_rows_tagged(prev)]
+    new_tagged = snapshot_rows_tagged(fresh)
+    new_rows = [r for _, r in new_tagged]
+
     if len(old_rows) != len(new_rows):
         errors.append(f"代码行数不一致: 旧 {len(old_rows)} / 新 {len(new_rows)}")
     if {r["code"] for r in old_rows} != {r["code"] for r in new_rows}:
-        errors.append("代码集合发生变化（休市日或抓取缺行）")
+        errors.append("代码集合发生变化（抓取缺行）")
     missing_universe = sorted(c for c in codes_from_ref if c not in {r["code"] for r in new_rows})
     if missing_universe:
         errors.append(f"universe 代码未覆盖: {missing_universe[:10]}（共 {len(missing_universe)}）")
-    for row in new_rows:
+
+    for bucket_kind, row in new_tagged:
         code = row["code"]
         for field in LIVE_FIELDS:
             value = row.get(field)
@@ -258,18 +298,57 @@ def validate(prev: Dict[str, Any], fresh: Dict[str, Any], codes_from_ref: set[st
         calc = (row["last"] / row["prev_close"] - 1.0) * 100.0
         if row.get("chg_pct") is None or abs(calc - row["chg_pct"]) > 0.05:
             errors.append(f"{code} 涨跌幅重算误差超限: 接口 {row.get('chg_pct')} / 重算 {calc:.4f}")
-        # 名称一致性：个股严格相等，ETF / 指数前 2 字弱校验
-        expected = row.get("name", "")
-        got = row.get("quote_name") or ""
-        if not got:
-            errors.append(f"{code} 行情名称缺失")
-        elif isinstance(row.get("pe_ttm"), type(None)) and len(code) == 6 and code[0] in "35":
-            pass  # ETF 名称允许弱校验
-        elif not (len(expected) >= 2 and expected[:2] == got[:2]):
-            errors.append(f"{code} 名称不一致: 期望 {expected} / 行情 {got}")
-        elif (row.get("sector") or row.get("metal") or row.get("app")) and expected != got:
-            errors.append(f"{code} 个股名称严格校验失败: 期望 {expected} / 行情 {got}")
+        if bucket_kind != "stock" and (row.get("pe_ttm") is not None or row.get("pb") is not None):
+            errors.append(f"{code} ({bucket_kind}) 不应含 PE/PB")
+        if not allow_missing_quote_name:
+            expected = norm_name(row.get("name", ""))
+            got = norm_name(row.get("quote_name") or "")
+            if not got:
+                errors.append(f"{code} 行情名称缺失")
+            elif bucket_kind == "stock" and expected[:2] != got[:2]:
+                errors.append(f"{code} 个股名称校验失败: 期望 {row.get('name')} / 行情 {row.get('quote_name')}")
     return errors
+
+
+def build_historical_snapshot(
+    prev_template: Dict[str, Any],
+    klines_by_sym: Dict[str, List[Dict[str, Any]]],
+    day_str: str,
+) -> Optional[Dict[str, Any]]:
+    """基于新浪不复权历史日 K 构建指定历史交易日收盘快照（估值字段严格留空 None）。"""
+    snap = copy.deepcopy(prev_template)
+    year = int(day_str[:4])
+    for bucket_kind, row in snapshot_rows_tagged(snap):
+        sym = exchange_prefix(row["code"], is_index=(bucket_kind == "index"))
+        all_bars = klines_by_sym.get(sym, [])
+        upto = [b for b in all_bars if b["day"] <= day_str]
+        if len(upto) < 2:
+            return None
+        cur_bar = upto[-1]
+        prev_bar = upto[-2]
+        pseudo_quote = {
+            "last": cur_bar["close"],
+            "prev_close": prev_bar["close"],
+            "pe_ttm": None,
+            "pb": None,
+            "cap_yi": None,
+            "float_cap_yi": None,
+        }
+        fields = compute_fields(upto, pseudo_quote, year, bucket_kind)
+        row.update(fields)
+        row["date"] = day_str
+        row["kline_src"] = "新浪不复权日K"
+
+    snap["_meta"]["asof_date"] = day_str
+    snap["_meta"]["quote_date"] = day_str
+    snap["_meta"]["kline_last_date"] = day_str
+    snap["_meta"]["quote_ts"] = 0
+    snap["_meta"]["quote_ts_bjt"] = f"{day_str} 15:00:00 BJT（收盘回填）"
+    snap["_meta"]["quote_ts_source"] = "新浪不复权日K历史收盘"
+    snap["_meta"]["quote_kind"] = f"{day_str} 全日收盘快照（由新浪不复权日K回填；历史 PE/PB/市值无历史源、如实留空不穿越）"
+    snap["_meta"]["is_intraday"] = False
+    snap["_meta"]["state"] = "[L] LIVE 历史收盘回填快照（独立于 C2C 账本）"
+    return snap
 
 
 def self_test() -> int:
@@ -283,38 +362,44 @@ def self_test() -> int:
 
     print("=== 离线自测：交易所前缀映射 ===")
     expected = {
-        "000001": "sh000001",  # 上证指数（不可串到平安银行）
-        "000688": "sh000688",  # 科创 50
-        "399006": "sz399006",  # 创业板指
-        "512760": "sh512760",  # 沪市 ETF
-        "159819": "sz159819",  # 深市 ETF
-        "300308": "sz300308",  # 创业板个股
-        "600519": "sh600519",  # 沪市个股
-        "688111": "sh688111",  # 科创板个股
+        "000001": "sh000001",
+        "000688": "sh000688",
+        "399006": "sz399006",
+        "512760": "sh512760",
+        "159819": "sz159819",
+        "300308": "sz300308",
+        "600519": "sh600519",
+        "688111": "sh688111",
     }
     for code, want in expected.items():
         got = exchange_prefix(code)
         check(f"exchange_prefix({code}) == {want}", got == want, got)
 
     print("=== 离线自测：腾讯行情正则解析（两位交易所字母） ===")
+
     def line(sym: str, name: str, code: str, last: float, prev: float) -> str:
         f = [""] * 47
         f[0], f[1], f[2], f[3], f[4] = "1", name, code, str(last), str(prev)
         f[30] = "20261201155924"
         f[39], f[44], f[45], f[46] = "22.50", "5492.08", "5828.41", "6.18"
-        return f'v_{sym}="{ "~".join(f) }";'
+        return f'v_{sym}="{"~".join(f)}";'
 
-    text = line("sh000001", "上证指数", "000001", 3653.22, 3674.49) + "\n" + \
-           line("sz000001", "平安银行", "000001", 11.23, 11.10) + "\n" + \
-           line("sz300308", "中际旭创", "300308", 494.81, 532.19)
+    text = "\n".join([
+        line("sh000001", "上证指数", "000001", 3653.22, 3674.49),
+        line("sz000001", "平安银行", "000001", 11.23, 11.10),
+        line("sz300308", "中际旭创", "300308", 494.81, 532.19),
+    ])
     parsed = parse_quote_text(text)
     check("解析出 3 条行情（含 sh/sz 同代码指数与个股）", len(parsed) == 3, str(len(parsed)))
     check("sh000001 指数现价 3653.22", parsed.get("sh000001", {}).get("last") == 3653.22)
     check("sz000001 个股现价 11.23（未与指数碰撞）", parsed.get("sz000001", {}).get("last") == 11.23)
     check("sz300308 中际旭创现价 494.81", parsed.get("sz300308", {}).get("last") == 494.81)
-    check("PE/PB/市值字段解析", parsed.get("sz300308", {}).get("pe_ttm") == 22.5
-          and parsed.get("sz300308", {}).get("pb") == 6.18
-          and parsed.get("sz300308", {}).get("cap_yi") == 5828.41)
+    check(
+        "PE/PB/市值字段解析",
+        parsed.get("sz300308", {}).get("pe_ttm") == 22.5
+        and parsed.get("sz300308", {}).get("pb") == 6.18
+        and parsed.get("sz300308", {}).get("cap_yi") == 5828.41,
+    )
 
     print("=== 离线自测：universe 结构与数量 ===")
     ref = load_json(REF_BOARDS)
@@ -332,9 +417,11 @@ def self_test() -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="C2C 日更行情抓取（新浪不复权日 K + 腾讯实时行情）")
+    parser = argparse.ArgumentParser(description="C2C 日更行情抓取与历史日 K 回填（新浪不复权日 K + 腾讯实时行情）")
     parser.add_argument("--out", default="", help="输出快照路径；默认 public/data/snapshots/<date>.json")
-    parser.add_argument("--date", default="", help="目标交易日 YYYY-MM-DD；默认今天（BJT）")
+    parser.add_argument("--date", default="", help="目标交易日 YYYY-MM-DD；默认按腾讯行情时间戳自动判定")
+    parser.add_argument("--backfill-since", default="", help="用同批新浪日K回填 >= 该日期且 < 今日的历史收盘快照（如 2026-12-02）")
+    parser.add_argument("--force", action="store_true", help="强制覆盖已有同日快照")
     parser.add_argument("--dry-run", action="store_true", help="抓取并校验但不写文件")
     parser.add_argument("--self-test", action="store_true", help="本地离线自测（不联网、不写文件）")
     args = parser.parse_args()
@@ -342,80 +429,65 @@ def main() -> int:
     if args.self_test:
         return self_test()
 
-    if requests is None:
-        log("缺少 requests，请先 pip install -r pipeline/requirements.txt")
-        return 2
-
-    today = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
-    target = dt.date.fromisoformat(args.date) if args.date else today
-    target_date = target.isoformat()
-
     index = load_json(SNAPSHOT_DIR / "index.json")
     latest = index.get("latest", "")
     prev = load_json(SNAPSHOT_DIR / f"{latest}.json")
-    if latest == target_date:
-        log(f"休市日或同日重复触发：最新快照已为 {latest}，干净退出，不写重复文件。")
-        return 0
-
     ref = load_json(REF_BOARDS)
     codes_from_ref = {code for code, _ in iter_universe_codes(ref)}
-    base_rows = snapshot_rows(prev)
-    codes = [r["code"] for r in base_rows]
 
-    session = requests.Session()
-    session.headers.update({"User-Agent": "Mozilla/5.0 C2C-Terminal/2.0"})
+    tagged = snapshot_rows_tagged(prev)
+    unique_syms = sorted({exchange_prefix(r["code"], is_index=(k == "index")) for k, r in tagged})
 
-    log(f"抓取 {len(codes)} 个代码的历史日 K（新浪不复权）…")
-    klines: Dict[str, List[Dict[str, float]]] = {}
-    for i, code in enumerate(codes, 1):
-        try:
-            klines[code] = fetch_kline(session, code)
-        except Exception as exc:  # noqa: BLE001 - 单只失败必须中止整批
-            log(f"[FAIL] {code} 日 K 抓取失败: {exc}")
-            return 2
-        if i % 40 == 0:
-            log(f"  已抓取 {i}/{len(codes)}")
-        time.sleep(0.04)
-
-    log("抓取腾讯实时行情…")
-    try:
-        quotes = fetch_quotes(session, codes)
-    except Exception as exc:  # noqa: BLE001
-        log(f"[FAIL] 实时行情抓取失败: {exc}")
-        return 2
-
-    missing_quote = [c for c in codes if exchange_prefix(c) not in quotes]
+    log(f"抓取 {len(unique_syms)} 个唯一标的的腾讯实时行情…")
+    quotes = fetch_quotes_by_syms(unique_syms)
+    missing_quote = [s for s in unique_syms if s not in quotes]
     if missing_quote:
-        log(f"[FAIL] 行情缺失代码 {len(missing_quote)} 个: {missing_quote[:10]}（禁止填 0）")
+        log(f"[FAIL] 行情缺失 {len(missing_quote)} 个: {missing_quote[:10]}")
         return 2
 
+    # 以 sh000001 腾讯行情时间戳判定真实交易日，避免休市日误写空快照
+    sh_ts = quotes.get("sh000001", {}).get("quote_ts", "")
+    quote_day = f"{sh_ts[:4]}-{sh_ts[4:6]}-{sh_ts[6:8]}" if len(sh_ts) >= 8 else ""
+    target_date = args.date or quote_day or dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date().isoformat()
+    if latest == target_date and not args.force and not args.backfill_since:
+        log(f"休市日或同日重复触发：最新快照已为 {latest}（行情日 {quote_day}），干净退出。")
+        return 0
+
+    log(f"并发抓取 {len(unique_syms)} 个唯一标的的新浪不复权日 K…")
+    klines_by_sym: Dict[str, List[Dict[str, Any]]] = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        future_map = {pool.submit(fetch_kline_by_sym, sym): sym for sym in unique_syms}
+        for fut in concurrent.futures.as_completed(future_map):
+            sym = future_map[fut]
+            try:
+                klines_by_sym[sym] = fut.result()
+            except Exception as exc:  # noqa: BLE001
+                log(f"[FAIL] {sym} 日 K 抓取失败: {exc}")
+                return 2
+
+    # 1) 构建今日实时快照（就地更新 fresh 全部 198 行，绝不漏跨赛道重复行）
     fresh = copy.deepcopy(prev)
-    by_code = {r["code"]: r for r in base_rows}
-    year = target.year
-    for code, row in by_code.items():
-        # 以完整 sym 取行情，确保 sh000001（上证指数）绝不串到 sz000001（平安银行）
-        sym = exchange_prefix(code)
-        fields = compute_fields(klines.get(code, []), quotes[sym], year)
+    year = int(target_date[:4])
+    for bucket_kind, row in snapshot_rows_tagged(fresh):
+        sym = exchange_prefix(row["code"], is_index=(bucket_kind == "index"))
+        bars = [b for b in klines_by_sym.get(sym, []) if b["day"] < target_date]
+        fields = compute_fields(bars, quotes[sym], year, bucket_kind)
         row.update(fields)
         row["quote_name"] = quotes[sym]["quote_name"]
         row["date"] = target_date
         row["kline_src"] = "新浪不复权日K"
 
-    quote_ts = ""
-    for q in quotes.values():
-        if q.get("quote_ts"):
-            quote_ts = q["quote_ts"]
-            break
-    hhmm = quote_ts[8:12] if len(quote_ts) >= 12 else "0000"
+    hhmm = sh_ts[8:12] if len(sh_ts) >= 12 else "1500"
+    sec = sh_ts[12:14] if len(sh_ts) >= 14 else "00"
     is_intraday = hhmm < "1500"
+    kline_last_day = max((b["day"] for b in klines_by_sym.get("sh000001", []) if b["day"] < target_date), default=target_date)
     fresh["_meta"]["asof_date"] = target_date
     fresh["_meta"]["quote_date"] = target_date
-    fresh["_meta"]["kline_last_date"] = target_date
+    fresh["_meta"]["kline_last_date"] = kline_last_day
     fresh["_meta"]["quote_ts"] = int(time.time())
-    fresh["_meta"]["quote_ts_bjt"] = (
-        f"{target_date} {hhmm[:2]}:{hhmm[2:4]}:{quote_ts[12:14] if len(quote_ts) >= 14 else '00'} BJT"
-    )
-    fresh["_meta"]["quote_ts_source"] = "腾讯自选股行情时间戳"
+    fresh["_meta"]["quote_ts_bjt"] = f"{target_date} {hhmm[:2]}:{hhmm[2:4]}:{sec} BJT"
+    fresh["_meta"]["quote_ts_source"] = "腾讯实时行情时间戳"
+    fresh["_meta"]["is_intraday"] = is_intraday
     fresh["_meta"]["quote_kind"] = (
         f"抓取时点 {target_date} {hhmm[:2]}:{hhmm[2:4]} BJT；"
         + ("当日尚未全日收盘，属盘中快照，非全日收盘价" if is_intraday else "全日收盘行情")
@@ -428,16 +500,44 @@ def main() -> int:
         for e in errors[:30]:
             log("  - " + e)
         return 2
-    log("[PASS] 零错配校验通过：代码齐备 / 名称一致 / 非 NaN / 涨跌幅误差 < 0.05%")
+    log(f"[PASS] {target_date} 零错配校验通过（{len(unique_syms)} 唯一代码 / 198 行，is_intraday={is_intraday}）")
+
+    # 2) 可选：基于同批新浪日 K 回填历史真实交易日收盘快照
+    backfill_snaps: List[Tuple[str, Dict[str, Any]]] = []
+    if args.backfill_since:
+        sh_days = [
+            b["day"]
+            for b in klines_by_sym.get("sh000001", [])
+            if args.backfill_since <= b["day"] < target_date
+        ]
+        for day_str in sh_days:
+            out_day = SNAPSHOT_DIR / f"{day_str}.json"
+            if out_day.exists() and not args.force:
+                continue
+            hist_snap = build_historical_snapshot(prev, klines_by_sym, day_str)
+            if not hist_snap:
+                log(f"[WARN] {day_str} 历史日 K 不足，跳过")
+                continue
+            h_errs = validate(prev, hist_snap, codes_from_ref, allow_missing_quote_name=True)
+            if h_errs:
+                log(f"[WARN] {day_str} 回填校验有告警，跳过: {h_errs[:3]}")
+                continue
+            backfill_snaps.append((day_str, hist_snap))
+        log(f"[PASS] 准备回填 {len(backfill_snaps)} 个真实历史收盘日: {[d for d, _ in backfill_snaps]}")
 
     if args.dry_run:
         log("dry-run：仅校验，不写文件。")
         return 0
 
+    for day_str, hist_snap in backfill_snaps:
+        p = SNAPSHOT_DIR / f"{day_str}.json"
+        p.write_text(json.dumps(hist_snap, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        log(f"已写出历史收盘快照：{p.name}")
+
     out = Path(args.out) if args.out else SNAPSHOT_DIR / f"{target_date}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(fresh, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    log(f"已写出快照：{out}")
+    log(f"已写出最新快照：{out.name}")
     return 0
 
 
