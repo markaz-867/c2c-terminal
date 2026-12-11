@@ -11,7 +11,7 @@ export function GovernanceSection({ meta, ledger }: Props) {
   const sources = meta?.data_sources ?? [];
 
   return (
-    <section id="sec-governance" className="section-anchor mb-8">
+    <section className="mb-8">
       <div className="mb-3">
         <h2 className="serif text-[17px] font-bold">七 · 数据契约、项目状态与口径警示</h2>
         <p className="mt-0.5 text-[11px] text-ink-2">

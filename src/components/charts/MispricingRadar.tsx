@@ -184,12 +184,21 @@ export function MispricingRadar({ snapshot, theme, onOpen }: Props) {
           markArea: mx != null && my != null
             ? {
                 silent: true,
+                z: 12,
                 itemStyle: { color: t.down, opacity: 0.07 },
                 label: {
                   show: true,
                   position: 'insideBottomLeft',
-                  color: t.text2,
+                  distance: 8,
+                  color: t.text,
                   fontSize: 10,
+                  fontWeight: 'bold',
+                  backgroundColor: theme === 'dark' ? 'rgba(18,24,36,0.88)' : 'rgba(255,255,255,0.88)',
+                  borderColor: t.axis,
+                  borderWidth: 1,
+                  borderRadius: 4,
+                  padding: [3, 6],
+                  z: 20,
                   formatter: '深回调 × 低估值关注区',
                 },
                 data: [[{ xAxis: 'min', yAxis: 'min' }, { xAxis: mx, yAxis: my }]],

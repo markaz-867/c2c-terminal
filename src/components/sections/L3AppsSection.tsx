@@ -29,7 +29,7 @@ export function L3AppsSection({ snapshot, ledger, diff, active, onChange, onOpen
   const gapCount = Math.max(0, uniqueStocks.length - ledgerStock.length);
 
   return (
-    <section id="sec-l3" className="section-anchor mb-8">
+    <section className="mb-8">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 className="serif text-[17px] font-bold">四 · L3 AI 应用七工作台</h2>

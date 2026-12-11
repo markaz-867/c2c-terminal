@@ -3,6 +3,7 @@ import { AlertCircle, Loader2 } from 'lucide-react';
 import { CommandHeader } from './components/layout/CommandHeader';
 import { CommandPalette } from './components/layout/CommandPalette';
 import { ConductionAxis } from './components/layout/ConductionAxis';
+import { DeferredSection } from './components/layout/DeferredSection';
 import { DeltaTickerBar } from './components/layout/DeltaTickerBar';
 import { DetailDrawer } from './components/layout/DetailDrawer';
 import { Hero } from './components/layout/Hero';
@@ -187,52 +188,64 @@ export default function App() {
             onOpen={onOpen}
           />
 
-          <ChainSection
-            ledger={data.ledger}
-            snapshot={activeSnapshot}
-            theme={theme}
-            onOpen={onOpen}
-            onNavigate={navigateTo}
-          />
+          <DeferredSection id="sec-chain">
+            <ChainSection
+              ledger={data.ledger}
+              snapshot={activeSnapshot}
+              theme={theme}
+              onOpen={onOpen}
+              onNavigate={navigateTo}
+            />
+          </DeferredSection>
 
           <L1CapexSection ledger={data.ledger} theme={theme} onOpen={onOpen} />
 
-          <L2BoardsSection
-            boards={data.boards}
-            ledger={data.ledger}
-            snapshot={activeSnapshot}
-            diff={diff}
-            active={l2Active}
-            onChange={setL2Active}
-            onOpen={onOpen}
-          />
+          <DeferredSection id="sec-l2">
+            <L2BoardsSection
+              boards={data.boards}
+              ledger={data.ledger}
+              snapshot={activeSnapshot}
+              diff={diff}
+              active={l2Active}
+              onChange={setL2Active}
+              onOpen={onOpen}
+            />
+          </DeferredSection>
 
-          <L3AppsSection
-            snapshot={activeSnapshot}
-            ledger={data.ledger}
-            diff={diff}
-            active={l3Active}
-            onChange={setL3Active}
-            onOpen={onOpen}
-          />
+          <DeferredSection id="sec-l3">
+            <L3AppsSection
+              snapshot={activeSnapshot}
+              ledger={data.ledger}
+              diff={diff}
+              active={l3Active}
+              onChange={setL3Active}
+              onOpen={onOpen}
+            />
+          </DeferredSection>
 
-          <CatalystCalendar
-            boards={data.boards}
-            onOpen={onOpen}
-            onNavigate={(sector) => navigateTo('l2', sector)}
-          />
+          <DeferredSection id="sec-calendar">
+            <CatalystCalendar
+              boards={data.boards}
+              onOpen={onOpen}
+              onNavigate={(sector) => navigateTo('l2', sector)}
+            />
+          </DeferredSection>
 
-          <MacroTrendSection
-            trend={data.trend}
-            annual={data.annual}
-            thermo={data.thermo}
-            warnings={data.meta.warnings}
-            snapshot={activeSnapshot}
-            theme={theme}
-            onOpen={onOpen}
-          />
+          <DeferredSection id="sec-macro">
+            <MacroTrendSection
+              trend={data.trend}
+              annual={data.annual}
+              thermo={data.thermo}
+              warnings={data.meta.warnings}
+              snapshot={activeSnapshot}
+              theme={theme}
+              onOpen={onOpen}
+            />
+          </DeferredSection>
 
-          <GovernanceSection meta={data.meta} ledger={data.ledger} />
+          <DeferredSection id="sec-governance">
+            <GovernanceSection meta={data.meta} ledger={data.ledger} />
+          </DeferredSection>
 
           <footer className="border-t border-line py-5 text-center text-[10px] leading-relaxed text-ink-3">
             C2C 传导台 2.0（方案 B）· 数据直读 public/data/ 真实抽取 JSON · [C]/[S]/[L]/[—] 四态隔离 ·

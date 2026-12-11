@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { TrendingDown } from 'lucide-react';
+import { LayoutList, TrendingDown } from 'lucide-react';
 import type { ThemeName } from '../../hooks/useTheme';
 import type {
   DrawerPayload,
@@ -22,8 +22,20 @@ interface Props {
   onOpen: (payload: DrawerPayload) => void;
 }
 
+type SubKey = 'broad' | 'l2etf' | 'l3etf' | 'l2stock' | 'l3stock' | 'metalstock' | 'metaletf';
+interface SubTable {
+  key: SubKey;
+  id: string;
+  label: string;
+  title: string;
+  note: string;
+  rows: LiveEquityRow[];
+}
+
 export function OverviewSection({ snapshot, indexItem, annual, diff, theme, onOpen }: Props) {
   const [tab, setTab] = useState<'tables' | 'drawdown' | 'radar'>('tables');
+  const [sub, setSub] = useState<SubKey>('l2stock');
+  const [expandAll, setExpandAll] = useState(false);
   const s = snapshot;
 
   /** IC / IM 为上游 2026-11-30 收盘层，未随 12-01 刷新；实时列必须留空 */
@@ -54,6 +66,67 @@ export function OverviewSection({ snapshot, indexItem, annual, diff, theme, onOp
     ? `${indexItem.date} 现价为盘中快照，非全日收盘；`
     : '';
 
+  const subTables = useMemo<SubTable[]>(() => [
+    {
+      key: 'broad',
+      id: 'tbl-broad',
+      label: `② 宽基+代理 (${(s?.indices.length ?? 0) + (s?.etf_proxy.length ?? 0) + upstreamRows.length})`,
+      title: '② 宽基指数 + ETF 代理（15 行）',
+      note: `${intradayNote}${windowNote}｜实时 ${s?.indices.length ?? 0} 指数 + ${s?.etf_proxy.length ?? 0} ETF 代理（12-01 [L]）；IC / IM 为上游 2026-11-30 收盘层（未刷新），实时列显示 —，两组时点不调和。`,
+      rows: [...(s?.indices ?? []), ...(s?.etf_proxy ?? []), ...upstreamRows],
+    },
+    {
+      key: 'l2etf',
+      id: 'tbl-l2-etf',
+      label: `③ L2 ETF (${s?.etfs.length ?? 0})`,
+      title: '③ L2 板块 ETF',
+      note: 'L2 板块 ETF 为研究主题映射，非账本观测；ETF 的 PE / PB 缺失一律显示 —。',
+      rows: s?.etfs ?? [],
+    },
+    {
+      key: 'l3etf',
+      id: 'tbl-l3-etf',
+      label: `③b L3 ETF (${s?.l3.etfs.length ?? 0})`,
+      title: '③b L3 主题 ETF',
+      note: `L3 七应用主题编排观察池：${s?.l3.etfs.length ?? 0} 行 / ${s?.l3.etf_unique.length ?? 0} 唯一，跨应用重复如实保留计次。`,
+      rows: s?.l3.etfs ?? [],
+    },
+    {
+      key: 'l2stock',
+      id: 'tbl-l2-stock',
+      label: `④ L2 个股 (${s?.stocks.length ?? 0}/${s?._meta.counts.stock_unique ?? 0})`,
+      title: '④ L2 半导体个股',
+      note: `${intradayNote}YTD / 近60日 / 距52周高 严格绑定 ytd_pct / d60_pct / dd_hi52_pct；${s?._meta.counts.stock_unique ?? 0} 只唯一标的。`,
+      rows: s?.stocks ?? [],
+    },
+    {
+      key: 'l3stock',
+      id: 'tbl-l3-stock',
+      label: `④b L3 个股 (${s?.l3.stocks.length ?? 0}/${s?.l3.stock_unique.length ?? 0})`,
+      title: '④b L3 AI 应用个股',
+      note: 'L3 个股为页面主题编排观察池（非账本观测），跨应用重复标的如实保留计次。',
+      rows: s?.l3.stocks ?? [],
+    },
+    {
+      key: 'metalstock',
+      id: 'tbl-metal-stock',
+      label: `④c 小金属 (${s?.metal.stocks.length ?? 0}/${s?.metal.stock_unique.length ?? 0})`,
+      title: '④c 上游小金属个股',
+      note: '第八赛道上游小金属：12 种金属按半导体实际用途人工归类，非账本观测。',
+      rows: s?.metal.stocks ?? [],
+    },
+    {
+      key: 'metaletf',
+      id: 'tbl-metal-etf',
+      label: `④c 小金属ETF (${s?.metal.etfs.length ?? 0})`,
+      title: '④c-ETF 上游小金属 ETF',
+      note: `${s?.metal.etfs.length ?? 0} 只小金属主题 ETF，缺失估值字段显示 —。`,
+      rows: s?.metal.etfs ?? [],
+    },
+  ], [s, upstreamRows, intradayNote, windowNote]);
+
+  const visibleTables = expandAll ? subTables : subTables.filter((t) => t.key === sub);
+
   return (
     <section id="sec-overview" className="section-anchor mb-8">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
@@ -63,28 +136,21 @@ export function OverviewSection({ snapshot, indexItem, annual, diff, theme, onOp
             宽基 → 板块 ETF → 主题 ETF → 个股 → 上游小金属，全部直读 [L] 快照，点击任意行穿透标的档案。
           </p>
         </div>
-        <div className="flex items-center gap-1 rounded-md border border-line bg-surface-2 p-0.5">
-          <button
-            type="button"
-            onClick={() => setTab('tables')}
-            className={`rounded px-2.5 py-1 text-[11px] ${tab === 'tables' ? 'bg-surface font-semibold text-accent shadow-card' : 'text-ink-2'}`}
-          >
-            专业看盘总表
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('drawdown')}
-            className={`rounded px-2.5 py-1 text-[11px] ${tab === 'drawdown' ? 'bg-surface font-semibold text-accent shadow-card' : 'text-ink-2'}`}
-          >
-            三层回撤梯度
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('radar')}
-            className={`rounded px-2.5 py-1 text-[11px] ${tab === 'radar' ? 'bg-surface font-semibold text-accent shadow-card' : 'text-ink-2'}`}
-          >
-            错杀雷达
-          </button>
+        <div className="flex flex-wrap items-center gap-1 rounded-md border border-line bg-surface-2 p-0.5">
+          {([
+            ['tables', '专业看盘总表'],
+            ['drawdown', '三层回撤梯度'],
+            ['radar', '错杀雷达'],
+          ] as const).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setTab(key)}
+              className={`rounded px-2.5 py-1 text-[11px] ${tab === key ? 'bg-surface font-semibold text-accent shadow-card' : 'text-ink-2'}`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -112,64 +178,41 @@ export function OverviewSection({ snapshot, indexItem, annual, diff, theme, onOp
           </div>
         </div>
       ) : (
-        <div className="space-y-4">
-          <MarketDataTable
-            id="tbl-broad"
-            title="② 宽基指数 + ETF 代理（15 行）"
-            note={`${intradayNote}${windowNote}｜实时 ${s?.indices.length ?? 0} 指数 + ${s?.etf_proxy.length ?? 0} ETF 代理（12-01 [L]）；IC / IM 为上游 2026-11-30 收盘层（未刷新），实时列显示 —，两组时点不调和。`}
-            rows={[...(s?.indices ?? []), ...(s?.etf_proxy ?? []), ...upstreamRows]}
-            onOpen={onOpen}
-            diff={diff}
-            searchId="overview-search"
-          />
-          <MarketDataTable
-            id="tbl-l2-etf"
-            title="③ L2 板块 ETF"
-            note="L2 板块 ETF 为研究主题映射，非账本观测；ETF 的 PE / PB 缺失一律显示 —。"
-            rows={s?.etfs ?? []}
-            onOpen={onOpen}
-            diff={diff}
-          />
-          <MarketDataTable
-            id="tbl-l3-etf"
-            title="③b L3 主题 ETF"
-            note={`L3 七应用主题编排观察池：${s?.l3.etfs.length ?? 0} 行 / ${s?.l3.etf_unique.length ?? 0} 唯一，跨应用重复如实保留计次。`}
-            rows={s?.l3.etfs ?? []}
-            onOpen={onOpen}
-            diff={diff}
-          />
-          <MarketDataTable
-            id="tbl-l2-stock"
-            title="④ L2 半导体个股"
-            note={`${intradayNote}YTD / 近60日 / 距52周高 严格绑定 ytd_pct / d60_pct / dd_hi52_pct；${s?._meta.counts.stock_unique ?? 0} 只唯一标的。`}
-            rows={s?.stocks ?? []}
-            onOpen={onOpen}
-            diff={diff}
-          />
-          <MarketDataTable
-            id="tbl-l3-stock"
-            title="④b L3 AI 应用个股"
-            note="L3 个股为页面主题编排观察池（非账本观测），跨应用重复标的如实保留计次。"
-            rows={s?.l3.stocks ?? []}
-            onOpen={onOpen}
-            diff={diff}
-          />
-          <MarketDataTable
-            id="tbl-metal-stock"
-            title="④c 上游小金属个股"
-            note="第八赛道上游小金属：12 种金属按半导体实际用途人工归类，非账本观测。"
-            rows={s?.metal.stocks ?? []}
-            onOpen={onOpen}
-            diff={diff}
-          />
-          <MarketDataTable
-            id="tbl-metal-etf"
-            title="④c-ETF 上游小金属 ETF"
-            note={`${s?.metal.etfs.length ?? 0} 只小金属主题 ETF，缺失估值字段显示 —。`}
-            rows={s?.metal.etfs ?? []}
-            onOpen={onOpen}
-            diff={diff}
-          />
+        <div className="space-y-3">
+          <div className="card flex flex-wrap items-center gap-1.5 p-2">
+            <LayoutList size={13} className="shrink-0 text-accent" />
+            {subTables.map((t) => (
+              <button
+                key={t.key}
+                type="button"
+                onClick={() => setSub(t.key)}
+                className={`chip ${!expandAll && sub === t.key ? 'border-accent text-accent' : ''}`}
+                aria-current={!expandAll && sub === t.key ? 'true' : undefined}
+              >
+                {t.label}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => setExpandAll((v) => !v)}
+              className={`chip ml-auto shrink-0 ${expandAll ? 'border-accent text-accent' : ''}`}
+              aria-pressed={expandAll}
+            >
+              {expandAll ? '收起为单表' : '展开全部 7 表'}
+            </button>
+          </div>
+          {visibleTables.map((t, i) => (
+            <MarketDataTable
+              key={t.id}
+              id={t.id}
+              title={t.title}
+              note={t.note}
+              rows={t.rows}
+              onOpen={onOpen}
+              diff={diff}
+              searchId={i === 0 ? 'overview-search' : undefined}
+            />
+          ))}
         </div>
       )}
     </section>

@@ -107,7 +107,34 @@ export function ConductionGraph({ ledger, snapshot, theme, selected, onSelect }:
     });
 
     const byId = new Map(nodes.map((n) => [n.id, n]));
-    return { nodes, links: links.filter((l) => byId.has(l.source) && byId.has(l.target)), byId };
+    const validLinks = links.filter((l) => byId.has(l.source) && byId.has(l.target));
+
+    // 递归下游穿透：L1 节点必须沿 L1→L2→L3→L4 汇总所有可达标的（按 code 去重）
+    const adjacency = new Map<string, string[]>();
+    validLinks.forEach((l) => {
+      adjacency.set(l.source, [...(adjacency.get(l.source) ?? []), l.target]);
+    });
+    const ownPool = new Map(nodes.map((n) => [n.id, n.pool]));
+    nodes.forEach((n) => {
+      const seen = new Set<string>();
+      const merged: LiveEquityRow[] = [];
+      const codes = new Set<string>();
+      const walk = (id: string) => {
+        if (seen.has(id)) return;
+        seen.add(id);
+        (ownPool.get(id) ?? []).forEach((r) => {
+          if (!codes.has(r.code)) {
+            codes.add(r.code);
+            merged.push(r);
+          }
+        });
+        (adjacency.get(id) ?? []).forEach(walk);
+      };
+      walk(n.id);
+      n.pool = merged;
+    });
+
+    return { nodes, links: validLinks, byId };
   }, [ledger, snapshot]);
 
   const highlight = useMemo(() => {
@@ -139,8 +166,9 @@ export function ConductionGraph({ ledger, snapshot, theme, selected, onSelect }:
         name: n.name,
         depth: depth[n.layer],
         layer: n.layer,
-        itemStyle: { color: t[String(LAYER_COLORS[n.layer]) as keyof typeof t] as string, opacity: on ? 0.95 : 0.12 },
-        label: { opacity: on ? 1 : 0.12 },
+        itemStyle: { color: t[String(LAYER_COLORS[n.layer]) as keyof typeof t] as string, opacity: on ? 0.95 : 0.28 },
+        // 未高亮节点仍保持可读对比度，避免静态状态下节点名看不清
+        label: { opacity: on ? 1 : 0.5 },
       };
     });
     const links: GLink[] = model.links.map((l, i) => ({

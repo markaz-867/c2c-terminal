@@ -45,6 +45,13 @@ WINDOW_52W = 250
 WINDOW_3Y = 730
 WINDOW_60D = 60
 
+# 指数代码与个股同形，必须显式覆盖：000001 是上证指数而非平安银行
+INDEX_SYMBOL_OVERRIDES = {
+    "000001": "sh000001",  # 上证指数
+    "000688": "sh000688",  # 科创 50
+    "399006": "sz399006",  # 创业板指
+}
+
 # 实时列由腾讯行情重算；历史窗口列由新浪不复权日 K 重算
 LIVE_FIELDS = [
     "last", "prev_close", "chg_pct", "ytd_pct", "d60_pct", "hi52", "lo52",
@@ -58,13 +65,18 @@ def log(msg: str) -> None:
 
 
 def exchange_prefix(code: str) -> str:
-    if code.startswith(("6", "9")):
+    """代码 → 带交易所前缀的完整 symbol（指数优先显式覆盖，避免与个股同形碰撞）。"""
+    if code in INDEX_SYMBOL_OVERRIDES:
+        return INDEX_SYMBOL_OVERRIDES[code]
+    if code in ("IC0", "IM0"):
+        return code  # 期货代码不在新浪/腾讯股票接口覆盖范围内，校验阶段如实记录
+    if code.startswith(("6", "5", "9")):  # 60/68 个股、51/56/58 ETF、9 开头沪市
         return "sh" + code
-    if code.startswith(("0", "3")):
+    if code.startswith(("0", "1", "2", "3")):  # 00/30 个股、15/16 ETF、39 深市指数
         return "sz" + code
-    if code.startswith(("4", "8")):
+    if code.startswith(("4", "8")):  # 北交所
         return "bj" + code
-    return code  # IC0 / IM0 等期货代码，行情接口可能不支持，校验阶段如实记录
+    return code
 
 
 def load_json(path: Path) -> Dict[str, Any]:
@@ -80,13 +92,15 @@ def iter_universe_codes(ref: Dict[str, Any]) -> Iterable[Tuple[str, str]]:
             yield item["code"], "L2"
     l3 = uni.get("l3", {})
     for app in l3.get("apps", []):
-        for code in app.get("stock_codes", []):
-            yield code, "L3"
-        for code in app.get("etf_codes", []):
-            yield code, "L3-ETF"
+        # 真实结构：{name, stocks:[{name,code}], etfs:[{name,code}]}
+        for item in app.get("stocks", []):
+            yield item["code"], "L3"
+        for item in app.get("etfs", []):
+            yield item["code"], "L3-ETF"
     metal = uni.get("metal", {})
     for group in metal.get("groups", []):
-        for item in group:
+        # 真实结构：{metal, element, role, stocks:[{name,code}]}
+        for item in group.get("stocks", []):
             yield item["code"], "METAL"
     for etf in metal.get("etfs", []):
         yield etf["code"], "METAL-ETF"
@@ -128,6 +142,33 @@ def fetch_kline(session: Any, code: str) -> List[Dict[str, float]]:
     return out
 
 
+def parse_quote_text(text: str) -> Dict[str, Dict[str, Any]]:
+    """解析腾讯行情文本；key 使用完整 sym（sh000001 / sz000001 不会碰撞）。"""
+    result: Dict[str, Dict[str, Any]] = {}
+    # sh / sz / bj 都是两位字母，必须 {2}
+    for sym, body in re.findall(r'v_([a-z]{2}\d{6})="([^"]*)"', text):
+        f = body.split("~")
+        if len(f) < 47:
+            continue
+        def num(idx: int) -> Optional[float]:
+            try:
+                v = float(f[idx])
+                return v if math.isfinite(v) else None
+            except (ValueError, IndexError):
+                return None
+        result[sym] = {
+            "quote_name": f[1],
+            "last": num(3),
+            "prev_close": num(4),
+            "pe_ttm": num(39),
+            "float_cap_yi": num(44),
+            "cap_yi": num(45),
+            "pb": num(46),
+            "quote_ts": f[30][:14] if len(f) > 30 else "",
+        }
+    return result
+
+
 def fetch_quotes(session: Any, codes: List[str]) -> Dict[str, Dict[str, Any]]:
     result: Dict[str, Dict[str, Any]] = {}
     symbols = [exchange_prefix(c) for c in codes if exchange_prefix(c).startswith(("sh", "sz", "bj"))]
@@ -136,26 +177,7 @@ def fetch_quotes(session: Any, codes: List[str]) -> Dict[str, Dict[str, Any]]:
         r = session.get(TENCENT_QUOTE.format(codes=",".join(chunk)), timeout=20)
         r.raise_for_status()
         text = r.content.decode("gb18030", errors="replace")
-        for sym, body in re.findall(r'v_([a-z]\d{6})="([^"]*)"', text):
-            f = body.split("~")
-            if len(f) < 47:
-                continue
-            def num(idx: int) -> Optional[float]:
-                try:
-                    v = float(f[idx])
-                    return v if math.isfinite(v) else None
-                except (ValueError, IndexError):
-                    return None
-            result[sym[2:]] = {
-                "quote_name": f[1],
-                "last": num(3),
-                "prev_close": num(4),
-                "pe_ttm": num(39),
-                "float_cap_yi": num(44),
-                "cap_yi": num(45),
-                "pb": num(46),
-                "quote_ts": f[30][:14] if len(f) > 30 else "",
-            }
+        result.update(parse_quote_text(text))
         time.sleep(0.05)
     return result
 
@@ -177,12 +199,13 @@ def compute_fields(bars: List[Dict[str, float]], quote: Dict[str, Any], year: in
     last = quote.get("last")
     w52 = bars[-WINDOW_52W:] if bars else []
     w3y = bars[-WINDOW_3Y:] if bars else []
+    # 取 60 个交易日前的收盘价作为基准：切片首项才是窗口起点，末项是昨天
     d60 = bars[-WINDOW_60D - 1:-1] if len(bars) > WINDOW_60D else []
     hi52 = max((b["high"] for b in w52), default=None)
     lo52 = min((b["low"] for b in w52), default=None)
     hi3y = max((b["high"] for b in w3y), default=None)
     lo3y = min((b["low"] for b in w3y), default=None)
-    d60_base = d60[-1]["close"] if d60 else None
+    d60_base = d60[0]["close"] if d60 else None
     ytd_base = latest_year_close(bars, year)
     w3_pos = None
     if last is not None and hi3y is not None and lo3y is not None and hi3y > lo3y:
@@ -249,12 +272,75 @@ def validate(prev: Dict[str, Any], fresh: Dict[str, Any], codes_from_ref: set[st
     return errors
 
 
+def self_test() -> int:
+    """本地离线自测：交易所映射 / 腾讯正则 / universe 结构，均不联网。"""
+    failures: List[str] = []
+
+    def check(label: str, ok: bool, detail: str = "") -> None:
+        print(f"  [{'PASS' if ok else 'FAIL'}] {label}{(' → ' + detail) if detail else ''}")
+        if not ok:
+            failures.append(label)
+
+    print("=== 离线自测：交易所前缀映射 ===")
+    expected = {
+        "000001": "sh000001",  # 上证指数（不可串到平安银行）
+        "000688": "sh000688",  # 科创 50
+        "399006": "sz399006",  # 创业板指
+        "512760": "sh512760",  # 沪市 ETF
+        "159819": "sz159819",  # 深市 ETF
+        "300308": "sz300308",  # 创业板个股
+        "600519": "sh600519",  # 沪市个股
+        "688111": "sh688111",  # 科创板个股
+    }
+    for code, want in expected.items():
+        got = exchange_prefix(code)
+        check(f"exchange_prefix({code}) == {want}", got == want, got)
+
+    print("=== 离线自测：腾讯行情正则解析（两位交易所字母） ===")
+    def line(sym: str, name: str, code: str, last: float, prev: float) -> str:
+        f = [""] * 47
+        f[0], f[1], f[2], f[3], f[4] = "1", name, code, str(last), str(prev)
+        f[30] = "20261201155924"
+        f[39], f[44], f[45], f[46] = "22.50", "5492.08", "5828.41", "6.18"
+        return f'v_{sym}="{ "~".join(f) }";'
+
+    text = line("sh000001", "上证指数", "000001", 3653.22, 3674.49) + "\n" + \
+           line("sz000001", "平安银行", "000001", 11.23, 11.10) + "\n" + \
+           line("sz300308", "中际旭创", "300308", 494.81, 532.19)
+    parsed = parse_quote_text(text)
+    check("解析出 3 条行情（含 sh/sz 同代码指数与个股）", len(parsed) == 3, str(len(parsed)))
+    check("sh000001 指数现价 3653.22", parsed.get("sh000001", {}).get("last") == 3653.22)
+    check("sz000001 个股现价 11.23（未与指数碰撞）", parsed.get("sz000001", {}).get("last") == 11.23)
+    check("sz300308 中际旭创现价 494.81", parsed.get("sz300308", {}).get("last") == 494.81)
+    check("PE/PB/市值字段解析", parsed.get("sz300308", {}).get("pe_ttm") == 22.5
+          and parsed.get("sz300308", {}).get("pb") == 6.18
+          and parsed.get("sz300308", {}).get("cap_yi") == 5828.41)
+
+    print("=== 离线自测：universe 结构与数量 ===")
+    ref = load_json(REF_BOARDS)
+    codes = {code for code, _ in iter_universe_codes(ref)}
+    check("universe 唯一代码 >= 120", len(codes) >= 120, str(len(codes)))
+    check("universe 含沪市 ETF 515230", "515230" in codes)
+    check("universe 含深市 ETF 159819", "159819" in codes)
+    check("universe 含小金属个股 601600", "601600" in codes)
+
+    if failures:
+        print(f"[FAIL] 离线自测失败 {len(failures)} 项：{failures}")
+        return 1
+    print("[PASS] 离线自测全部通过")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="C2C 日更行情抓取（新浪不复权日 K + 腾讯实时行情）")
     parser.add_argument("--out", default="", help="输出快照路径；默认 public/data/snapshots/<date>.json")
     parser.add_argument("--date", default="", help="目标交易日 YYYY-MM-DD；默认今天（BJT）")
     parser.add_argument("--dry-run", action="store_true", help="抓取并校验但不写文件")
+    parser.add_argument("--self-test", action="store_true", help="本地离线自测（不联网、不写文件）")
     args = parser.parse_args()
+
+    if args.self_test:
+        return self_test()
 
     if requests is None:
         log("缺少 requests，请先 pip install -r pipeline/requirements.txt")
@@ -298,7 +384,7 @@ def main() -> int:
         log(f"[FAIL] 实时行情抓取失败: {exc}")
         return 2
 
-    missing_quote = [c for c in codes if c not in quotes]
+    missing_quote = [c for c in codes if exchange_prefix(c) not in quotes]
     if missing_quote:
         log(f"[FAIL] 行情缺失代码 {len(missing_quote)} 个: {missing_quote[:10]}（禁止填 0）")
         return 2
@@ -307,9 +393,11 @@ def main() -> int:
     by_code = {r["code"]: r for r in base_rows}
     year = target.year
     for code, row in by_code.items():
-        fields = compute_fields(klines.get(code, []), quotes[code], year)
+        # 以完整 sym 取行情，确保 sh000001（上证指数）绝不串到 sz000001（平安银行）
+        sym = exchange_prefix(code)
+        fields = compute_fields(klines.get(code, []), quotes[sym], year)
         row.update(fields)
-        row["quote_name"] = quotes[code]["quote_name"]
+        row["quote_name"] = quotes[sym]["quote_name"]
         row["date"] = target_date
         row["kline_src"] = "新浪不复权日K"
 

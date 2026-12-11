@@ -115,8 +115,8 @@ export function Hero({ snapshot, indexItem, ledger, boards, compareMode, diff }:
                 <Icon size={14} className={k.tone} />
               </div>
               <div className="mt-2 flex items-baseline gap-1.5">
-                <span className={`num text-[25px] font-semibold leading-none ${k.tone}`}>{k.value}</span>
-                <span className="text-[11px] text-ink-3">{k.unit}</span>
+                <span className={`num text-[19px] font-semibold leading-none sm:text-[25px] ${k.tone}`}>{k.value}</span>
+                <span className="whitespace-nowrap text-[11px] text-ink-3">{k.unit}</span>
                 {k.delta && (
                   <span className={`num ml-auto text-[11px] ${numClass(shIndex?.chg_pct)}`}>Δ {k.delta}</span>
                 )}

@@ -35,9 +35,12 @@ export function CommandHeader({
 
   return (
     <div className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-3 px-3 md:px-5">
+      <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-1.5 px-2 sm:gap-3 md:px-5">
         <div className="flex shrink-0 items-center gap-2">
-          <span className="serif text-[15px] font-bold tracking-tight md:text-[16px]">C2C 传导台</span>
+          <span className="serif text-[15px] font-bold tracking-tight md:text-[16px]">
+            <span className="hidden sm:inline">C2C 传导台</span>
+            <span className="sm:hidden">C2C</span>
+          </span>
           <span className="chip chip-c hidden sm:inline-flex">2.0 · B</span>
         </div>
 
@@ -52,7 +55,7 @@ export function CommandHeader({
           <span className="code-font ml-auto hidden rounded border border-line px-1.5 py-0.5 text-[10px] sm:inline">⌘K</span>
         </button>
 
-        <div className="ml-auto flex shrink-0 items-center gap-1.5 md:gap-2">
+        <div className="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-1 md:gap-2">
           <label className="flex items-center gap-1 text-[10px] text-ink-3">
             <span className="hidden lg:inline">时光机</span>
             <select
@@ -113,7 +116,8 @@ export function CommandHeader({
             aria-label={`查看 ${warningsCount} 条口径警示`}
           >
             <ShieldAlert size={14} />
-            <span>口径({warningsCount})</span>
+            <span className="hidden sm:inline">口径</span>
+            <span className="num">({warningsCount})</span>
           </button>
         </div>
       </div>

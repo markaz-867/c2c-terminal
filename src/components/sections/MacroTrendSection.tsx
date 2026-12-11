@@ -36,7 +36,7 @@ interface ThermoPoint {
 
 export function MacroTrendSection({ trend, annual, thermo, warnings, snapshot, theme, onOpen }: Props) {
   return (
-    <section id="sec-macro" className="section-anchor mb-8">
+    <section className="mb-8">
       <div className="mb-3">
         <h2 className="serif text-[17px] font-bold">六 · 宏观趋势与周期定位</h2>
         <p className="mt-0.5 text-[11px] text-ink-2">

@@ -54,7 +54,7 @@ export function ChainSection({ ledger, snapshot, theme, onOpen, onNavigate }: Pr
   };
 
   return (
-    <section id="sec-chain" className="section-anchor mb-8">
+    <section className="mb-8">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 className="serif text-[17px] font-bold">一 · 可交互四层传导图谱</h2>

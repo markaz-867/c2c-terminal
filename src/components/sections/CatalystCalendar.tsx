@@ -33,7 +33,7 @@ export function CatalystCalendar({ boards, onOpen, onNavigate }: Props) {
   }, [all, sector, grade, onlyKey, query]);
 
   return (
-    <section id="sec-calendar" className="section-anchor mb-8">
+    <section className="mb-8">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 className="serif text-[17px] font-bold">五 · 全链路统一催化日历</h2>

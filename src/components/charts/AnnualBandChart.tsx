@@ -41,6 +41,20 @@ export function AnnualBandChart({ data, theme }: Props) {
       };
     });
 
+    const bounds: number[] = years.flatMap((y) => {
+      const v = index.years[y];
+      return [v.annual_low, v.annual_high, v.low_band_low, v.low_band_high, v.high_band_low, v.high_band_high];
+    });
+    const live = data.live[activeName];
+    if (live) {
+      bounds.push(live.low_anchor, live.high_anchor, live.ytd_low_close, live.ytd_high_close, live.last_close);
+    }
+    const rawMin = bounds.length ? Math.min(...bounds) : 0;
+    const rawMax = bounds.length ? Math.max(...bounds) : 100;
+    const padding = (rawMax - rawMin) * 0.07 || 1;
+    const yMin = rawMin - padding;
+    const yMax = rawMax + padding;
+
     const renderItem = (_params: unknown, api: CustomApi) => {
       const x = api.value(0);
       const low = api.value(1);
@@ -123,7 +137,10 @@ export function AnnualBandChart({ data, theme }: Props) {
       },
       yAxis: {
         type: 'value',
-        scale: true,
+        // 范围必须纳入逐年高低点与上游 ±5% 锚定带，并上下各留 7% 安全留白，
+        // 否则 2021 / 2026 年内高点会被顶边裁切（不得只按收盘价推算）
+        min: yMin,
+        max: yMax,
         name: '点位',
         nameTextStyle: { color: t.text2, fontSize: 10 },
         axisLabel: { color: t.text2, fontSize: 10 },

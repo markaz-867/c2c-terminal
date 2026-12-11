@@ -64,7 +64,7 @@ export function L2BoardsSection({ boards, ledger, snapshot, diff, active, onChan
   };
 
   return (
-    <section id="sec-l2" className="section-anchor mb-8">
+    <section className="mb-8">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 className="serif text-[17px] font-bold">三 · L2 半导体八赛道深度工作台</h2>
