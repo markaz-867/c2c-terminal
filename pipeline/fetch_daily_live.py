@@ -133,6 +133,53 @@ def snapshot_rows_tagged(snap: Dict[str, Any]) -> List[Tuple[str, Dict[str, Any]
     return out
 
 
+def sync_derived_subarrays(snap: Dict[str, Any]) -> None:
+    """由已更新的主数组（l3.stocks/etfs、metal.stocks/etfs）全量重建全部 7 个派生嵌套数组，杜绝旧日期残留。"""
+    def dedup_by_code(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        seen: set[str] = set()
+        res: List[Dict[str, Any]] = []
+        for r in rows:
+            c = r.get("code")
+            if c and c not in seen:
+                seen.add(c)
+                res.append(copy.deepcopy(r))
+        return res
+
+    l3 = snap.get("l3", {})
+    if l3:
+        l3_stocks = l3.get("stocks", [])
+        l3_etfs = l3.get("etfs", [])
+        n_apps = len(l3.get("apps", []))
+        l3["stock_unique"] = dedup_by_code(l3_stocks)
+        l3["etf_unique"] = dedup_by_code(l3_etfs)
+        by_app_s: List[List[Dict[str, Any]]] = [[] for _ in range(n_apps)]
+        for r in l3_stocks:
+            idx = r.get("app_idx")
+            if isinstance(idx, int) and 0 <= idx < n_apps:
+                by_app_s[idx].append(copy.deepcopy(r))
+        by_app_e: List[List[Dict[str, Any]]] = [[] for _ in range(n_apps)]
+        for r in l3_etfs:
+            idx = r.get("app_idx")
+            if isinstance(idx, int) and 0 <= idx < n_apps:
+                by_app_e[idx].append(copy.deepcopy(r))
+        l3["by_app_stocks"] = by_app_s
+        l3["by_app_etfs"] = by_app_e
+
+    metal = snap.get("metal", {})
+    if metal:
+        m_stocks = metal.get("stocks", [])
+        m_etfs = metal.get("etfs", [])
+        n_metals = len(metal.get("metals", []))
+        metal["stock_unique"] = dedup_by_code(m_stocks)
+        metal["etf_unique"] = dedup_by_code(m_etfs)
+        by_m: List[List[Dict[str, Any]]] = [[] for _ in range(n_metals)]
+        for r in m_stocks:
+            idx = r.get("metal_idx")
+            if isinstance(idx, int) and 0 <= idx < n_metals:
+                by_m[idx].append(copy.deepcopy(r))
+        metal["by_metal_stocks"] = by_m
+
+
 def fetch_kline_by_sym(sym: str) -> List[Dict[str, Any]]:
     if not sym.startswith(("sh", "sz", "bj")):
         return []
@@ -343,6 +390,30 @@ def validate(
                 errors.append(f"{code} 行情名称缺失")
             elif bucket_kind == "stock" and expected[:2] != got[:2]:
                 errors.append(f"{code} 个股名称校验失败: 期望 {row.get('name')} / 行情 {row.get('quote_name')}")
+
+    # 递归遍历整个 JSON 树，确保所有派生嵌套数组（by_app_stocks / stock_unique / by_metal_stocks 等）0 残留旧日期、与主行 100% 同值
+    target_day = fresh.get("_meta", {}).get("asof_date", "")
+    primary_map = {r["code"]: (r.get("last"), r.get("chg_pct")) for r in new_rows if r.get("code")}
+
+    def walk_check(obj: Any, path: str = "") -> None:
+        if isinstance(obj, list):
+            for idx, item in enumerate(obj):
+                walk_check(item, f"{path}[{idx}]")
+        elif isinstance(obj, dict):
+            if "code" in obj and "last" in obj and "date" in obj:
+                c = obj["code"]
+                if target_day and obj.get("date") != target_day:
+                    errors.append(f"嵌套对象日期过期 {path}({c}): {obj.get('date')} != {target_day}")
+                if c in primary_map:
+                    p_last, p_chg = primary_map[c]
+                    if obj.get("last") != p_last or obj.get("chg_pct") != p_chg:
+                        errors.append(f"嵌套对象与主行不一致 {path}({c}): ({obj.get('last')},{obj.get('chg_pct')}) != ({p_last},{p_chg})")
+            else:
+                for k, v in obj.items():
+                    if k != "_meta":
+                        walk_check(v, f"{path}.{k}" if path else k)
+
+    walk_check(fresh)
     return errors
 
 
@@ -375,6 +446,7 @@ def build_historical_snapshot(
         row["date"] = day_str
         row["kline_src"] = "新浪不复权日K"
 
+    sync_derived_subarrays(snap)
     snap["_meta"]["asof_date"] = day_str
     snap["_meta"]["quote_date"] = day_str
     snap["_meta"]["kline_last_date"] = day_str
@@ -484,10 +556,16 @@ def main() -> int:
     # 以 sh000001 腾讯行情时间戳判定真实交易日，避免休市日误写空快照
     sh_ts = quotes.get("sh000001", {}).get("quote_ts", "")
     quote_day = f"{sh_ts[:4]}-{sh_ts[4:6]}-{sh_ts[6:8]}" if len(sh_ts) >= 8 else ""
+    hhmm_now = sh_ts[8:12] if len(sh_ts) >= 12 else "1500"
+    now_is_intraday = hhmm_now < "1500"
+    prev_is_intraday = bool(prev.get("_meta", {}).get("is_intraday", False))
     target_date = args.date or quote_day or dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date().isoformat()
-    if latest == target_date and not args.force and not args.backfill_since:
-        log(f"休市日或同日重复触发：最新快照已为 {latest}（行情日 {quote_day}），干净退出。")
+    can_upgrade_to_close = (latest == target_date and prev_is_intraday and not now_is_intraday)
+    if latest == target_date and not can_upgrade_to_close and not args.force and not args.backfill_since:
+        log(f"休市日或同日重复触发：最新快照已为 {latest} 全日收盘（行情日 {quote_day}），干净退出。")
         return 0
+    if can_upgrade_to_close:
+        log(f"检测到 {target_date} 已有盘中快照，现已收盘（{hhmm_now}），自动升级为全日收盘快照…")
 
     log(f"并发抓取 {len(unique_syms)} 个唯一标的的新浪不复权日 K…")
     klines_by_sym: Dict[str, List[Dict[str, Any]]] = {}
@@ -513,6 +591,7 @@ def main() -> int:
         row["date"] = target_date
         row["kline_src"] = "新浪不复权日K"
 
+    sync_derived_subarrays(fresh)
     hhmm = sh_ts[8:12] if len(sh_ts) >= 12 else "1500"
     sec = sh_ts[12:14] if len(sh_ts) >= 14 else "00"
     is_intraday = hhmm < "1500"

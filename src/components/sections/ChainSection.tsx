@@ -91,6 +91,7 @@ export function ChainSection({ ledger, snapshot, theme, onOpen, onNavigate }: Pr
                 <GitBranch size={14} className="text-accent" />
                 <span className="text-[13px] font-bold">{selection.name}</span>
                 <span className={`chip ${selection.layer === 'L3' ? 'chip-s' : 'chip-c'}`}>{selection.layer}</span>
+                <span className="chip chip-l">{snapshot._meta.asof_date}</span>
                 <span className="text-[10px] text-ink-3">链路穿透聚合卡</span>
               </div>
               <button type="button" className="chip" onClick={jumpTarget}>

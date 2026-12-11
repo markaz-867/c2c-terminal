@@ -137,6 +137,15 @@ export function ConductionGraph({ ledger, snapshot, theme, selected, onSelect }:
     return { nodes, links: validLinks, byId };
   }, [ledger, snapshot]);
 
+  // 时光机切换日期时，自动用当前最新 snapshot 的穿透池刷新已选中节点，杜绝显示旧日期数据
+  useEffect(() => {
+    if (!selected) return;
+    const node = model.byId.get(selected);
+    if (node) {
+      onSelect({ id: node.id, name: node.name, layer: node.layer, pool: node.pool });
+    }
+  }, [model, selected, onSelect]);
+
   const highlight = useMemo(() => {
     if (!selected) return null;
     const keep = new Set<string>([selected]);

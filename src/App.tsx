@@ -88,17 +88,18 @@ export default function App() {
     initialized.current = true;
   }, [state.data, state.activeSnapshot, state.setSelectedDate, state.setCompareMode]);
 
-  /** 视图状态写入 URL Hash，支持刷新与分享 */
+  /** 视图状态写入 URL Hash，支持刷新与分享（默认最新日期不锁死在 URL，确保日更后自动落到最新日） */
   useEffect(() => {
     if (!initialized.current) return;
+    const latestDate = state.data?.index.latest;
     syncUrlState({
-      date: state.selectedDate || undefined,
+      date: state.selectedDate && state.selectedDate !== latestDate ? state.selectedDate : undefined,
       cmp: compareToUrl(state.compareMode),
       l2: l2Active ?? undefined,
       l3: l3Active ?? undefined,
       code: drawer?.kind === 'equity' ? drawer.row.code : undefined,
     });
-  }, [state.selectedDate, state.compareMode, l2Active, l3Active, drawer]);
+  }, [state.data?.index.latest, state.selectedDate, state.compareMode, l2Active, l3Active, drawer]);
 
   /** Cmd+K / Ctrl+K 全局闪电检索 */
   useEffect(() => {
