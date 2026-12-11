@@ -113,5 +113,5 @@ jobs:
         env:
           FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
           FEISHU_SECRET: ${{ secrets.FEISHU_SECRET }}
-          C2C_SITE_URL: ${{ vars.C2C_SITE_URL || needs.deploy_pages.outputs.page_url }}
+          C2C_SITE_URL: ${{ vars.C2C_SITE_URL || needs.deploy_pages.outputs.page_url || 'https://markaz-867.github.io/c2c-terminal/' }}
         run: python3 pipeline/notify_feishu.py
