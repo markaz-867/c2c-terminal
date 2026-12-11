@@ -1,0 +1,172 @@
+{
+  "warnings": [
+    {
+      "key": "759_mixed",
+      "text": "六大厂合计 759 usd_bn 是混合口径加总（MSFT=FY2027 指引、苹果=FY2026 实际、其余=CY2026），非同期可比，仅作量级参考。"
+    },
+    {
+      "key": "cny_bn",
+      "text": "cny_bn = 亿元人民币（10^8 CNY），见 ADR-023。"
+    },
+    {
+      "key": "k10_k11",
+      "text": "K-10 同源自比、K-11 采样点对齐，指数自然月与板块约 21 交易日采样不得合并计算。"
+    },
+    {
+      "key": "car_none",
+      "text": "事件研究 216 条为派生产物，CAR=None 是窗口不足，不是零响应，不入主日志。"
+    },
+    {
+      "key": "sector_lag",
+      "text": "上游 sector_data.json 的板块数据截止 11-10，与指数 11-12 不同日，需在页面标注，不伪装同步。"
+    },
+    {
+      "key": "v02_four_bases",
+      "text": "[S] 参考看板截至 2026-09-04，[C] 账本 L2/L3 观测截至 2026-04～11，L4 指数 11-12 / 板块 11-10 —— 四组时间基准不同，页面逐处标注；[C] 与 [S] 冲突时并列呈现，不做算术调和。"
+    },
+    {
+      "key": "v03_three_bases",
+      "text": "§4B 总览引入上游 results.json#live（指数 2026-11-13）与 sector_data.json#w3（板块数据 2026-11-10，文件生成 11-11 04:30），叠加账本月度快照 2026-11-12，页面内共三组时间基准；宽基 YTD 窗口与板块 3 年窗口不得合并计算。上证 3,655.83（账本 11-12）与 3,634.35（上游 11-13）并列呈现、不做算术调和。"
+    },
+    {
+      "key": "live_intraday",
+      "text": "[L] 行情时点：2026-12-01 15:59:24 BJT；抓取时点 2026-12-01 15:59 BJT；当日尚未全日收盘，属盘中／午间休市快照，非全日收盘价。当日尚未全日收盘，页面不得声称「收盘」，也不把盘中价写入 894 行账本。"
+    },
+    {
+      "key": "live_kline",
+      "text": "[L] 历史窗口与估值口径：52 周 / 3 年 / 60 日 / YTD 的历史窗口截至 2026-12-01 上一完整收盘日；现价与涨跌幅为 2026-12-01 盘中快照。两者不混算为同一收盘价。 历史 K 线源为 新浪不复权日K 157 项；盘中刷新统一使用新浪不复权日 K（只到上一完整收盘日），腾讯前复权接口盘中会带出当日未完成的一根 K，故不启用，全部 157 只标的同源、无前复权/不复权混源。PE(TTM) / PB / 总市值来自腾讯实时；与参考看板 2026-09-04 的 PE(fwd) 市场一致预期口径不同，不可直接比较；ETF/指数无 PE、PB 时留空 两者不可直接比较。"
+    },
+    {
+      "key": "live_scope",
+      "text": "[L] 边界：行情为独立第三态，不进账本、不冒充 [C] 观测；L2 赛道 → ETF 为主题编排映射而非账本事实；L3 个股层已由页面主题编排观察池补齐，非账本观测。页面四组时间基准（板块上游 2026-11-10 / 账本 2026-11-12 / 指数上游 2026-11-30 / LIVE 2026-12-01）并列不调和。"
+    },
+    {
+      "key": "live_l3_orchestration",
+      "text": "[L] L3 标的清单来源（第 17 轮）：参考看板只覆盖半导体七赛道、无 L3 个股清单；C2C 账本 L3 唯一登记个股为金山办公 688111（R-229:rev）。故 data/c2c_l3_universe.json 是页面主题编排观察池：65 只候选（个股 41 / ETF 24）逐只经 12-01 腾讯实时行情核验名称与代码，不通过者剔除并登记；未纳入编排的核验通过候选如实登记在 _meta.unmapped_verified。非参考看板原文、非账本观测、不进 894 行账本、不构成投资建议；行情数值全部现抓，不沿用 9-04 快照。"
+    },
+    {
+      "key": "live_l3_separation",
+      "text": "[L] L2 / L3 分列不合并（第 17 轮）：L2 半导体 48 只个股（清单源自参考看板 [S]）与 L3 AI 应用 41 只个股（主题编排 [L]）来源不同、口径不同，页面按 ④ / ④b 两段分列，不合并成同一个均值、不做算术调和；L3 20 只主题 ETF 亦单列于 ③b。跨应用重复标的按计次保留、去重后列唯一标的；L3 七个 tab 的 ⑦ 模块各自出「对应个股表 + 对应主题 ETF 表」，与 L2 结构对称。"
+    },
+    {
+      "key": "live_ref_charts",
+      "text": "[S] 图表找回（第 18 轮）：L2 七赛道 ①～⑥ / ⑧ / ⑨ 的覆盖矩阵、时间线、竞争象限等图表，来自 AI产业链三层穿透看板.html 2026-09-04 研究快照的离线预渲染静态还原（CSS 类名前缀化、限定 .refviz 作用域，零新增 JS）；属定性研究结论／主观赋值，未经 C2C 核验、不进 894 行账本，与 12-01 [L] 行情并列不调和。模块 ⑦ 的 9-04 旧估值图不注入，改由 2026-12-01 实时行情重绘；参考看板自身未登记详情的 7 个数据点（电子布 gap / ubs）如实标 NOT_AVAILABLE，不补写、不估算。"
+    },
+    {
+      "key": "live_l3_charts",
+      "text": "[L] L3 图表口径（第 18 轮）：参考看板不含 AI 应用层图表，故 L3 七应用按 L2 十模块样式，用 2026-12-01 [L] 真实行情重绘内联 SVG（个股 × 行情指标覆盖矩阵、涨跌阶梯、PE × 距 52 周高象限、PB × 总市值、ETF 三年位置等）；全部数值来自现抓行情，非参考看板原文、非账本观测、不构成投资建议。模块 ⑧ 三路径概率 / ⑨ 观察日历事件在账本与行情快照中均无数据，如实留 NOT_AVAILABLE，不因「与 L2 样式一致」而编造内容填满。"
+    },
+    {
+      "key": "live_annual_close",
+      "text": "[C] ⑥ 逐年区间直读上游（第 23 轮 ADR-030）：⑥ 段五张图与当前位置判定由 a-share-low-high-report-v2/results.json 重绘，取 2026-11-30 收盘（上游 gen_date，收盘价）。该数据与 A股报表 index_low_high_report.html 完全同源同构（5 标的 × 45 组年份，indices[].years / live[] 逐字段一致），故 ⑥ 不再单独维护快照，随上游每日 17:00 更新自动跟随；第 19 轮的 data/c2c_annual_close_20261116.json 仅作历史留痕、不参与装配。该收盘层（11-30）与 LIVE 盘中 [L] 快照（12-01）跨日并列、绝不混算；与主账本 11-12、板块 11-10 并列不调和；不写 894 行账本、不改动上游 repo、不构成投资建议。"
+    }
+  ],
+  "data_sources": [
+    {
+      "idx": "1",
+      "path": "data/signals.jsonl",
+      "type": "jsonl",
+      "state": "[C]",
+      "registry": "—",
+      "desc": "894 行四层事实日志"
+    },
+    {
+      "idx": "2",
+      "path": "data/l1_collection.csv",
+      "type": "csv",
+      "state": "[C]",
+      "registry": "R-2xx",
+      "desc": "9 条 VERIFIED"
+    },
+    {
+      "idx": "3",
+      "path": "data/l2_collection.csv",
+      "type": "csv",
+      "state": "[C]",
+      "registry": "R-2xx",
+      "desc": "18 条 VERIFIED"
+    },
+    {
+      "idx": "4",
+      "path": "data/l3_collection.csv",
+      "type": "csv",
+      "state": "[C]",
+      "registry": "R-2xx",
+      "desc": "13 条 VERIFIED"
+    },
+    {
+      "idx": "5",
+      "path": "data/signals_summary.json#matrix",
+      "type": "json",
+      "state": "[C]",
+      "registry": "—",
+      "desc": "12 月 × 3 指数"
+    },
+    {
+      "idx": "6",
+      "path": "a-share-low-high-report-v2/results.json#live",
+      "type": "json",
+      "state": "[C]",
+      "registry": "R-007",
+      "desc": "5 标的（live）"
+    },
+    {
+      "idx": "7",
+      "path": "a-share-sector-thermo/sector_data.json#items[].w3",
+      "type": "json",
+      "state": "[C]",
+      "registry": "R-025",
+      "desc": "选 16 / 总 56 项"
+    },
+    {
+      "idx": "8",
+      "path": "docs/c2c_ref_boards.json",
+      "type": "json",
+      "state": "[S]",
+      "registry": "SNAPSHOT-20260904",
+      "desc": "7 赛道 × 10 = 70 模块（[S]）"
+    },
+    {
+      "idx": "9",
+      "path": "data/c2c_live_20261118.json",
+      "type": "json",
+      "state": "[L]",
+      "registry": "LIVE-20261118",
+      "desc": "L2 79 行（个股 48 / ETF 13 / 代理 10 / 指数 3）＋ L3 66 行（个股 41 / ETF 20）＝ 145 行行情"
+    },
+    {
+      "idx": "10",
+      "path": "data/c2c_stock_universe.json",
+      "type": "json",
+      "state": "[S]",
+      "registry": "SNAPSHOT-20260904",
+      "desc": "7 赛道 / 53 计次 / 48 唯一标的（[S] 仅清单）"
+    },
+    {
+      "idx": "11",
+      "path": "data/c2c_l3_universe.json",
+      "type": "json",
+      "state": "[L]",
+      "registry": "L3-ORCH-20261116",
+      "desc": "7 个 L3 应用 / 41 只个股（44 计次）/ 20 只主题 ETF（22 计次）；[L] 页面主题编排观察池，逐只经 12-01 行情核验，非参考看板原文 / 非账本 / 非投资建议"
+    },
+    {
+      "idx": "12",
+      "path": "data/c2c_ref_charts.json",
+      "type": "json",
+      "state": "[S]",
+      "registry": "SNAPSHOT-20260904",
+      "desc": "7 赛道 × 10 图表预渲染 / 382 条点击详情（7 条如实留白）；[S] 9-04 静态还原 + 作用域隔离 CSS，⑦ 旧估值图不注入"
+    },
+    {
+      "idx": "13",
+      "path": "a-share-low-high-report-v2/results.json",
+      "type": "json",
+      "state": "[L]",
+      "registry": "CLOSE-20261116",
+      "desc": "⑥ 逐年区间 [C] 直读上游：5 标的 × 45 组年份 + 2026-11-30 收盘位置；与 A股报表同源，随上游日更自动跟随，不另存快照、不写账本"
+    }
+  ],
+  "release_gate": "RC BLOCKED（保留真实边界：L1/L2/L3 缺 >=12 个月连续月度序列，CAR=None 属窗口不足）",
+  "ledger_rows": 894
+}
