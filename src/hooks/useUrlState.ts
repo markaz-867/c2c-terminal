@@ -34,8 +34,18 @@ export function syncUrlState(state: UrlViewState): void {
     if (v) p.set(k, encodeURIComponent(v));
   });
   const hash = p.toString();
-  const url = `${window.location.pathname}${window.location.search}${hash ? `#${hash}` : ''}`;
-  window.history.replaceState(null, '', url);
+  try {
+    if (window.location.protocol === 'file:') {
+      if ((window.location.hash.replace(/^#/, '')) !== hash) {
+        window.location.hash = hash;
+      }
+      return;
+    }
+    const url = `${window.location.pathname}${window.location.search}${hash ? `#${hash}` : ''}`;
+    window.history.replaceState(null, '', url);
+  } catch {
+    // 某些严格本地沙箱下忽略 history 同步错误
+  }
 }
 
 export function compareToUrl(cmp: { kind: string; baseDate?: string }): string {

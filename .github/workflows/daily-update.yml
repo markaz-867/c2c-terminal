@@ -1,13 +1,20 @@
-name: C2C Daily Snapshot Update
+name: C2C Daily Snapshot Update & Feishu Push (17:00 BJT)
 
 on:
   schedule:
-    # 07:35 UTC = 北京时间 15:35（A 股盘后），工作日触发
-    - cron: '35 7 * * 1-5'
+    # 09:00 UTC = 北京时间 17:00（A 股收盘数据完全落定），每周一至周五触发
+    - cron: '0 9 * * 1-5'
   workflow_dispatch:
+    inputs:
+      force_notify:
+        description: '即使当日为休市/无新快照也强制发一条飞书测试卡片'
+        required: false
+        default: 'false'
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: c2c-daily-update
@@ -16,6 +23,8 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -25,30 +34,84 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install lightweight dependencies
-        run: pip install -r pipeline/requirements.txt
-
-      - name: Compute Beijing trading date
-        id: bjt
-        run: echo "date=$(TZ=Asia/Shanghai date +%F)" >> "$GITHUB_OUTPUT"
-
-      - name: Fetch live snapshot with zero-mismatch guard
-        run: |
-          python3 pipeline/fetch_daily_live.py \
-            --date "${{ steps.bjt.outputs.date }}" \
-            --out "public/data/snapshots/${{ steps.bjt.outputs.date }}.json"
+      - name: Fetch daily close snapshot (auto trading-day detection + zero-mismatch guard)
+        run: python3 pipeline/fetch_daily_live.py
 
       - name: Recompute delta and index
         run: python3 pipeline/compute_delta.py
 
       - name: Commit snapshot changes
+        id: commit
         run: |
           git config user.name "c2c-bot"
           git config user.email "c2c-bot@users.noreply.github.com"
           git add public/data/snapshots/
           if git diff --cached --quiet; then
-            echo "无快照变更（休市日或数据未变化），干净退出。"
+            echo "无新交易日快照变更（休市日或已更新），跳过提交。"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
           else
-            git commit -m "chore(daily): update C2C LIVE snapshot ${{ steps.bjt.outputs.date }}"
+            LATEST_DATE=$(python3 -c "import json; print(json.load(open('public/data/snapshots/index.json'))['latest'])")
+            git commit -m "chore(daily): update C2C LIVE snapshot ${LATEST_DATE}"
             git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
+
+  deploy_pages:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout latest
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check and build
+        run: npm run build
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  notify_feishu:
+    needs: [update, deploy_pages]
+    if: >-
+      always() &&
+      (needs.update.outputs.changed == 'true' || github.event.inputs.force_notify == 'true') &&
+      needs.update.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout latest
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Push Feishu interactive card (17:00 BJT)
+        env:
+          FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
+          FEISHU_SECRET: ${{ secrets.FEISHU_SECRET }}
+          C2C_SITE_URL: ${{ vars.C2C_SITE_URL || needs.deploy_pages.outputs.page_url }}
+        run: python3 pipeline/notify_feishu.py

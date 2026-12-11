@@ -18,6 +18,10 @@ import { computeDiff, type DiffResult } from '../utils/diff';
 const DATA_BASE = `${import.meta.env.BASE_URL}data`;
 
 async function getJson<T>(path: string): Promise<T> {
+  const embedded = window.__C2C_EMBEDDED_DATA__;
+  if (embedded && Object.prototype.hasOwnProperty.call(embedded, path)) {
+    return embedded[path] as T;
+  }
   const res = await fetch(`${DATA_BASE}/${path}`, { cache: 'no-cache' });
   if (!res.ok) throw new Error(`加载 ${path} 失败：HTTP ${res.status}`);
   return (await res.json()) as T;
