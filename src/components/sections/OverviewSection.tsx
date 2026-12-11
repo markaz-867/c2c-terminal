@@ -1,22 +1,53 @@
-import { useState } from 'react';
-import { Radar, TrendingDown } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { TrendingDown } from 'lucide-react';
 import type { ThemeName } from '../../hooks/useTheme';
-import type { DrawerPayload, SnapshotData, SnapshotIndexItem } from '../../types/c2c';
+import type {
+  DrawerPayload,
+  LiveEquityRow,
+  SnapshotData,
+  SnapshotIndexItem,
+  UpstreamAnnual,
+} from '../../types/c2c';
 import type { DiffResult } from '../../utils/diff';
 import { DrawdownStripChart } from '../charts/DrawdownStripChart';
+import { MispricingRadar } from '../charts/MispricingRadar';
 import { MarketDataTable } from '../tables/MarketDataTable';
 
 interface Props {
   snapshot: SnapshotData | null;
   indexItem: SnapshotIndexItem | null;
+  annual: UpstreamAnnual | null;
   diff: DiffResult;
   theme: ThemeName;
   onOpen: (payload: DrawerPayload) => void;
 }
 
-export function OverviewSection({ snapshot, indexItem, diff, theme, onOpen }: Props) {
+export function OverviewSection({ snapshot, indexItem, annual, diff, theme, onOpen }: Props) {
   const [tab, setTab] = useState<'tables' | 'drawdown' | 'radar'>('tables');
   const s = snapshot;
+
+  /** IC / IM 为上游 2026-11-30 收盘层，未随 12-01 刷新；实时列必须留空 */
+  const upstreamRows = useMemo<LiveEquityRow[]>(() => {
+    const blank = {
+      prev_close: null, chg_pct: null, ytd_pct: null, d60_pct: null,
+      hi52: null, lo52: null, dd_hi52_pct: null, up_lo52_pct: null,
+      hi3y: null, lo3y: null, w3_pos_pct: null, pe_ttm: null, pb: null,
+      cap_yi: null, float_cap_yi: null,
+    };
+    return ['IC主力连续', 'IM主力连续'].flatMap((key) => {
+      const live = annual?.live[key];
+      if (!live) return [];
+      return [{
+        ...blank,
+        code: annual?.indices[key]?.code ?? key,
+        name: key,
+        date: live.last_date,
+        last: live.last_close,
+        kline_src: '上游收盘层（未刷新）',
+        asof_note: `上游 ${live.last_date}（未刷新）`,
+      }];
+    });
+  }, [annual]);
 
   const windowNote = s?._meta.window_caliber ?? '';
   const intradayNote = indexItem?.is_intraday
@@ -52,12 +83,22 @@ export function OverviewSection({ snapshot, indexItem, diff, theme, onOpen }: Pr
             onClick={() => setTab('radar')}
             className={`rounded px-2.5 py-1 text-[11px] ${tab === 'radar' ? 'bg-surface font-semibold text-accent shadow-card' : 'text-ink-2'}`}
           >
-            错杀雷达 · M3
+            错杀雷达
           </button>
         </div>
       </div>
 
-      {tab === 'drawdown' ? (
+      {tab === 'radar' ? (
+        <div id="sec-radar" className="card p-4">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-[12px] font-semibold">
+              错杀雷达 · 基本面 / 估值 × 市场定价四象限
+            </div>
+            <span className="text-[10px] text-ink-3">悬停看详情 · 点击气泡开标的抽屉</span>
+          </div>
+          <MispricingRadar snapshot={snapshot} theme={theme} onOpen={onOpen} />
+        </div>
+      ) : tab === 'drawdown' ? (
         <div id="sec-drawdown" className="card p-4">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-[12px] font-semibold">
@@ -70,27 +111,13 @@ export function OverviewSection({ snapshot, indexItem, diff, theme, onOpen }: Pr
             [L] 快照 {indexItem?.quote_ts_bjt ?? '—'}；{indexItem?.is_intraday ? '盘中快照，非全日收盘' : '全日收盘'}。横轴为距 52 周高点回撤，越靠左越深。
           </div>
         </div>
-      ) : tab === 'radar' ? (
-        <div id="sec-radar" className="card flex min-h-[240px] flex-col items-center justify-center gap-3 p-8 text-center">
-          <Radar size={26} className="text-purple" />
-          <div className="serif text-[15px] font-bold">错杀雷达（基本面 × 市场定价四象限）</div>
-          <p className="max-w-[560px] text-[11px] leading-relaxed text-ink-2">
-            M3 锚点已预留：将以 距 52 周高点回撤 / 3 年分位为 X 轴、PE(TTM) / 近 60 日为 Y 轴，
-            气泡大小映射总市值，绘制中位数十字线与「深回调 × 低估值关注区」。<br />
-            当前可用样本：L2 个股 {s?.stocks.length ?? 0} 行（{s?._meta.counts.stock_unique ?? 0} 唯一）、
-            L3 个股 {s?.l3.stocks.length ?? 0} 行、上游小金属 {s?.metal.stocks.length ?? 0} 行，均来自真实快照。
-          </p>
-          <button type="button" className="chip" onClick={() => setTab('tables')}>
-            返回专业看盘总表
-          </button>
-        </div>
       ) : (
         <div className="space-y-4">
           <MarketDataTable
             id="tbl-broad"
-            title="② 宽基指数 + ETF 代理"
-            note={`${intradayNote}${windowNote}｜指数 ${s?.indices.length ?? 0} + ETF 代理 ${s?.etf_proxy.length ?? 0} 行，均为真实登记行。`}
-            rows={[...(s?.indices ?? []), ...(s?.etf_proxy ?? [])]}
+            title="② 宽基指数 + ETF 代理（15 行）"
+            note={`${intradayNote}${windowNote}｜实时 ${s?.indices.length ?? 0} 指数 + ${s?.etf_proxy.length ?? 0} ETF 代理（12-01 [L]）；IC / IM 为上游 2026-11-30 收盘层（未刷新），实时列显示 —，两组时点不调和。`}
+            rows={[...(s?.indices ?? []), ...(s?.etf_proxy ?? []), ...upstreamRows]}
             onOpen={onOpen}
             diff={diff}
             searchId="overview-search"

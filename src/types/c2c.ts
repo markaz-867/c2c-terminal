@@ -60,6 +60,8 @@ export interface LiveEquityRow {
   sector_idx?: number;
   app_idx?: number;
   metal_idx?: number;
+  /** 非当日快照的独立时间角标（如上游收盘层未刷新），缺失时不显示 */
+  asof_note?: string;
 }
 
 export interface L3AppDef {
@@ -349,3 +351,20 @@ export type CompareMode =
   | { kind: 'none' }
   | { kind: 'prev_close' }
   | { kind: 'snapshot'; baseDate: string };
+
+export type SearchKind = 'equity' | 'sector' | 'app' | 'metal' | 'l1' | 'catalyst';
+
+/** 全局闪电检索结果（payload 全部来自真实 JSON 或真实行情行） */
+export interface SearchResult {
+  id: string;
+  kind: SearchKind;
+  title: string;
+  sub: string;
+  keywords: string;
+  payload: DrawerPayload;
+  /** 非标的类结果需要跳转到对应工作台 */
+  action?: 'l2' | 'l3' | 'metal' | 'chain';
+  target?: string;
+}
+
+export type SearchPreset = 'drawdown' | 'lowpe' | 'gainers' | 'losers' | 'low3y';

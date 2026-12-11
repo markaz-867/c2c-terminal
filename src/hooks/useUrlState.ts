@@ -1,0 +1,51 @@
+/** URL Hash 视图状态：刷新 / 分享链接可还原日期、对比、激活赛道、抽屉标的 */
+
+export interface UrlViewState {
+  date?: string;
+  cmp?: string;
+  l2?: string;
+  l3?: string;
+  code?: string;
+}
+
+function readParams(): URLSearchParams {
+  const hash = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : '';
+  return new URLSearchParams(hash);
+}
+
+export function parseUrlState(): UrlViewState {
+  const p = readParams();
+  const get = (k: string) => {
+    const v = p.get(k);
+    return v ? decodeURIComponent(v) : undefined;
+  };
+  return {
+    date: get('date'),
+    cmp: get('cmp'),
+    l2: get('l2'),
+    l3: get('l3'),
+    code: get('code'),
+  };
+}
+
+export function syncUrlState(state: UrlViewState): void {
+  const p = new URLSearchParams();
+  (Object.entries(state) as [keyof UrlViewState, string | undefined][]).forEach(([k, v]) => {
+    if (v) p.set(k, encodeURIComponent(v));
+  });
+  const hash = p.toString();
+  const url = `${window.location.pathname}${window.location.search}${hash ? `#${hash}` : ''}`;
+  window.history.replaceState(null, '', url);
+}
+
+export function compareToUrl(cmp: { kind: string; baseDate?: string }): string {
+  if (cmp.kind === 'none') return 'none';
+  if (cmp.kind === 'prev_close') return 'pc';
+  return cmp.baseDate ?? 'pc';
+}
+
+export function urlToCompare(value: string | undefined): { kind: 'none' } | { kind: 'prev_close' } | { kind: 'snapshot'; baseDate: string } {
+  if (!value || value === 'none') return { kind: 'none' };
+  if (value === 'pc') return { kind: 'prev_close' };
+  return { kind: 'snapshot', baseDate: value };
+}

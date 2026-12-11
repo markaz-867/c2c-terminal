@@ -9,6 +9,7 @@ interface Props {
   onOpen: (payload: DrawerPayload) => void;
   indexItem: SnapshotIndexItem | null;
   boards: BoardsData | null;
+  onNavigate?: (where: 'l2' | 'l3', target: string) => void;
 }
 
 const GRADE_LABEL: Record<string, string> = { F: '事实', I: '推断', O: '观点' };
@@ -17,7 +18,7 @@ function GradeChip({ grade }: { grade: string }) {
   return <span className="chip chip-c">[{grade}] {GRADE_LABEL[grade] ?? grade}</span>;
 }
 
-export function DetailDrawer({ payload, onClose, onOpen, indexItem, boards }: Props) {
+export function DetailDrawer({ payload, onClose, onOpen, indexItem, boards, onNavigate }: Props) {
   const open = payload !== null;
 
   useEffect(() => {
@@ -63,6 +64,12 @@ export function DetailDrawer({ payload, onClose, onOpen, indexItem, boards }: Pr
     onClose();
   };
 
+  const jumpToSector = (target: string, where: 'l2' | 'l3' = 'l2') => {
+    if (onNavigate) onNavigate(where, target);
+    else jumpTo(where === 'l2' ? 'sec-l2' : 'sec-l3');
+    onClose();
+  };
+
   return (
     <div className="fixed inset-0 z-[60]" role="presentation">
       <div
@@ -95,7 +102,7 @@ export function DetailDrawer({ payload, onClose, onOpen, indexItem, boards }: Pr
             badges={badges}
             catalysts={catalysts}
             onOpen={onOpen}
-            onJump={jumpTo}
+            onJumpSector={jumpToSector}
           />
         )}
 
@@ -143,9 +150,14 @@ export function DetailDrawer({ payload, onClose, onOpen, indexItem, boards }: Pr
               <FileText size={13} className="mt-0.5 shrink-0" />
               <span>来源：{payload.item.source}</span>
             </div>
-            <button type="button" className="chip" onClick={() => jumpTo('sec-calendar')}>
-              跳回催化日历 <ArrowUpRight size={12} />
-            </button>
+            <div className="flex flex-wrap gap-1.5">
+              <button type="button" className="chip" onClick={() => jumpTo('sec-calendar')}>
+                跳回催化日历 <ArrowUpRight size={12} />
+              </button>
+              <button type="button" className="chip" onClick={() => jumpToSector(payload.item.sector)}>
+                跳回对应 L2 赛道 <ArrowUpRight size={12} />
+              </button>
+            </div>
           </div>
         )}
       </aside>
@@ -164,10 +176,10 @@ interface EquityBodyProps {
   badges: string[];
   catalysts: BoardsData['catalysts'];
   onOpen: (payload: DrawerPayload) => void;
-  onJump: (id: string) => void;
+  onJumpSector: (target: string, where?: 'l2' | 'l3') => void;
 }
 
-function EquityBody({ payload, indexItem, badges, catalysts, onOpen, onJump }: EquityBodyProps) {
+function EquityBody({ payload, indexItem, badges, catalysts, onOpen, onJumpSector }: EquityBodyProps) {
   const row = payload.row;
   const pos = bandPosition(row.last ?? 0, row.lo52 ?? 0, row.hi52 ?? 0);
   const hasBand = row.lo52 != null && row.hi52 != null && row.hi52 > row.lo52;
@@ -278,7 +290,14 @@ function EquityBody({ payload, indexItem, badges, catalysts, onOpen, onJump }: E
           <div className="text-[11px] italic text-ink-3">该标的暂无自动匹配的催化事件</div>
         )}
         {(row.sector || row.app || row.metal) && (
-          <button type="button" className="chip mt-3" onClick={() => onJump(row.metal ? 'sec-l2' : row.app ? 'sec-l3' : 'sec-l2')}>
+          <button
+            type="button"
+            className="chip mt-3"
+            onClick={() => {
+              const where: 'l2' | 'l3' = row.app && !row.sector && !row.metal ? 'l3' : 'l2';
+              onJumpSector(where === 'l3' ? row.app ?? '' : row.metal ?? row.sector ?? '', where);
+            }}
+          >
             进入所属深度工作台 <ArrowUpRight size={12} />
           </button>
         )}

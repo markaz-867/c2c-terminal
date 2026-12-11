@@ -83,6 +83,12 @@ body {
 .chip-l { color: var(--amber); border-color: var(--amber); }
 .chip-na { color: var(--ink-3); font-style: italic; }
 
+.matrix-cell { border: 1px solid var(--line); background: var(--surface-2); }
+.matrix-green { border-left: 3px solid var(--down); }
+.matrix-amber { border-left: 3px solid var(--amber); }
+.matrix-red { border-left: 3px solid var(--up); }
+.matrix-gray { border-left: 3px solid var(--ink-3); opacity: .8; }
+
 .databar-track {
   position: relative;
   height: 16px;

@@ -92,6 +92,7 @@ export function MarketDataTable({
             <span className="font-medium">{r.name}</span>
             <span className="code-font text-[10px] text-ink-3">{r.code}</span>
             {tagOf(r) && <span className="chip hidden xl:inline-flex">{tagOf(r)}</span>}
+            {r.asof_note && <span className="chip chip-l">{r.asof_note}</span>}
           </div>
         ),
         csv: (r) => r.name,
