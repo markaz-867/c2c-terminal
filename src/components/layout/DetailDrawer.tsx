@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { ArrowUpRight, CalendarDays, FileText, X } from 'lucide-react';
 import type { BoardsData, DrawerPayload, SnapshotIndexItem } from '../../types/c2c';
 import { bandPosition, fmtKeyPct, fmtNum, fmtPct, NA, numClass } from '../../utils/format';
+import { classifyRegime, getRegimeMeta } from '../../utils/screener';
 
 interface Props {
   payload: DrawerPayload | null;
@@ -181,6 +182,7 @@ interface EquityBodyProps {
 
 function EquityBody({ payload, indexItem, badges, catalysts, onOpen, onJumpSector }: EquityBodyProps) {
   const row = payload.row;
+  const currentRegime = row.regime ?? classifyRegime(row);
   const pos = bandPosition(row.last ?? 0, row.lo52 ?? 0, row.hi52 ?? 0);
   const hasBand = row.lo52 != null && row.hi52 != null && row.hi52 > row.lo52;
 
@@ -233,6 +235,24 @@ function EquityBody({ payload, indexItem, badges, catalysts, onOpen, onJumpSecto
         <div className="mt-1 text-[10px] text-ink-3 num">
           距 52 周高 {fmtKeyPct(row.dd_hi52_pct)} ｜ 距 52 周低 {fmtPct(row.up_lo52_pct, 1, false)}
         </div>
+      </section>
+
+      <section className="rounded border border-line bg-surface-2/40 p-3">
+        <div className="mb-2 text-[11px] font-semibold text-ink-2">3.0 择时与风控快照</div>
+        <div className="flex flex-wrap items-center gap-2">
+          {(() => { const meta = getRegimeMeta(currentRegime); return meta ? <span className="rounded px-1.5 py-0.5 text-[10px] font-bold text-white" style={{ backgroundColor: meta.color }}>{currentRegime} {meta.name}</span> : <span className="chip">状态 {NA}</span>; })()}
+          {row.track_tier ? <span className="chip">{row.track_tier === 'core' ? '主线' : '外围'}</span> : <span className="chip">主线/外围 {NA}</span>}
+          {row.is_cyclical == null ? <span className="chip">周期标签 {NA}</span> : <span className="chip">{row.is_cyclical ? '周期' : '成长'}</span>}
+        </div>
+        <div className="mt-2 grid grid-cols-2 gap-2 text-[10px]">
+          <span>MA20 位置 <b className="num">{row.above_ma20 == null ? NA : row.above_ma20 ? '站上' : '下方'}</b></span>
+          <span>MA60 位置 <b className="num">{row.above_ma60 == null ? NA : row.above_ma60 ? '站上' : '下方'}</b></span>
+          <span>20日均成交额 <b className="num">{fmtNum(row.avg_amount_20d_yi)}亿</b></span>
+          <span>20日年化波动率 <b className="num">{fmtPct(row.vol20_ann_pct, 1)}</b></span>
+          <span>近5日超额 <b className="num">{fmtPct(row.rs5_kc50_pct, 1)}</b></span>
+          <span>近20日超额 <b className="num">{fmtPct(row.rs20_kc50_pct, 1)}</b></span>
+        </div>
+        <div className="mt-2 text-[10px] text-down">失效红线：{getRegimeMeta(currentRegime)?.invalidation ?? NA}</div>
       </section>
 
       <section>

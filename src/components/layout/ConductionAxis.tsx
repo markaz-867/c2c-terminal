@@ -7,6 +7,7 @@ interface AxisItem {
 }
 
 const SECTIONS: AxisItem[] = [
+  { id: 'sec-decision', label: '决', sub: '决策台' },
   { id: 'sec-overview', label: 'L4', sub: '总览' },
   { id: 'sec-chain', label: '链', sub: '传导' },
   { id: 'sec-l1', label: 'L1', sub: 'Capex' },

@@ -15,6 +15,7 @@ import { L2BoardsSection } from './components/sections/L2BoardsSection';
 import { L3AppsSection } from './components/sections/L3AppsSection';
 import { MacroTrendSection } from './components/sections/MacroTrendSection';
 import { OverviewSection } from './components/sections/OverviewSection';
+import { DecisionDeskSection } from './components/sections/DecisionDeskSection';
 import { useGlobalSearch } from './hooks/useGlobalSearch';
 import { useSnapshotData } from './hooks/useSnapshotData';
 import { useTheme } from './hooks/useTheme';
@@ -187,6 +188,14 @@ export default function App() {
             boards={data.boards}
             compareMode={state.compareMode}
             diff={diff}
+          />
+
+          <DecisionDeskSection
+            snapshot={activeSnapshot}
+            stockTags={data.stockTags}
+            theme={theme}
+            onOpen={onOpen}
+            onNavigate={navigateTo}
           />
 
           <OverviewSection
