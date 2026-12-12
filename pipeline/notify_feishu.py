@@ -24,8 +24,11 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List
 
+from record_signals import classify_regime, compute_top_candidates, sector_of, unique_rows
+
 ROOT = Path(__file__).resolve().parent.parent
 SNAPSHOT_DIR = ROOT / "public" / "data" / "snapshots"
+STATIC_DIR = ROOT / "public" / "data" / "static"
 
 
 def load_json(path: Path) -> Dict[str, Any]:
@@ -72,6 +75,29 @@ def compute_sector_summary(snap: Dict[str, Any]) -> List[Dict[str, Any]]:
     return out
 
 
+def sector_regimes(snap: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Use snapshot derived regimes when present; otherwise calculate from current rows."""
+    derived = snap.get("_derived", {}) or {}
+    if derived.get("sector_regimes"):
+        return derived["sector_regimes"]
+    buckets: Dict[str, List[Dict[str, Any]]] = {}
+    for row in unique_rows(snap):
+        if str(row.get("code")) not in {"000001", "000688", "399006"}:
+            buckets.setdefault(sector_of(row), []).append(row)
+    out = []
+    for name, members in sorted(buckets.items()):
+        states = [r.get("regime") or classify_regime(r) for r in members]
+        state = max(states, key=lambda x: {"S0": 0, "S1": 1, "S2": 2, "S3": 3, "S4": 4}.get(x, 0)) if states else "S0"
+        breadth = [r.get("above_ma20") is True for r in members]
+        out.append({"name": name, "regime": state, "breadth_ma20_pct": round(sum(breadth) / len(breadth) * 100, 2) if breadth else None})
+    return out
+
+
+def previous_snapshot(index: Dict[str, Any], latest_date: str) -> Dict[str, Any]:
+    dates = sorted(str(x["date"]) for x in index.get("snapshots", []) if str(x["date"]) < latest_date)
+    return load_json(SNAPSHOT_DIR / f"{dates[-1]}.json") if dates else {}
+
+
 def build_card(site_url: str) -> Dict[str, Any]:
     index = load_json(SNAPSHOT_DIR / "index.json")
     delta = load_json(SNAPSHOT_DIR / "delta_latest.json")
@@ -88,7 +114,7 @@ def build_card(site_url: str) -> Dict[str, Any]:
 
     indices = delta.get("indices", [])
     sh = next((x for x in indices if x.get("code") == "000001"), None)
-    sh_chg = sh.get("chg_pct") if sh else 0
+    sh_chg = sh.get("chg_pct") if sh else None
     header_template = "red" if (isinstance(sh_chg, (int, float)) and sh_chg > 0) else (
         "green" if (isinstance(sh_chg, (int, float)) and sh_chg < 0) else "blue"
     )
@@ -110,6 +136,17 @@ def build_card(site_url: str) -> Dict[str, Any]:
     sectors = compute_sector_summary(snap)
     sec_line = " ｜ ".join(f"{s['sector']} **{fmt_pct(s['avg_chg'])}**" for s in sectors)
 
+    regimes = sector_regimes(snap)
+    previous = sector_regimes(previous_snapshot(index, latest_date))
+    previous_map = {x.get("name"): x.get("regime") for x in previous}
+    transitions = [f"🚨 **{x.get('name')}：{previous_map[x.get('name')]} → {x.get('regime')}**" for x in regimes if x.get("name") in previous_map and previous_map[x.get("name")] != x.get("regime")]
+    distribution: Dict[str, int] = {}
+    for item in regimes: distribution[str(item.get("regime") or "—")] = distribution.get(str(item.get("regime") or "—"), 0) + 1
+    state_line = " · ".join(f"{state}({distribution[state]})" for state in sorted(distribution, reverse=True)) or "—"
+    tags = load_json(STATIC_DIR / "stock_tags.json")
+    candidates = compute_top_candidates(snap, tags, 3)
+    candidate_lines = [f"· **{x.get('name')}** `{x.get('code')}` ｜ {x.get('sector')} ｜ 分数 **{fmt_num(x.get('score'))}** ｜ {x.get('regime')} ｜ 20日均额 {fmt_num(x.get('avg_amount_20d_yi'))}亿\n  失效：{x.get('invalidation', '—')}" for x in candidates]
+
     elements: List[Dict[str, Any]] = [
         {
             "tag": "div",
@@ -120,6 +157,15 @@ def build_card(site_url: str) -> Dict[str, Any]:
                     + "\n".join(idx_lines)
                 ),
             },
+        },
+        {"tag": "hr"},
+        {
+            "tag": "div",
+            "text": {"tag": "lark_md", "content": "**🚦 赛道择时状态总览 & 拐点提醒**\n" + ("\n".join(transitions) + "\n" if transitions else "无状态跃迁\n") + f"当前分布：{state_line}"},
+        },
+        {
+            "tag": "div",
+            "text": {"tag": "lark_md", "content": "**🎯 今日多因子候选 Top 3**\n" + ("\n".join(candidate_lines) or "—")},
         },
         {"tag": "hr"},
         {
@@ -199,7 +245,17 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="推送 C2C 传导台日更飞书交互卡片")
     parser.add_argument("--dry-run", action="store_true", help="仅打印卡片 JSON，不发送网络请求")
     parser.add_argument("--site-url", default="", help="覆盖在线看板 URL（默认读 C2C_SITE_URL）")
+    parser.add_argument("--self-test", action="store_true", help="离线构造并校验卡片")
     args = parser.parse_args()
+
+    if args.self_test:
+        payload = build_card("")
+        text_blob = json.dumps(payload, ensure_ascii=False)
+        assert payload.get("msg_type") == "interactive" and "C2C" in text_blob
+        for needle in ("上证", "创业板", "科创", "择时状态总览", "多因子候选 Top 3", "不构成投资建议"):
+            assert needle in text_blob, needle
+        print("notify_feishu self-test: PASS")
+        return 0
 
     site_url = args.site_url or os.environ.get("C2C_SITE_URL", "").strip()
     payload = build_card(site_url)

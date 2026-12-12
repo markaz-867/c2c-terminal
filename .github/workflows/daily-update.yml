@@ -40,12 +40,18 @@ jobs:
       - name: Recompute delta and index
         run: python3 pipeline/compute_delta.py
 
+      - name: Record append-only signal history
+        run: python3 pipeline/record_signals.py
+
+      - name: Update real monthly index trend
+        run: python3 pipeline/update_trend_12m.py || echo "WARN: trend_12m update skipped"
+
       - name: Commit snapshot changes
         id: commit
         run: |
           git config user.name "c2c-bot"
           git config user.email "c2c-bot@users.noreply.github.com"
-          git add public/data/snapshots/
+          git add public/data/snapshots/ public/data/signals/ public/data/static/trend_12m.json
           if git diff --cached --quiet; then
             echo "无新交易日快照变更（休市日或已更新），跳过提交。"
             echo "changed=false" >> "$GITHUB_OUTPUT"

@@ -1,0 +1,971 @@
+{
+  "_meta": {
+    "generated_at": "2026-12-12T05:37:06+00:00",
+    "source": "signals/history.jsonl + real snapshot closes"
+  },
+  "horizons": {
+    "T+5": {
+      "avg_ret_pct": 0.0191,
+      "excess_kc50_pct": 0.8191,
+      "excess_pool_pct": 2.4233,
+      "win_rate_kc50_pct": 50.0,
+      "n": 2,
+      "sample_sufficient": false,
+      "note": "样本积累中（n<10），暂不下统计结论"
+    },
+    "T+20": {
+      "avg_ret_pct": null,
+      "excess_kc50_pct": null,
+      "excess_pool_pct": null,
+      "win_rate_kc50_pct": null,
+      "n": 0,
+      "sample_sufficient": false,
+      "note": "样本积累中（n<10），暂不下统计结论"
+    },
+    "T+60": {
+      "avg_ret_pct": null,
+      "excess_kc50_pct": null,
+      "excess_pool_pct": null,
+      "win_rate_kc50_pct": null,
+      "n": 0,
+      "sample_sufficient": false,
+      "note": "样本积累中（n<10），暂不下统计结论"
+    }
+  },
+  "regime_transitions": [],
+  "recent_records": [
+    {
+      "date": "2026-12-01",
+      "top_candidates": [
+        {
+          "code": "603893",
+          "name": "瑞芯微",
+          "sector": "国产AI芯片",
+          "score": 50.0,
+          "regime": "S4",
+          "last": 231.09,
+          "avg_amount_20d_yi": null,
+          "vol20_ann_pct": null,
+          "subscores": {
+            "momentum": 50.0,
+            "valuation": 50.0,
+            "price": 50.0,
+            "riskLiquidity": null
+          },
+          "invalidation": "价格跌破 MA60，且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 1
+        }
+      ],
+      "sector_regimes": [
+        {
+          "name": "AI·半导体·算力",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "HBM",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "先进封装",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "光刻胶",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "光模块",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "国产AI芯片",
+          "layer": "L3",
+          "regime": "S4",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "未归属",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "电子布",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "电子特气",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-02",
+      "top_candidates": [
+        {
+          "code": "603893",
+          "name": "瑞芯微",
+          "sector": "国产AI芯片",
+          "score": 50.0,
+          "regime": "S4",
+          "last": 233.0,
+          "avg_amount_20d_yi": null,
+          "vol20_ann_pct": null,
+          "subscores": {
+            "momentum": 50.0,
+            "valuation": null,
+            "price": 50.0,
+            "riskLiquidity": null
+          },
+          "invalidation": "价格跌破 MA60，且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 1
+        }
+      ],
+      "sector_regimes": [
+        {
+          "name": "AI 办公与通用软件",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "AI·半导体·算力",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "HBM",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "上游小金属材料",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "先进封装",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "光刻胶",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "光模块",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "医疗 IT 与医药研发",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "国产AI芯片",
+          "layer": "L3",
+          "regime": "S4",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "工业软件与政企",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "数字营销与 AI 广告",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "未归属",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "游戏影视数字内容",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "电子布",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "电子特气",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "金融 IT 与投研",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-03",
+      "top_candidates": [],
+      "sector_regimes": [
+        {
+          "name": "AI 办公与通用软件",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "AI·半导体·算力",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "HBM",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "上游小金属材料",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "先进封装",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "光刻胶",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "光模块",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "医疗 IT 与医药研发",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "国产AI芯片",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "工业软件与政企",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "数字营销与 AI 广告",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "未归属",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "游戏影视数字内容",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "电子布",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "电子特气",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "金融 IT 与投研",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "top_candidates": [],
+      "sector_regimes": [
+        {
+          "name": "AI 办公与通用软件",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "AI·半导体·算力",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "HBM",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "上游小金属材料",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "先进封装",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "光刻胶",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "光模块",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "医疗 IT 与医药研发",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "国产AI芯片",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "工业软件与政企",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "数字营销与 AI 广告",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "未归属",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "游戏影视数字内容",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "电子布",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "电子特气",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "金融 IT 与投研",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-07",
+      "top_candidates": [],
+      "sector_regimes": [
+        {
+          "name": "AI 办公与通用软件",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "AI·半导体·算力",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "HBM",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "上游小金属材料",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "先进封装",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "光刻胶",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "光模块",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "医疗 IT 与医药研发",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "国产AI芯片",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "工业软件与政企",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "数字营销与 AI 广告",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "未归属",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "游戏影视数字内容",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "电子布",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "电子特气",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "金融 IT 与投研",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-08",
+      "top_candidates": [
+        {
+          "code": "603893",
+          "name": "瑞芯微",
+          "sector": "国产AI芯片",
+          "score": 50.0,
+          "regime": "S4",
+          "last": 243.06,
+          "avg_amount_20d_yi": null,
+          "vol20_ann_pct": null,
+          "subscores": {
+            "momentum": 50.0,
+            "valuation": null,
+            "price": 50.0,
+            "riskLiquidity": null
+          },
+          "invalidation": "价格跌破 MA60，且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 1
+        }
+      ],
+      "sector_regimes": [
+        {
+          "name": "AI 办公与通用软件",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "AI·半导体·算力",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "HBM",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "上游小金属材料",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "先进封装",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "光刻胶",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "光模块",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "医疗 IT 与医药研发",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "国产AI芯片",
+          "layer": "L3",
+          "regime": "S4",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "工业软件与政企",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "数字营销与 AI 广告",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "未归属",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "游戏影视数字内容",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "电子布",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "电子特气",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "金融 IT 与投研",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-09",
+      "top_candidates": [],
+      "sector_regimes": [
+        {
+          "name": "AI 办公与通用软件",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "AI·半导体·算力",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "HBM",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "上游小金属材料",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "先进封装",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "光刻胶",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "光模块",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "医疗 IT 与医药研发",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "国产AI芯片",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "工业软件与政企",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "数字营销与 AI 广告",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "未归属",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "游戏影视数字内容",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "电子布",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "电子特气",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "金融 IT 与投研",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "top_candidates": [],
+      "sector_regimes": [
+        {
+          "name": "AI 办公与通用软件",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "AI·半导体·算力",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "HBM",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "上游小金属材料",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "先进封装",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "光刻胶",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "光模块",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "医疗 IT 与医药研发",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "国产AI芯片",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "工业软件与政企",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "数字营销与 AI 广告",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "未归属",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "游戏影视数字内容",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "电子布",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "电子特气",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "金融 IT 与投研",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "top_candidates": [],
+      "sector_regimes": [
+        {
+          "name": "AI 办公与通用软件",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "AI·半导体·算力",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "HBM",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "上游小金属材料",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "先进封装",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "光刻胶",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "光模块",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "医疗 IT 与医药研发",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "国产AI芯片",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "工业软件与政企",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "数字营销与 AI 广告",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "未归属",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "游戏影视数字内容",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "电子布",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "电子特气",
+          "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "金融 IT 与投研",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        }
+      ]
+    }
+  ]
+}
