@@ -193,6 +193,7 @@ export default function App() {
           <DecisionDeskSection
             snapshot={activeSnapshot}
             stockTags={data.stockTags}
+            backtestSummary={data.backtestSummary}
             theme={theme}
             onOpen={onOpen}
             onNavigate={navigateTo}
@@ -214,6 +215,7 @@ export default function App() {
               theme={theme}
               onOpen={onOpen}
               onNavigate={navigateTo}
+              eventStudy={data.eventStudy}
             />
           </DeferredSection>
 
@@ -245,6 +247,8 @@ export default function App() {
           <DeferredSection id="sec-calendar">
             <CatalystCalendar
               boards={data.boards}
+              catalystStatus={data.catalystStatus}
+              asofDate={activeSnapshot._meta.asof_date}
               onOpen={onOpen}
               onNavigate={(sector) => navigateTo('l2', sector)}
             />
@@ -279,6 +283,7 @@ export default function App() {
         onOpen={onOpen}
         indexItem={activeIndexItem}
         boards={data.boards}
+        stockTags={data.stockTags}
         onNavigate={navigateTo}
       />
 

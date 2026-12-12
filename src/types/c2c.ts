@@ -308,6 +308,55 @@ export interface CatalystItem {
   state: 'S' | 'C';
 }
 
+export interface BacktestHorizonStats {
+  avg_ret_pct: number | null;
+  excess_kc50_pct: number | null;
+  excess_pool_pct: number | null;
+  win_rate_kc50_pct: number | null;
+  n: number;
+  sample_sufficient: boolean;
+  note: string;
+}
+export interface SignalTransition { name: string; layer: 'L2' | 'L3'; from: Regime; to: Regime }
+export interface SignalCandidateRecord {
+  code: string; name: string; sector: string; score: number; regime: Regime | null;
+}
+export interface SignalRecord {
+  date: string;
+  top_candidates: SignalCandidateRecord[];
+  sector_regimes: Array<{ name: string; layer: 'L2' | 'L3'; regime: Regime; breadth_ma20_pct: number | null }>;
+}
+export interface BacktestSummary {
+  _meta: { generated_at: string; source: string };
+  horizons: Record<'T+5' | 'T+20' | 'T+60', BacktestHorizonStats>;
+  regime_transitions: SignalTransition[];
+  recent_records: SignalRecord[];
+}
+
+export type CatalystStatusValue = 'upcoming' | 'overdue_review' | 'ongoing' | 'realized' | 'missed' | 'delayed';
+export interface CatalystStatusItem { status: CatalystStatusValue; due_date: string | null; updated_at: string; note: string }
+export interface CatalystStatusMap {
+  _meta: { asof_date: string; note: string };
+  items: Record<string, CatalystStatusItem>;
+}
+
+export interface EventCarStats {
+  mean_car_pct: number | null; median_car_pct: number | null; win_rate_pct: number | null;
+  n: number; sample_sufficient: boolean; note: string;
+}
+export interface EventCarGroup { window_0_1: EventCarStats; window_0_5: EventCarStats; window_0_20: EventCarStats }
+export interface DivergenceItem {
+  sector: string; layer: 'L2' | 'L3'; sample_size: number;
+  avg_d60_pct: number | null; kc50_d60_pct: number | null; excess_d60_vs_kc50_pct: number | null;
+  avg_dd_hi52_pct: number | null; avg_rs20_kc50_pct: number | null; median_pe_ttm: number | null;
+  regime: Regime | null; breadth_ma20_pct: number | null; divergence_label: string;
+}
+export interface EventStudyCarData {
+  _meta: { generated_at: string; source: string; benchmark?: string; event_count?: number };
+  matrices: Record<string, Record<'all_events' | 'capex_up' | 'nvda_only', EventCarGroup>>;
+  divergence_summary: { asof_date: string; kc50_d60_pct: number | null; items: DivergenceItem[]; note: string };
+}
+
 export interface BoardKpi { lab: string; val: string; note: string }
 export interface BoardMod {
   h2: string;

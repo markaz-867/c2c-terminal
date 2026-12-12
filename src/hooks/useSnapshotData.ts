@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type {
   BoardsData,
+  BacktestSummary,
+  CatalystStatusMap,
   CompareMode,
   DeltaLatest,
+  EventStudyCarData,
   LedgerVerified,
   LiveEquityRow,
   MetaContract,
@@ -28,6 +31,10 @@ async function getJson<T>(path: string): Promise<T> {
   return (await res.json()) as T;
 }
 
+export async function getOptionalJson<T>(path: string): Promise<T | null> {
+  try { return await getJson<T>(path); } catch { return null; }
+}
+
 export interface LoadedData {
   index: SnapshotIndex;
   snapshots: Record<string, SnapshotData>;
@@ -39,6 +46,9 @@ export interface LoadedData {
   thermo: ThermoItem[];
   annual: UpstreamAnnual;
   stockTags: StockTags;
+  backtestSummary: BacktestSummary | null;
+  catalystStatus: CatalystStatusMap | null;
+  eventStudy: EventStudyCarData | null;
 }
 
 export interface SnapshotDataState {
@@ -86,7 +96,7 @@ export function useSnapshotData(): SnapshotDataState {
 
     (async () => {
       try {
-        const [index, delta, meta, ledger, boards, trend, thermo, annual, stockTags] = await Promise.all([
+        const [index, delta, meta, ledger, boards, trend, thermo, annual, stockTags, backtestSummary, catalystStatus, eventStudy] = await Promise.all([
           getJson<SnapshotIndex>('snapshots/index.json'),
           getJson<DeltaLatest>('snapshots/delta_latest.json'),
           getJson<MetaContract>('static/meta_contract.json'),
@@ -96,6 +106,9 @@ export function useSnapshotData(): SnapshotDataState {
           getJson<ThermoItem[]>('static/sector_thermo.json'),
           getJson<UpstreamAnnual>('static/upstream_annual.json'),
           getJson<StockTags>('static/stock_tags.json'),
+          getOptionalJson<BacktestSummary>('signals/backtest_summary.json'),
+          getOptionalJson<CatalystStatusMap>('static/catalyst_status.json'),
+          getOptionalJson<EventStudyCarData>('static/event_study_car.json'),
         ]);
 
         const snapshots = await Promise.all(
@@ -107,7 +120,7 @@ export function useSnapshotData(): SnapshotDataState {
         });
 
         if (!alive) return;
-        setData({ index, snapshots: snapshotMap, delta, meta, ledger, boards, trend, thermo, annual, stockTags });
+        setData({ index, snapshots: snapshotMap, delta, meta, ledger, boards, trend, thermo, annual, stockTags, backtestSummary, catalystStatus, eventStudy });
         setSelectedDate(index.latest);
       } catch (e) {
         if (alive) setError(e instanceof Error ? e.message : '数据加载失败');

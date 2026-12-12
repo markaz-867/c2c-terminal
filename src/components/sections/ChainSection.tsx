@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowUpRight, GitBranch, Info } from 'lucide-react';
-import type { DrawerPayload, LedgerVerified, LiveEquityRow, SnapshotData } from '../../types/c2c';
+import type { DivergenceItem, DrawerPayload, EventStudyCarData, LedgerVerified, LiveEquityRow, SnapshotData } from '../../types/c2c';
 import type { ThemeName } from '../../hooks/useTheme';
 import { compareNullable } from '../../utils/diff';
 import { fmtKeyPct, fmtNum, fmtPct, isNum, NA, numClass } from '../../utils/format';
@@ -12,6 +12,7 @@ interface Props {
   theme: ThemeName;
   onOpen: (payload: DrawerPayload) => void;
   onNavigate: (where: 'l2' | 'l3', target: string) => void;
+  eventStudy: EventStudyCarData | null;
 }
 
 function median(values: number[]): number | null {
@@ -23,7 +24,7 @@ function median(values: number[]): number | null {
 }
 
 /** 一 · 可交互四层传导图谱 + 链路穿透聚合卡 */
-export function ChainSection({ ledger, snapshot, theme, onOpen, onNavigate }: Props) {
+export function ChainSection({ ledger, snapshot, theme, onOpen, onNavigate, eventStudy }: Props) {
   const [selection, setSelection] = useState<GraphSelection | null>(null);
 
   const stats = useMemo(() => {
@@ -138,8 +139,24 @@ export function ChainSection({ ledger, snapshot, theme, onOpen, onNavigate }: Pr
           </>
         )}
       </div>
+
+      <EventStudyPanel eventStudy={eventStudy} snapshot={snapshot} />
     </section>
   );
+}
+
+function fallbackDivergence(snapshot: SnapshotData): DivergenceItem[] {
+  const kc50 = snapshot.indices.find((r) => r.code === '000688')?.d60_pct ?? null;
+  const groups = new Map<string, LiveEquityRow[]>();
+  [...snapshot.stocks, ...snapshot.l3.stocks, ...snapshot.metal.stocks].forEach((r) => { const key = r.sector ?? r.app ?? (r.metal ? '上游小金属材料' : null); if (key) groups.set(key, [...(groups.get(key) ?? []), r]); });
+  return [...groups.entries()].map(([sector, rows]) => { const vals = rows.map((r) => r.d60_pct).filter(isNum); const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null; const excess = avg != null && kc50 != null ? avg - kc50 : null; return { sector, layer: rows.some((r) => r.app) && !rows.some((r) => r.sector) ? 'L3' : 'L2', sample_size: rows.length, avg_d60_pct: avg, kc50_d60_pct: kc50, excess_d60_vs_kc50_pct: excess, avg_dd_hi52_pct: null, avg_rs20_kc50_pct: null, median_pe_ttm: null, regime: null, breadth_ma20_pct: null, divergence_label: excess == null ? '样本口径待补齐' : excess < 0 ? '相对科创50偏弱' : '相对科创50占优' }; });
+}
+
+function EventStudyPanel({ eventStudy, snapshot }: { eventStudy: EventStudyCarData | null; snapshot: SnapshotData }) {
+  const [tab, setTab] = useState<'car' | 'divergence'>('car');
+  const [subset, setSubset] = useState<'all_events' | 'capex_up' | 'nvda_only'>('all_events');
+  const items = eventStudy?.divergence_summary.items.length ? eventStudy.divergence_summary.items : fallbackDivergence(snapshot);
+  return <details className="card mt-3 p-3"><summary className="cursor-pointer text-[12px] font-semibold">📊 传导实证（L1 美股财报日 CAR）&amp; 赛道背离拆解</summary><div className="mt-3"><div className="mb-2 flex gap-1"><button type="button" className={`chip ${tab === 'car' ? 'border-accent text-accent' : ''}`} onClick={() => setTab('car')}>美股财报日 CAR 矩阵</button><button type="button" className={`chip ${tab === 'divergence' ? 'border-accent text-accent' : ''}`} onClick={() => setTab('divergence')}>客观背离拆解</button></div>{tab === 'car' && (eventStudy?.matrices && Object.keys(eventStudy.matrices).length ? <><select value={subset} onChange={(e) => setSubset(e.target.value as typeof subset)} className="mb-2 rounded border border-line bg-surface px-2 py-1 text-[10px]"><option value="all_events">全部财报日</option><option value="capex_up">Capex 上调日</option><option value="nvda_only">英伟达财报日</option></select><div className="overflow-x-auto"><table className="w-full text-left text-[10px]"><thead className="bg-surface-2 text-ink-3"><tr><th className="px-2 py-1.5">赛道</th>{['0_1', '0_5', '0_20'].map((w) => <th key={w} className="px-2 py-1.5">[{w.replace('_', ', +')}]均值/中位/胜率/n</th>)}</tr></thead><tbody>{Object.entries(eventStudy.matrices).map(([sector, groups]) => <tr key={sector} className="border-t border-line"><td className="px-2 py-1.5">{sector}</td>{(['window_0_1', 'window_0_5', 'window_0_20'] as const).map((w) => { const s = groups[subset][w]; return <td key={w} className="px-2 py-1.5"><span className={numClass(s.mean_car_pct)}>{fmtPct(s.mean_car_pct, 2)}</span> / {fmtPct(s.median_car_pct, 2)} / {fmtPct(s.win_rate_pct, 1, false)} / {s.n}{s.n < 10 && <span className="ml-1 text-amber">样本不足</span>}</td>; })}</tr>)}</tbody></table></div></> : <div className="rounded border border-dashed border-amber/60 bg-amber/5 p-3 text-[10px] text-ink-2">运行 `pipeline/compute_event_study.py` 后将自动填充基于真实前复权日 K 计算的 CAR 实证矩阵（零编造）。</div>)}{tab === 'divergence' && <><div className="overflow-x-auto"><table className="w-full text-left text-[10px]"><thead className="bg-surface-2 text-ink-3"><tr>{['赛道', '层', '60日均涨跌', '科创50', '超额背离', '距52周高', 'PE(TTM)', '状态 / 归因'].map((h) => <th key={h} className="px-2 py-1.5">{h}</th>)}</tr></thead><tbody>{items.map((i) => <tr key={`${i.layer}-${i.sector}`} className="border-t border-line"><td className="px-2 py-1.5">{i.sector}</td><td className="px-2 py-1.5">{i.layer}</td><td className={`px-2 py-1.5 ${numClass(i.avg_d60_pct)}`}>{fmtPct(i.avg_d60_pct, 1)}</td><td className="px-2 py-1.5 num">{fmtPct(i.kc50_d60_pct, 1)}</td><td className={`px-2 py-1.5 ${numClass(i.excess_d60_vs_kc50_pct)}`}>{fmtPct(i.excess_d60_vs_kc50_pct, 1)}</td><td className="px-2 py-1.5 num">{fmtPct(i.avg_dd_hi52_pct, 1)}</td><td className="px-2 py-1.5 num">{fmtNum(i.median_pe_ttm)}</td><td className="px-2 py-1.5">{i.regime ?? NA} · {i.divergence_label}</td></tr>)}</tbody></table></div><div className="mt-2 grid gap-1 text-[10px] text-ink-2"><div>[S] 研究待证清单：L1 Capex 兑现节奏 <span className="text-amber">待验证</span></div><div>[S] 国内算力资本开支 <span className="text-amber">待验证</span></div><div>[S] L3 应用 ARR 变现 <span className="text-amber">待验证</span></div></div></>}</div></details>;
 }
 
 function Stat({ label, value, unit, tone }: { label: string; value: string; unit?: string; tone?: string }) {

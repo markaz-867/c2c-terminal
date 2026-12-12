@@ -1,22 +1,28 @@
 import { useMemo, useState } from 'react';
 import { CalendarClock, Search } from 'lucide-react';
-import type { BoardsData, DrawerPayload, EvidenceGrade } from '../../types/c2c';
+import type { BoardsData, CatalystStatusMap, CatalystStatusValue, DrawerPayload, EvidenceGrade } from '../../types/c2c';
+import { CATALYST_STATUS_LABEL, isDueSoon, mergeCatalystStatuses, overdueCount, saveCatalystOverride } from '../../utils/catalyst';
 
 interface Props {
   boards: BoardsData;
   onOpen: (payload: DrawerPayload) => void;
   onNavigate: (sector: string) => void;
+  catalystStatus: CatalystStatusMap | null;
+  asofDate: string;
 }
 
 const GRADE_LABEL: Record<EvidenceGrade, string> = { F: '事实', I: '推断', O: '观点' };
 
 /** 五 · 全链路统一催化日历（54 条聚合 + 组合筛选） */
-export function CatalystCalendar({ boards, onOpen, onNavigate }: Props) {
+export function CatalystCalendar({ boards, onOpen, onNavigate, catalystStatus, asofDate }: Props) {
   const all = boards.catalysts;
   const [sector, setSector] = useState('');
   const [grade, setGrade] = useState('');
   const [onlyKey, setOnlyKey] = useState(false);
   const [query, setQuery] = useState('');
+  const [status, setStatus] = useState<CatalystStatusValue | ''>('');
+  const [statusVersion, setStatusVersion] = useState(0);
+  const statuses = useMemo(() => mergeCatalystStatuses(catalystStatus, typeof localStorage === 'undefined' ? null : localStorage), [catalystStatus, statusVersion]);
 
   const sectors = useMemo(
     () => [...new Set(all.map((c) => c.sector))].sort((a, b) => a.localeCompare(b, 'zh-CN')),
@@ -28,9 +34,11 @@ export function CatalystCalendar({ boards, onOpen, onNavigate }: Props) {
       (!sector || c.sector === sector) &&
       (!grade || c.grade === grade) &&
       (!onlyKey || c.isKey) &&
+      (!status || statuses?.items[c.id]?.status === status) &&
       (!q || `${c.title}${c.detail}${c.source}${c.sector}`.toLowerCase().includes(q)),
     );
-  }, [all, sector, grade, onlyKey, query]);
+  }, [all, sector, grade, onlyKey, query, status, statuses]);
+  const exportReview = () => { const blob = new Blob([JSON.stringify(statuses, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `c2c-catalyst-review-${asofDate}.json`; a.click(); URL.revokeObjectURL(url); };
 
   return (
     <section className="mb-8">
@@ -45,6 +53,7 @@ export function CatalystCalendar({ boards, onOpen, onNavigate }: Props) {
       </div>
 
       <div className="card p-3.5">
+        <div className="mb-3 flex flex-wrap items-center gap-2 rounded border border-line bg-surface-2 px-2.5 py-2 text-[10px]"><span className="text-amber">待核销 {overdueCount(statuses)} 条</span><span className="text-accent">未来 14 天内到期 {all.filter((c) => isDueSoon(statuses?.items[c.id], asofDate)).length} 条</span><button type="button" className="chip ml-auto" onClick={exportReview}>导出核销记录 JSON</button></div>
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <CalendarClock size={14} className="text-amber" />
           <select
@@ -56,6 +65,7 @@ export function CatalystCalendar({ boards, onOpen, onNavigate }: Props) {
             <option value="">全部赛道</option>
             {sectors.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
+          <select value={status} onChange={(e) => setStatus(e.target.value as CatalystStatusValue | '')} className="h-7 rounded border border-line bg-surface px-1.5 text-[11px]" aria-label="按核销状态筛选催化"><option value="">全部核销状态</option>{Object.entries(CATALYST_STATUS_LABEL).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>
           <select
             value={grade}
             onChange={(e) => setGrade(e.target.value)}
@@ -96,12 +106,13 @@ export function CatalystCalendar({ boards, onOpen, onNavigate }: Props) {
                   onOpen({ kind: 'catalyst', item: c });
                 }
               }}
-              className="rounded border border-line p-2.5 text-left transition hover:border-accent"
+              className={`rounded border p-2.5 text-left transition hover:border-accent ${statuses?.items[c.id]?.status === 'overdue_review' ? 'border-amber bg-amber/5' : 'border-line'}`}
             >
               <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-ink-3">
                 <span className="num">{c.window}</span>
                 <span className="chip chip-c">[{c.grade}] {GRADE_LABEL[c.grade]}</span>
                 {c.isKey && <span className="chip chip-l">关键节点</span>}
+                {statuses?.items[c.id] && <span className="chip">{CATALYST_STATUS_LABEL[statuses.items[c.id].status]}</span>}
                 <span className="ml-auto code-font">{c.id}</span>
               </div>
               <div className="mt-1.5 text-[12px] font-semibold leading-snug">{c.title}</div>
@@ -116,6 +127,7 @@ export function CatalystCalendar({ boards, onOpen, onNavigate }: Props) {
                   跳回赛道
                 </button>
               </div>
+              {statuses?.items[c.id] && <select value={statuses.items[c.id].status} onClick={(e) => e.stopPropagation()} onChange={(e) => { e.stopPropagation(); saveCatalystOverride(c.id, e.target.value as CatalystStatusValue); setStatusVersion((v) => v + 1); }} className="mt-2 h-6 w-full rounded border border-line bg-surface px-1 text-[10px]" aria-label={`${c.title}核销状态`}>{Object.entries(CATALYST_STATUS_LABEL).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>}
             </div>
           ))}
         </div>
