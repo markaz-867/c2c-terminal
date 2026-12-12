@@ -145,6 +145,15 @@ export default function App() {
 
   const { data, diff, activeSnapshot, activeIndexItem } = state;
 
+  // 时光机切换日期时，已打开的标的抽屉实时同步为当前快照的新行情行
+  const resolvedDrawer: DrawerPayload | null =
+    drawer?.kind === 'equity'
+      ? {
+          ...drawer,
+          row: allRows(activeSnapshot).find((r) => r.code === drawer.row.code) ?? drawer.row,
+        }
+      : drawer;
+
   return (
     <div className="min-h-screen bg-bg text-ink">
       <CommandHeader
@@ -256,7 +265,7 @@ export default function App() {
       </div>
 
       <DetailDrawer
-        payload={drawer}
+        payload={resolvedDrawer}
         onClose={onClose}
         onOpen={onOpen}
         indexItem={activeIndexItem}

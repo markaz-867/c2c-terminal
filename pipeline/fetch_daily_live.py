@@ -450,6 +450,7 @@ def build_historical_snapshot(
     snap["_meta"]["asof_date"] = day_str
     snap["_meta"]["quote_date"] = day_str
     snap["_meta"]["kline_last_date"] = day_str
+    snap["_meta"]["window_caliber"] = f"52周/3年/60日/YTD 历史窗口均截至 {day_str}（新浪不复权日K历史收盘回填；历史 PE/PB/市值留空不穿越）。"
     snap["_meta"]["quote_ts"] = 0
     snap["_meta"]["quote_ts_bjt"] = f"{day_str} 15:00:00 BJT（收盘回填）"
     snap["_meta"]["quote_ts_source"] = "新浪不复权日K历史收盘"
@@ -582,9 +583,16 @@ def main() -> int:
     # 1) 构建今日实时快照（就地更新 fresh 全部 198 行，绝不漏跨赛道重复行）
     fresh = copy.deepcopy(prev)
     year = int(target_date[:4])
+    hhmm = sh_ts[8:12] if len(sh_ts) >= 12 else "1500"
+    sec = sh_ts[12:14] if len(sh_ts) >= 14 else "00"
+    is_intraday = hhmm < "1500"
     for bucket_kind, row in snapshot_rows_tagged(fresh):
         sym = exchange_prefix(row["code"], is_index=(bucket_kind == "index"))
-        bars = [b for b in klines_by_sym.get(sym, []) if b["day"] < target_date]
+        # 盘中只用截至上一完整收盘日（< target_date），已收盘则纳入当日完整日 K（<= target_date）
+        bars = [
+            b for b in klines_by_sym.get(sym, [])
+            if (b["day"] < target_date if is_intraday else b["day"] <= target_date)
+        ]
         fields = compute_fields(bars, quotes[sym], year, bucket_kind)
         row.update(fields)
         row["quote_name"] = quotes[sym]["quote_name"]
@@ -592,13 +600,17 @@ def main() -> int:
         row["kline_src"] = "新浪不复权日K"
 
     sync_derived_subarrays(fresh)
-    hhmm = sh_ts[8:12] if len(sh_ts) >= 12 else "1500"
-    sec = sh_ts[12:14] if len(sh_ts) >= 14 else "00"
-    is_intraday = hhmm < "1500"
-    kline_last_day = max((b["day"] for b in klines_by_sym.get("sh000001", []) if b["day"] < target_date), default=target_date)
+    kline_last_day = max(
+        (b["day"] for b in klines_by_sym.get("sh000001", []) if (b["day"] < target_date if is_intraday else b["day"] <= target_date)),
+        default=target_date,
+    )
     fresh["_meta"]["asof_date"] = target_date
     fresh["_meta"]["quote_date"] = target_date
     fresh["_meta"]["kline_last_date"] = kline_last_day
+    fresh["_meta"]["window_caliber"] = (
+        f"52周/3年/60日/YTD 历史窗口均截至 {kline_last_day}（新浪不复权日K）；"
+        + (f"现价/涨跌为 {target_date} 盘中快照，不混算收盘。" if is_intraday else f"现价/涨跌为 {target_date} 全日收盘。")
+    )
     fresh["_meta"]["quote_ts"] = int(time.time())
     fresh["_meta"]["quote_ts_bjt"] = f"{target_date} {hhmm[:2]}:{hhmm[2:4]}:{sec} BJT"
     fresh["_meta"]["quote_ts_source"] = "腾讯实时行情时间戳"

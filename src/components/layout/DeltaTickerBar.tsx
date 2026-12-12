@@ -104,7 +104,20 @@ export function DeltaTickerBar({ delta, activeSnapshot, compareMode, diff, onOpe
     return {
       gainers: ranked.slice(0, 5).map((d) => toMover(d.code, d.name)),
       losers: ranked.slice(-5).reverse().map((d) => toMover(d.code, d.name)),
-      deepest: delta.deepest_drawdown,
+      deepest: [...rowMap.values()]
+        .filter((r) => (r.sector || r.app || r.metal) && r.dd_hi52_pct != null)
+        .sort((a, b) => (a.dd_hi52_pct ?? 0) - (b.dd_hi52_pct ?? 0))
+        .slice(0, 5)
+        .map((r) => ({
+          code: r.code,
+          name: r.name,
+          layer: r.metal ? '上游小金属' : r.app ? 'L3 AI 应用' : 'L2 半导体',
+          tag: r.sector ?? r.app ?? r.metal ?? '—',
+          last: r.last,
+          chg_pct: r.chg_pct,
+          dd_hi52_pct: r.dd_hi52_pct,
+          pe_ttm: r.pe_ttm,
+        })),
     };
   }, [delta, compareMode, diff, rowMap, isHistoricalSingle, activeSnapshot]);
 
