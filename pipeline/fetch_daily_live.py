@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """C2C 传导台 2.0 · 日更行情抓取与历史真实日 K 回填（零第三方依赖 + 零错配校验）。
 
-数据源（严守同源不混复权）：
-  - 历史日 K：新浪不复权日 K，用于 52 周 / 3 年 / 60 日 / YTD 窗口及历史收盘回填。
+数据源（全量同源 · 前复权口径）：
+  - 历史日 K：腾讯前复权日 K（web.ifzq.gtimg.cn qfqday / 指数用 day），消除 ETF 份额拆分与个股送转失真，
+    用于 52 周 / 3 年 / 60 日 / YTD 窗口及历史收盘回填；按交易日精准截断（盘中 < target_date，收盘 <= target_date）。
   - 实时行情：腾讯 qt.gtimg.cn，用于现价 / 昨收 / PE(TTM) / PB / 市值。
 
 红线：
@@ -33,11 +34,11 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 ROOT = Path(__file__).resolve().parent.parent
 REF_BOARDS = ROOT / "public" / "data" / "static" / "ref_boards.json"
 SNAPSHOT_DIR = ROOT / "public" / "data" / "snapshots"
-SINA_KLINE = (
-    "https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/"
-    "CN_MarketData.getKLineData?symbol={sym}&scale=240&ma=no&datalen=800"
+TENCENT_QFQ_KLINE = (
+    "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={sym},day,,,800,qfq"
 )
 TENCENT_QUOTE = "https://qt.gtimg.cn/q={codes}"
+KLINE_SRC_LABEL = "腾讯前复权日K"
 USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) C2C-Terminal/2.0"
 
 WINDOW_52W = 250
@@ -181,22 +182,26 @@ def sync_derived_subarrays(snap: Dict[str, Any]) -> None:
 
 
 def fetch_kline_by_sym(sym: str) -> List[Dict[str, Any]]:
+    """拉取腾讯前复权日 K（个股/ETF 取 qfqday，指数无复权取 day），按时间升序返回。"""
     if not sym.startswith(("sh", "sz", "bj")):
         return []
-    raw = http_get_bytes(SINA_KLINE.format(sym=sym), timeout=20)
+    raw = http_get_bytes(TENCENT_QFQ_KLINE.format(sym=sym), timeout=20)
     payload = json.loads(raw.decode("utf-8", errors="replace"))
-    if not isinstance(payload, list):
+    node = (payload.get("data") or {}).get(sym) or {}
+    rows = node.get("qfqday") or node.get("day") or []
+    if not isinstance(rows, list):
         return []
     out: List[Dict[str, Any]] = []
-    for item in payload:
+    for item in rows:
         try:
+            # 腾讯格式：[day, open, close, high, low, volume, ...]
             out.append({
-                "day": str(item["day"]),
-                "close": float(item["close"]),
-                "high": float(item["high"]),
-                "low": float(item["low"]),
+                "day": str(item[0]),
+                "close": float(item[2]),
+                "high": float(item[3]),
+                "low": float(item[4]),
             })
-        except (KeyError, TypeError, ValueError):
+        except (IndexError, TypeError, ValueError):
             continue
     return out
 
@@ -444,17 +449,20 @@ def build_historical_snapshot(
         fields = compute_fields(upto, pseudo_quote, year, bucket_kind)
         row.update(fields)
         row["date"] = day_str
-        row["kline_src"] = "新浪不复权日K"
+        row["kline_src"] = KLINE_SRC_LABEL
 
     sync_derived_subarrays(snap)
     snap["_meta"]["asof_date"] = day_str
     snap["_meta"]["quote_date"] = day_str
     snap["_meta"]["kline_last_date"] = day_str
-    snap["_meta"]["window_caliber"] = f"52周/3年/60日/YTD 历史窗口均截至 {day_str}（新浪不复权日K历史收盘回填；历史 PE/PB/市值留空不穿越）。"
+    snap["_meta"]["kline_sources"] = {KLINE_SRC_LABEL: len(klines_by_sym)}
+    snap["_meta"]["window_caliber"] = (
+        f"52周/3年/60日/YTD 历史窗口均截至 {day_str}（{KLINE_SRC_LABEL}历史收盘回填，消除送转/ETF拆分失真；历史 PE/PB/市值留空不穿越）。"
+    )
     snap["_meta"]["quote_ts"] = 0
     snap["_meta"]["quote_ts_bjt"] = f"{day_str} 15:00:00 BJT（收盘回填）"
-    snap["_meta"]["quote_ts_source"] = "新浪不复权日K历史收盘"
-    snap["_meta"]["quote_kind"] = f"{day_str} 全日收盘快照（由新浪不复权日K回填；历史 PE/PB/市值无历史源、如实留空不穿越）"
+    snap["_meta"]["quote_ts_source"] = f"{KLINE_SRC_LABEL}历史收盘"
+    snap["_meta"]["quote_kind"] = f"{day_str} 全日收盘快照（由{KLINE_SRC_LABEL}回填；历史 PE/PB/市值无历史源、如实留空不穿越）"
     snap["_meta"]["is_intraday"] = False
     snap["_meta"]["state"] = "[L] LIVE 历史收盘回填快照（独立于 C2C 账本）"
     return snap
@@ -568,7 +576,7 @@ def main() -> int:
     if can_upgrade_to_close:
         log(f"检测到 {target_date} 已有盘中快照，现已收盘（{hhmm_now}），自动升级为全日收盘快照…")
 
-    log(f"并发抓取 {len(unique_syms)} 个唯一标的的新浪不复权日 K…")
+    log(f"并发抓取 {len(unique_syms)} 个唯一标的的{KLINE_SRC_LABEL}…")
     klines_by_sym: Dict[str, List[Dict[str, Any]]] = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         future_map = {pool.submit(fetch_kline_by_sym, sym): sym for sym in unique_syms}
@@ -597,7 +605,7 @@ def main() -> int:
         row.update(fields)
         row["quote_name"] = quotes[sym]["quote_name"]
         row["date"] = target_date
-        row["kline_src"] = "新浪不复权日K"
+        row["kline_src"] = KLINE_SRC_LABEL
 
     sync_derived_subarrays(fresh)
     kline_last_day = max(
@@ -607,8 +615,9 @@ def main() -> int:
     fresh["_meta"]["asof_date"] = target_date
     fresh["_meta"]["quote_date"] = target_date
     fresh["_meta"]["kline_last_date"] = kline_last_day
+    fresh["_meta"]["kline_sources"] = {KLINE_SRC_LABEL: len(unique_syms)}
     fresh["_meta"]["window_caliber"] = (
-        f"52周/3年/60日/YTD 历史窗口均截至 {kline_last_day}（新浪不复权日K）；"
+        f"52周/3年/60日/YTD 历史窗口均截至 {kline_last_day}（{KLINE_SRC_LABEL}，消除送转/ETF拆分失真）；"
         + (f"现价/涨跌为 {target_date} 盘中快照，不混算收盘。" if is_intraday else f"现价/涨跌为 {target_date} 全日收盘。")
     )
     fresh["_meta"]["quote_ts"] = int(time.time())
