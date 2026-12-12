@@ -238,7 +238,7 @@ def determine_regime(fields: Dict[str, Any], breadth_ma20_pct: Optional[float] =
     is_sector = breadth_ma20_pct is not None
 
     if (bias_z is not None and bias_z >= 2.0) or (w3_pos is not None and w3_pos >= 90.0) or (
-        is_sector and breadth_ma20_pct is not None and breadth_ma20_pct >= 80.0
+        is_sector and above_ma60 and breadth_ma20_pct is not None and breadth_ma20_pct >= 80.0
     ):
         return "S4"
     if (above_ma60 and ma60_slope is not None and ma60_slope >= 0.0) and (
@@ -251,7 +251,7 @@ def determine_regime(fields: Dict[str, Any], breadth_ma20_pct: Optional[float] =
         return "S2"
     if (up_lo52 is not None and up_lo52 <= 15.0 and no_new_low is not None and no_new_low >= 10.0) or (
         vol_ratio is not None and vol_ratio < 0.85
-    ):
+    ) or (is_sector and breadth_ma20_pct is not None and breadth_ma20_pct >= 30.0):
         return "S1"
     if (not above_ma60 and ma60_slope is not None and ma60_slope < 0.0) and (
         not is_sector or (breadth_ma20_pct is not None and breadth_ma20_pct < 30.0)

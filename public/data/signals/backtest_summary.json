@@ -1,15 +1,15 @@
 {
   "_meta": {
-    "generated_at": "2026-12-12T05:37:06+00:00",
+    "generated_at": "2026-12-12T05:49:57+00:00",
     "source": "signals/history.jsonl + real snapshot closes"
   },
   "horizons": {
     "T+5": {
-      "avg_ret_pct": 0.0191,
-      "excess_kc50_pct": 0.8191,
-      "excess_pool_pct": 2.4233,
-      "win_rate_kc50_pct": 50.0,
-      "n": 2,
+      "avg_ret_pct": -4.3083,
+      "excess_kc50_pct": -3.7386,
+      "excess_pool_pct": -1.7318,
+      "win_rate_kc50_pct": 25.0,
+      "n": 4,
       "sample_sufficient": false,
       "note": "样本积累中（n<10），暂不下统计结论"
     },
@@ -32,7 +32,50 @@
       "note": "样本积累中（n<10），暂不下统计结论"
     }
   },
-  "regime_transitions": [],
+  "regime_transitions": [
+    {
+      "name": "HBM",
+      "from": "S2",
+      "to": "S3",
+      "label": "S2 -> S3"
+    },
+    {
+      "name": "光模块",
+      "from": "S1",
+      "to": "S0",
+      "label": "S1 -> S0"
+    },
+    {
+      "name": "工业软件与政企",
+      "from": "S2",
+      "to": "S3",
+      "label": "S2 -> S3"
+    },
+    {
+      "name": "游戏影视数字内容",
+      "from": "S1",
+      "to": "S4",
+      "label": "S1 -> S4"
+    },
+    {
+      "name": "电子布",
+      "from": "S1",
+      "to": "S2",
+      "label": "S1 -> S2"
+    },
+    {
+      "name": "金山办公 688111",
+      "from": "S1",
+      "to": "S0",
+      "label": "S1 -> S0"
+    },
+    {
+      "name": "金融 IT 与投研",
+      "from": "S2",
+      "to": "S3",
+      "label": "S2 -> S3"
+    }
+  ],
   "recent_records": [
     {
       "date": "2026-12-01",
@@ -58,7 +101,7 @@
       ],
       "sector_regimes": [
         {
-          "name": "AI·半导体·算力",
+          "name": "AI 办公与通用软件",
           "layer": "L3",
           "regime": "S0",
           "breadth_ma20_pct": 0.0
@@ -66,6 +109,12 @@
         {
           "name": "HBM",
           "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "上游小金属材料",
+          "layer": "L2",
           "regime": "S0",
           "breadth_ma20_pct": 0.0
         },
@@ -88,13 +137,31 @@
           "breadth_ma20_pct": 0.0
         },
         {
+          "name": "医疗 IT 与医药研发",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
           "name": "国产AI芯片",
           "layer": "L3",
           "regime": "S4",
           "breadth_ma20_pct": 0.0
         },
         {
-          "name": "未归属",
+          "name": "工业软件与政企",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "数字营销与 AI 广告",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "游戏影视数字内容",
           "layer": "L3",
           "regime": "S0",
           "breadth_ma20_pct": 0.0
@@ -108,6 +175,18 @@
         {
           "name": "电子特气",
           "layer": "L2",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "金山办公 688111",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "金融 IT 与投研",
+          "layer": "L3",
           "regime": "S0",
           "breadth_ma20_pct": 0.0
         }
@@ -117,22 +196,738 @@
       "date": "2026-12-02",
       "top_candidates": [
         {
-          "code": "603893",
-          "name": "瑞芯微",
-          "sector": "国产AI芯片",
-          "score": 50.0,
+          "code": "603650",
+          "name": "彤程新材",
+          "sector": "光刻胶",
+          "score": 78.89,
           "regime": "S4",
-          "last": 233.0,
-          "avg_amount_20d_yi": null,
-          "vol20_ann_pct": null,
+          "last": 53.52,
+          "avg_amount_20d_yi": 7.349388200499999,
+          "vol20_ann_pct": 67.69,
+          "subscores": {
+            "momentum": 83.33333333333333,
+            "valuation": null,
+            "price": 50.0,
+            "riskLiquidity": 100.0
+          },
+          "invalidation": "价格跌破 MA60（54.34），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 1
+        },
+        {
+          "code": "002436",
+          "name": "兴森科技",
+          "sector": "先进封装",
+          "score": 69.78,
+          "regime": "S4",
+          "last": 33.58,
+          "avg_amount_20d_yi": 31.444424032500002,
+          "vol20_ann_pct": 98.17,
+          "subscores": {
+            "momentum": 100.0,
+            "valuation": null,
+            "price": 35.0,
+            "riskLiquidity": 51.66666666666667
+          },
+          "invalidation": "价格跌破 MA60（33.61），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 2
+        },
+        {
+          "code": "002281",
+          "name": "光迅科技",
+          "sector": "光模块",
+          "score": 66.44,
+          "regime": "S4",
+          "last": 115.87,
+          "avg_amount_20d_yi": 32.9434888815,
+          "vol20_ann_pct": 98.9,
+          "subscores": {
+            "momentum": 91.66666666666667,
+            "valuation": null,
+            "price": 41.25,
+            "riskLiquidity": 47.5
+          },
+          "invalidation": "价格跌破 MA60（131.91），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 3
+        },
+        {
+          "code": "688256",
+          "name": "寒武纪",
+          "sector": "国产AI芯片",
+          "score": 65.63,
+          "regime": "S2",
+          "last": 1090.0,
+          "avg_amount_20d_yi": 12866.094595776,
+          "vol20_ann_pct": 96.43,
+          "subscores": {
+            "momentum": 77.77777777777777,
+            "valuation": null,
+            "price": 55.0,
+            "riskLiquidity": 55.00000000000001
+          },
+          "invalidation": "价格跌破 MA60（980.72），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 4
+        },
+        {
+          "code": "688535",
+          "name": "华海诚科",
+          "sector": "HBM",
+          "score": 64.36,
+          "regime": "S4",
+          "last": 106.6,
+          "avg_amount_20d_yi": 756.0221284534999,
+          "vol20_ann_pct": 120.05,
+          "subscores": {
+            "momentum": 93.33333333333333,
+            "valuation": null,
+            "price": 34.0,
+            "riskLiquidity": 44.0
+          },
+          "invalidation": "价格跌破 MA60（85.11），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 5
+        },
+        {
+          "code": "688146",
+          "name": "中船特气",
+          "sector": "上游小金属材料",
+          "score": 62.57,
+          "regime": "S2",
+          "last": 149.8,
+          "avg_amount_20d_yi": 2075.4931237570004,
+          "vol20_ann_pct": 101.96,
+          "subscores": {
+            "momentum": 71.42857142857143,
+            "valuation": 64.28571428571428,
+            "price": 46.785714285714285,
+            "riskLiquidity": 60.71428571428572
+          },
+          "invalidation": "价格跌破 MA60（171.75），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 6
+        },
+        {
+          "code": "600176",
+          "name": "中国巨石",
+          "sector": "电子布",
+          "score": 62.0,
+          "regime": "S2",
+          "last": 31.5,
+          "avg_amount_20d_yi": 41.447065047500004,
+          "vol20_ann_pct": 69.6,
+          "subscores": {
+            "momentum": 100.0,
+            "valuation": 0.0,
+            "price": 35.0,
+            "riskLiquidity": 100.0
+          },
+          "invalidation": "价格跌破 MA60（34.69），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 7
+        },
+        {
+          "code": "600584",
+          "name": "长电科技",
+          "sector": "HBM",
+          "score": 61.96,
+          "regime": "S4",
+          "last": 62.32,
+          "avg_amount_20d_yi": 46.57627518600001,
+          "vol20_ann_pct": 75.98,
+          "subscores": {
+            "momentum": 73.33333333333333,
+            "valuation": null,
+            "price": 35.0,
+            "riskLiquidity": 69.0
+          },
+          "invalidation": "价格跌破 MA60（59.33），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 8
+        },
+        {
+          "code": "688300",
+          "name": "联瑞新材",
+          "sector": "HBM",
+          "score": 60.44,
+          "regime": "S2",
+          "last": 90.88,
+          "avg_amount_20d_yi": 866.1117313484999,
+          "vol20_ann_pct": 105.48,
+          "subscores": {
+            "momentum": 66.66666666666667,
+            "valuation": null,
+            "price": 46.0,
+            "riskLiquidity": 64.0
+          },
+          "invalidation": "价格跌破 MA60（101.83），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 9
+        },
+        {
+          "code": "688498",
+          "name": "源杰科技",
+          "sector": "上游小金属材料",
+          "score": 60.29,
+          "regime": "S2",
+          "last": 809.61,
+          "avg_amount_20d_yi": 5737.550669953,
+          "vol20_ann_pct": 137.26,
+          "subscores": {
+            "momentum": 85.71428571428572,
+            "valuation": 42.85714285714286,
+            "price": 42.85714285714286,
+            "riskLiquidity": 55.00000000000001
+          },
+          "invalidation": "价格跌破 MA60（1095.35），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 10
+        }
+      ],
+      "sector_regimes": [
+        {
+          "name": "AI 办公与通用软件",
+          "layer": "L3",
+          "regime": "S1",
+          "breadth_ma20_pct": 40.0
+        },
+        {
+          "name": "HBM",
+          "layer": "L3",
+          "regime": "S4",
+          "breadth_ma20_pct": 100.0
+        },
+        {
+          "name": "上游小金属材料",
+          "layer": "L2",
+          "regime": "S4",
+          "breadth_ma20_pct": 63.64
+        },
+        {
+          "name": "先进封装",
+          "layer": "L2",
+          "regime": "S4",
+          "breadth_ma20_pct": 100.0
+        },
+        {
+          "name": "光刻胶",
+          "layer": "L3",
+          "regime": "S4",
+          "breadth_ma20_pct": 100.0
+        },
+        {
+          "name": "光模块",
+          "layer": "L2",
+          "regime": "S4",
+          "breadth_ma20_pct": 100.0
+        },
+        {
+          "name": "医疗 IT 与医药研发",
+          "layer": "L3",
+          "regime": "S1",
+          "breadth_ma20_pct": 42.86
+        },
+        {
+          "name": "国产AI芯片",
+          "layer": "L3",
+          "regime": "S4",
+          "breadth_ma20_pct": 100.0
+        },
+        {
+          "name": "工业软件与政企",
+          "layer": "L3",
+          "regime": "S4",
+          "breadth_ma20_pct": 57.14
+        },
+        {
+          "name": "数字营销与 AI 广告",
+          "layer": "L3",
+          "regime": "S3",
+          "breadth_ma20_pct": 28.57
+        },
+        {
+          "name": "游戏影视数字内容",
+          "layer": "L3",
+          "regime": "S3",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "电子布",
+          "layer": "L3",
+          "regime": "S2",
+          "breadth_ma20_pct": 100.0
+        },
+        {
+          "name": "电子特气",
+          "layer": "L2",
+          "regime": "S2",
+          "breadth_ma20_pct": 80.0
+        },
+        {
+          "name": "金山办公 688111",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 100.0
+        },
+        {
+          "name": "金融 IT 与投研",
+          "layer": "L3",
+          "regime": "S1",
+          "breadth_ma20_pct": 57.14
+        }
+      ]
+    },
+    {
+      "date": "2026-12-03",
+      "top_candidates": [
+        {
+          "code": "601360",
+          "name": "三六零",
+          "sector": "AI 办公与通用软件",
+          "score": 82.67,
+          "regime": "S4",
+          "last": 8.6,
+          "avg_amount_20d_yi": 6.4552785115,
+          "vol20_ann_pct": 40.43,
+          "subscores": {
+            "momentum": 100.0,
+            "valuation": null,
+            "price": 35.0,
+            "riskLiquidity": 100.0
+          },
+          "invalidation": "价格跌破 MA60（8.38），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 1
+        },
+        {
+          "code": "603256",
+          "name": "宏和科技",
+          "sector": "电子布",
+          "score": 76.67,
+          "regime": "S4",
+          "last": 88.56,
+          "avg_amount_20d_yi": 13.197559571000003,
+          "vol20_ann_pct": 88.34,
+          "subscores": {
+            "momentum": 100.0,
+            "valuation": 100.0,
+            "price": 65.0,
+            "riskLiquidity": 18.333333333333332
+          },
+          "invalidation": "价格跌破 MA60（100.99），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 2
+        },
+        {
+          "code": "688146",
+          "name": "中船特气",
+          "sector": "上游小金属材料",
+          "score": 72.14,
+          "regime": "S4",
+          "last": 179.76,
+          "avg_amount_20d_yi": 2159.5249181785,
+          "vol20_ann_pct": 121.91,
+          "subscores": {
+            "momentum": 94.44444444444446,
+            "valuation": 66.66666666666667,
+            "price": 57.91666666666667,
+            "riskLiquidity": 54.16666666666667
+          },
+          "invalidation": "价格跌破 MA60（170.88），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 3
+        },
+        {
+          "code": "002281",
+          "name": "光迅科技",
+          "sector": "光模块",
+          "score": 71.56,
+          "regime": "S4",
+          "last": 123.7,
+          "avg_amount_20d_yi": 36.3189065055,
+          "vol20_ann_pct": 100.52,
+          "subscores": {
+            "momentum": 100.0,
+            "valuation": null,
+            "price": 45.0,
+            "riskLiquidity": 48.333333333333336
+          },
+          "invalidation": "价格跌破 MA60（131.09），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 4
+        },
+        {
+          "code": "688318",
+          "name": "财富趋势",
+          "sector": "金融 IT 与投研",
+          "score": 70.67,
+          "regime": "S1",
+          "last": 61.99,
+          "avg_amount_20d_yi": 291.39304417899996,
+          "vol20_ann_pct": 68.74,
+          "subscores": {
+            "momentum": 100.0,
+            "valuation": null,
+            "price": 35.0,
+            "riskLiquidity": 55.00000000000001
+          },
+          "invalidation": "价格跌破 MA60（70.10），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 5
+        },
+        {
+          "code": "002436",
+          "name": "兴森科技",
+          "sector": "先进封装",
+          "score": 69.78,
+          "regime": "S4",
+          "last": 34.22,
+          "avg_amount_20d_yi": 33.078154358,
+          "vol20_ann_pct": 97.92,
+          "subscores": {
+            "momentum": 100.0,
+            "valuation": null,
+            "price": 35.0,
+            "riskLiquidity": 51.66666666666667
+          },
+          "invalidation": "价格跌破 MA60（33.61），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 6
+        },
+        {
+          "code": "688535",
+          "name": "华海诚科",
+          "sector": "HBM",
+          "score": 65.41,
+          "regime": "S4",
+          "last": 104.3,
+          "avg_amount_20d_yi": 809.5751778074998,
+          "vol20_ann_pct": 120.96,
+          "subscores": {
+            "momentum": 94.44444444444446,
+            "valuation": null,
+            "price": 34.16666666666666,
+            "riskLiquidity": 45.83333333333334
+          },
+          "invalidation": "价格跌破 MA60（85.22），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 7
+        },
+        {
+          "code": "688498",
+          "name": "源杰科技",
+          "sector": "上游小金属材料",
+          "score": 65.06,
+          "regime": "S2",
+          "last": 821.03,
+          "avg_amount_20d_yi": 5757.8967411025005,
+          "vol20_ann_pct": 136.98,
+          "subscores": {
+            "momentum": 86.1111111111111,
+            "valuation": 58.33333333333333,
+            "price": 46.666666666666664,
+            "riskLiquidity": 55.00000000000001
+          },
+          "invalidation": "价格跌破 MA60（1084.36），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 8
+        },
+        {
+          "code": "688300",
+          "name": "联瑞新材",
+          "sector": "HBM",
+          "score": 64.74,
+          "regime": "S2",
+          "last": 92.3,
+          "avg_amount_20d_yi": 855.8265579175,
+          "vol20_ann_pct": 105.48,
+          "subscores": {
+            "momentum": 77.77777777777777,
+            "valuation": null,
+            "price": 44.166666666666664,
+            "riskLiquidity": 62.5
+          },
+          "invalidation": "价格跌破 MA60（101.10），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 9
+        },
+        {
+          "code": "603650",
+          "name": "彤程新材",
+          "sector": "光刻胶",
+          "score": 63.33,
+          "regime": "S4",
+          "last": 54.97,
+          "avg_amount_20d_yi": 7.770596206999999,
+          "vol20_ann_pct": 67.43,
           "subscores": {
             "momentum": 50.0,
             "valuation": null,
             "price": 50.0,
-            "riskLiquidity": null
+            "riskLiquidity": 100.0
           },
-          "invalidation": "价格跌破 MA60，且择时状态退回 S0；满足双重条件才视为失效。",
+          "invalidation": "价格跌破 MA60（54.26），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 10
+        }
+      ],
+      "sector_regimes": [
+        {
+          "name": "AI 办公与通用软件",
+          "layer": "L3",
+          "regime": "S4",
+          "breadth_ma20_pct": 60.0
+        },
+        {
+          "name": "HBM",
+          "layer": "L3",
+          "regime": "S4",
+          "breadth_ma20_pct": 100.0
+        },
+        {
+          "name": "上游小金属材料",
+          "layer": "L2",
+          "regime": "S4",
+          "breadth_ma20_pct": 69.7
+        },
+        {
+          "name": "先进封装",
+          "layer": "L2",
+          "regime": "S4",
+          "breadth_ma20_pct": 100.0
+        },
+        {
+          "name": "光刻胶",
+          "layer": "L3",
+          "regime": "S4",
+          "breadth_ma20_pct": 100.0
+        },
+        {
+          "name": "光模块",
+          "layer": "L2",
+          "regime": "S4",
+          "breadth_ma20_pct": 100.0
+        },
+        {
+          "name": "医疗 IT 与医药研发",
+          "layer": "L3",
+          "regime": "S1",
+          "breadth_ma20_pct": 57.14
+        },
+        {
+          "name": "国产AI芯片",
+          "layer": "L3",
+          "regime": "S3",
+          "breadth_ma20_pct": 100.0
+        },
+        {
+          "name": "工业软件与政企",
+          "layer": "L3",
+          "regime": "S4",
+          "breadth_ma20_pct": 85.71
+        },
+        {
+          "name": "数字营销与 AI 广告",
+          "layer": "L3",
+          "regime": "S3",
+          "breadth_ma20_pct": 28.57
+        },
+        {
+          "name": "游戏影视数字内容",
+          "layer": "L3",
+          "regime": "S3",
+          "breadth_ma20_pct": 0.0
+        },
+        {
+          "name": "电子布",
+          "layer": "L3",
+          "regime": "S4",
+          "breadth_ma20_pct": 100.0
+        },
+        {
+          "name": "电子特气",
+          "layer": "L2",
+          "regime": "S4",
+          "breadth_ma20_pct": 100.0
+        },
+        {
+          "name": "金山办公 688111",
+          "layer": "L3",
+          "regime": "S0",
+          "breadth_ma20_pct": 100.0
+        },
+        {
+          "name": "金融 IT 与投研",
+          "layer": "L3",
+          "regime": "S1",
+          "breadth_ma20_pct": 85.71
+        }
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "top_candidates": [
+        {
+          "code": "603256",
+          "name": "宏和科技",
+          "sector": "电子布",
+          "score": 78.5,
+          "regime": "S2",
+          "last": 79.7,
+          "avg_amount_20d_yi": 13.728441121,
+          "vol20_ann_pct": 94.44,
+          "subscores": {
+            "momentum": 100.0,
+            "valuation": 100.0,
+            "price": 65.0,
+            "riskLiquidity": 27.500000000000004
+          },
+          "invalidation": "价格跌破 MA60（100.09），且择时状态退回 S0；满足双重条件才视为失效。",
           "rank": 1
+        },
+        {
+          "code": "603650",
+          "name": "彤程新材",
+          "sector": "光刻胶",
+          "score": 74.89,
+          "regime": "S2",
+          "last": 50.92,
+          "avg_amount_20d_yi": 8.047917992999999,
+          "vol20_ann_pct": 73.1,
+          "subscores": {
+            "momentum": 83.33333333333333,
+            "valuation": null,
+            "price": 35.0,
+            "riskLiquidity": 100.0
+          },
+          "invalidation": "价格跌破 MA60（54.12），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 2
+        },
+        {
+          "code": "002281",
+          "name": "光迅科技",
+          "sector": "光模块",
+          "score": 73.33,
+          "regime": "S2",
+          "last": 112.0,
+          "avg_amount_20d_yi": 39.511610103500004,
+          "vol20_ann_pct": 104.22,
+          "subscores": {
+            "momentum": 100.0,
+            "valuation": null,
+            "price": 50.0,
+            "riskLiquidity": 50.0
+          },
+          "invalidation": "价格跌破 MA60（130.07），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 3
+        },
+        {
+          "code": "688318",
+          "name": "财富趋势",
+          "sector": "金融 IT 与投研",
+          "score": 70.67,
+          "regime": "S1",
+          "last": 59.47,
+          "avg_amount_20d_yi": 295.426835992,
+          "vol20_ann_pct": 69.35,
+          "subscores": {
+            "momentum": 100.0,
+            "valuation": null,
+            "price": 35.0,
+            "riskLiquidity": 55.00000000000001
+          },
+          "invalidation": "价格跌破 MA60（69.67），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 4
+        },
+        {
+          "code": "002436",
+          "name": "兴森科技",
+          "sector": "先进封装",
+          "score": 70.0,
+          "regime": "S2",
+          "last": 32.18,
+          "avg_amount_20d_yi": 34.449022651,
+          "vol20_ann_pct": 96.32,
+          "subscores": {
+            "momentum": 100.0,
+            "valuation": null,
+            "price": 35.0,
+            "riskLiquidity": 52.5
+          },
+          "invalidation": "价格跌破 MA60（33.56），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 5
+        },
+        {
+          "code": "688146",
+          "name": "中船特气",
+          "sector": "上游小金属材料",
+          "score": 66.0,
+          "regime": "S2",
+          "last": 151.74,
+          "avg_amount_20d_yi": 2305.4269164655,
+          "vol20_ann_pct": 134.11,
+          "subscores": {
+            "momentum": 75.0,
+            "valuation": 75.0,
+            "price": 54.58333333333333,
+            "riskLiquidity": 50.416666666666664
+          },
+          "invalidation": "价格跌破 MA60（169.54），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 6
+        },
+        {
+          "code": "688498",
+          "name": "源杰科技",
+          "sector": "上游小金属材料",
+          "score": 65.17,
+          "regime": "S2",
+          "last": 792.0,
+          "avg_amount_20d_yi": 5988.7264652875,
+          "vol20_ann_pct": 133.51,
+          "subscores": {
+            "momentum": 91.66666666666667,
+            "valuation": 50.0,
+            "price": 44.166666666666664,
+            "riskLiquidity": 58.750000000000014
+          },
+          "invalidation": "价格跌破 MA60（1072.45），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 7
+        },
+        {
+          "code": "688535",
+          "name": "华海诚科",
+          "sector": "HBM",
+          "score": 63.11,
+          "regime": "S2",
+          "last": 100.03,
+          "avg_amount_20d_yi": 872.8547376079999,
+          "vol20_ann_pct": 121.82,
+          "subscores": {
+            "momentum": 86.66666666666667,
+            "valuation": null,
+            "price": 41.0,
+            "riskLiquidity": 44.0
+          },
+          "invalidation": "价格跌破 MA60（85.25），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 8
+        },
+        {
+          "code": "600378",
+          "name": "昊华科技",
+          "sector": "上游小金属材料",
+          "score": 61.5,
+          "regime": "S2",
+          "last": 31.71,
+          "avg_amount_20d_yi": 6.841161694,
+          "vol20_ann_pct": 79.65,
+          "subscores": {
+            "momentum": 41.666666666666664,
+            "valuation": 100.0,
+            "price": 65.0,
+            "riskLiquidity": 44.58333333333333
+          },
+          "invalidation": "价格跌破 MA60（37.13），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 9
+        },
+        {
+          "code": "688981",
+          "name": "中芯国际",
+          "sector": "国产AI芯片",
+          "score": 59.22,
+          "regime": "S3",
+          "last": 129.25,
+          "avg_amount_20d_yi": 6915.3781164285,
+          "vol20_ann_pct": 72.18,
+          "subscores": {
+            "momentum": 58.333333333333336,
+            "valuation": null,
+            "price": 42.5,
+            "riskLiquidity": 77.5
+          },
+          "invalidation": "价格跌破 MA60（113.96），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 10
         }
       ],
       "sector_regimes": [
@@ -140,337 +935,302 @@
           "name": "AI 办公与通用软件",
           "layer": "L3",
           "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "AI·半导体·算力",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "breadth_ma20_pct": 40.0
         },
         {
           "name": "HBM",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 87.5
         },
         {
           "name": "上游小金属材料",
           "layer": "L2",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 30.3
         },
         {
           "name": "先进封装",
           "layer": "L2",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 80.0
         },
         {
           "name": "光刻胶",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 100.0
         },
         {
           "name": "光模块",
           "layer": "L2",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 71.43
         },
         {
           "name": "医疗 IT 与医药研发",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S1",
+          "breadth_ma20_pct": 42.86
         },
         {
           "name": "国产AI芯片",
           "layer": "L3",
-          "regime": "S4",
-          "breadth_ma20_pct": 0.0
+          "regime": "S3",
+          "breadth_ma20_pct": 87.5
         },
         {
           "name": "工业软件与政企",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 71.43
         },
         {
           "name": "数字营销与 AI 广告",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "未归属",
-          "layer": "L3",
-          "regime": "S0",
+          "regime": "S3",
           "breadth_ma20_pct": 0.0
         },
         {
           "name": "游戏影视数字内容",
           "layer": "L3",
-          "regime": "S0",
+          "regime": "S3",
           "breadth_ma20_pct": 0.0
         },
         {
           "name": "电子布",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 100.0
         },
         {
           "name": "电子特气",
           "layer": "L2",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 60.0
+        },
+        {
+          "name": "金山办公 688111",
+          "layer": "L3",
+          "regime": "S1",
+          "breadth_ma20_pct": 100.0
         },
         {
           "name": "金融 IT 与投研",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        }
-      ]
-    },
-    {
-      "date": "2026-12-03",
-      "top_candidates": [],
-      "sector_regimes": [
-        {
-          "name": "AI 办公与通用软件",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "AI·半导体·算力",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "HBM",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "上游小金属材料",
-          "layer": "L2",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "先进封装",
-          "layer": "L2",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "光刻胶",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "光模块",
-          "layer": "L2",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "医疗 IT 与医药研发",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "国产AI芯片",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "工业软件与政企",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "数字营销与 AI 广告",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "未归属",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "游戏影视数字内容",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "电子布",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "电子特气",
-          "layer": "L2",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "金融 IT 与投研",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        }
-      ]
-    },
-    {
-      "date": "2026-12-04",
-      "top_candidates": [],
-      "sector_regimes": [
-        {
-          "name": "AI 办公与通用软件",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "AI·半导体·算力",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "HBM",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "上游小金属材料",
-          "layer": "L2",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "先进封装",
-          "layer": "L2",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "光刻胶",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "光模块",
-          "layer": "L2",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "医疗 IT 与医药研发",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "国产AI芯片",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "工业软件与政企",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "数字营销与 AI 广告",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "未归属",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "游戏影视数字内容",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "电子布",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "电子特气",
-          "layer": "L2",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "金融 IT 与投研",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S1",
+          "breadth_ma20_pct": 42.86
         }
       ]
     },
     {
       "date": "2026-12-07",
-      "top_candidates": [],
+      "top_candidates": [
+        {
+          "code": "600570",
+          "name": "恒生电子",
+          "sector": "金融 IT 与投研",
+          "score": 82.67,
+          "regime": "S4",
+          "last": 22.5,
+          "avg_amount_20d_yi": 6.259279276999999,
+          "vol20_ann_pct": 47.66,
+          "subscores": {
+            "momentum": 100.0,
+            "valuation": null,
+            "price": 35.0,
+            "riskLiquidity": 100.0
+          },
+          "invalidation": "价格跌破 MA60（20.24），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 1
+        },
+        {
+          "code": "601360",
+          "name": "三六零",
+          "sector": "AI 办公与通用软件",
+          "score": 75.33,
+          "regime": "S2",
+          "last": 8.21,
+          "avg_amount_20d_yi": 7.462261868000001,
+          "vol20_ann_pct": 40.9,
+          "subscores": {
+            "momentum": 100.0,
+            "valuation": null,
+            "price": 35.0,
+            "riskLiquidity": 72.5
+          },
+          "invalidation": "价格跌破 MA60（8.36），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 2
+        },
+        {
+          "code": "002281",
+          "name": "光迅科技",
+          "sector": "光模块",
+          "score": 69.78,
+          "regime": "S2",
+          "last": 106.5,
+          "avg_amount_20d_yi": 41.311973104500005,
+          "vol20_ann_pct": 106.29,
+          "subscores": {
+            "momentum": 100.0,
+            "valuation": null,
+            "price": 35.0,
+            "riskLiquidity": 51.66666666666667
+          },
+          "invalidation": "价格跌破 MA60（129.06），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 3
+        },
+        {
+          "code": "000603",
+          "name": "盛达资源",
+          "sector": "上游小金属材料",
+          "score": 64.83,
+          "regime": "S2",
+          "last": 26.23,
+          "avg_amount_20d_yi": 10.440654201500001,
+          "vol20_ann_pct": 82.85,
+          "subscores": {
+            "momentum": 76.66666666666667,
+            "valuation": 70.0,
+            "price": 56.0,
+            "riskLiquidity": 46.5
+          },
+          "invalidation": "价格跌破 MA60（27.96），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 4
+        },
+        {
+          "code": "688535",
+          "name": "华海诚科",
+          "sector": "HBM",
+          "score": 62.96,
+          "regime": "S2",
+          "last": 93.82,
+          "avg_amount_20d_yi": 927.0393720469999,
+          "vol20_ann_pct": 124.74,
+          "subscores": {
+            "momentum": 77.77777777777777,
+            "valuation": null,
+            "price": 45.0,
+            "riskLiquidity": 55.00000000000001
+          },
+          "invalidation": "价格跌破 MA60（85.23），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 5
+        },
+        {
+          "code": "603256",
+          "name": "宏和科技",
+          "sector": "电子布",
+          "score": 61.33,
+          "regime": "S2",
+          "last": 74.9,
+          "avg_amount_20d_yi": 14.034003441000001,
+          "vol20_ann_pct": 97.01,
+          "subscores": {
+            "momentum": 66.66666666666667,
+            "valuation": 100.0,
+            "price": 65.0,
+            "riskLiquidity": 0.0
+          },
+          "invalidation": "价格跌破 MA60（99.32），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 6
+        },
+        {
+          "code": "000988",
+          "name": "华工科技",
+          "sector": "光模块",
+          "score": 60.89,
+          "regime": "S2",
+          "last": 70.07,
+          "avg_amount_20d_yi": 34.520917741,
+          "vol20_ann_pct": 89.76,
+          "subscores": {
+            "momentum": 66.66666666666666,
+            "valuation": null,
+            "price": 66.66666666666666,
+            "riskLiquidity": 45.0
+          },
+          "invalidation": "价格跌破 MA60（79.08），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 7
+        },
+        {
+          "code": "688981",
+          "name": "中芯国际",
+          "sector": "国产AI芯片",
+          "score": 60.59,
+          "regime": "S3",
+          "last": 127.28,
+          "avg_amount_20d_yi": 7035.2687757984995,
+          "vol20_ann_pct": 72.11,
+          "subscores": {
+            "momentum": 55.55555555555555,
+            "valuation": null,
+            "price": 45.0,
+            "riskLiquidity": 85.00000000000001
+          },
+          "invalidation": "价格跌破 MA60（114.06），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 8
+        },
+        {
+          "code": "688095",
+          "name": "福昕软件",
+          "sector": "AI 办公与通用软件",
+          "score": 59.33,
+          "regime": "S1",
+          "last": 50.77,
+          "avg_amount_20d_yi": 144.01899465450003,
+          "vol20_ann_pct": 68.86,
+          "subscores": {
+            "momentum": 50.0,
+            "valuation": null,
+            "price": 57.5,
+            "riskLiquidity": 77.5
+          },
+          "invalidation": "价格跌破 MA60（55.69），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 9
+        },
+        {
+          "code": "002155",
+          "name": "湖南黄金",
+          "sector": "上游小金属材料",
+          "score": 57.63,
+          "regime": "S1",
+          "last": 17.47,
+          "avg_amount_20d_yi": 6.424680753500001,
+          "vol20_ann_pct": 47.71,
+          "subscores": {
+            "momentum": 36.666666666666664,
+            "valuation": 80.0,
+            "price": 66.0,
+            "riskLiquidity": 58.0
+          },
+          "invalidation": "价格跌破 MA60（21.18），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 10
+        }
+      ],
       "sector_regimes": [
         {
           "name": "AI 办公与通用软件",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "AI·半导体·算力",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 20.0
         },
         {
           "name": "HBM",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 62.5
         },
         {
           "name": "上游小金属材料",
           "layer": "L2",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 30.3
         },
         {
           "name": "先进封装",
           "layer": "L2",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 40.0
         },
         {
           "name": "光刻胶",
@@ -481,50 +1241,44 @@
         {
           "name": "光模块",
           "layer": "L2",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 42.86
         },
         {
           "name": "医疗 IT 与医药研发",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 42.86
         },
         {
           "name": "国产AI芯片",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S3",
+          "breadth_ma20_pct": 62.5
         },
         {
           "name": "工业软件与政企",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 42.86
         },
         {
           "name": "数字营销与 AI 广告",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "未归属",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S3",
+          "breadth_ma20_pct": 14.29
         },
         {
           "name": "游戏影视数字内容",
           "layer": "L3",
-          "regime": "S0",
+          "regime": "S1",
           "breadth_ma20_pct": 0.0
         },
         {
           "name": "电子布",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 60.0
         },
         {
           "name": "电子特气",
@@ -533,10 +1287,16 @@
           "breadth_ma20_pct": 0.0
         },
         {
+          "name": "金山办公 688111",
+          "layer": "L3",
+          "regime": "S1",
+          "breadth_ma20_pct": 100.0
+        },
+        {
           "name": "金融 IT 与投研",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S4",
+          "breadth_ma20_pct": 28.57
         }
       ]
     },
@@ -544,426 +1304,1107 @@
       "date": "2026-12-08",
       "top_candidates": [
         {
-          "code": "603893",
-          "name": "瑞芯微",
-          "sector": "国产AI芯片",
-          "score": 50.0,
+          "code": "600570",
+          "name": "恒生电子",
+          "sector": "金融 IT 与投研",
+          "score": 82.67,
           "regime": "S4",
-          "last": 243.06,
-          "avg_amount_20d_yi": null,
-          "vol20_ann_pct": null,
+          "last": 23.49,
+          "avg_amount_20d_yi": 7.083699616999999,
+          "vol20_ann_pct": 49.68,
           "subscores": {
-            "momentum": 50.0,
+            "momentum": 100.0,
             "valuation": null,
-            "price": 50.0,
-            "riskLiquidity": null
+            "price": 35.0,
+            "riskLiquidity": 100.0
           },
-          "invalidation": "价格跌破 MA60，且择时状态退回 S0；满足双重条件才视为失效。",
+          "invalidation": "价格跌破 MA60（20.27），且择时状态退回 S0；满足双重条件才视为失效。",
           "rank": 1
+        },
+        {
+          "code": "601360",
+          "name": "三六零",
+          "sector": "AI 办公与通用软件",
+          "score": 75.33,
+          "regime": "S2",
+          "last": 8.27,
+          "avg_amount_20d_yi": 7.659144514,
+          "vol20_ann_pct": 40.6,
+          "subscores": {
+            "momentum": 100.0,
+            "valuation": null,
+            "price": 35.0,
+            "riskLiquidity": 72.5
+          },
+          "invalidation": "价格跌破 MA60（8.35），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 2
+        },
+        {
+          "code": "000603",
+          "name": "盛达资源",
+          "sector": "上游小金属材料",
+          "score": 71.67,
+          "regime": "S2",
+          "last": 27.8,
+          "avg_amount_20d_yi": 10.38683257,
+          "vol20_ann_pct": 85.43,
+          "subscores": {
+            "momentum": 76.19047619047619,
+            "valuation": 85.71428571428572,
+            "price": 60.71428571428572,
+            "riskLiquidity": 57.142857142857146
+          },
+          "invalidation": "价格跌破 MA60（27.83），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 3
+        },
+        {
+          "code": "002436",
+          "name": "兴森科技",
+          "sector": "先进封装",
+          "score": 70.67,
+          "regime": "S2",
+          "last": 32.09,
+          "avg_amount_20d_yi": 36.3329490465,
+          "vol20_ann_pct": 101.15,
+          "subscores": {
+            "momentum": 100.0,
+            "valuation": null,
+            "price": 35.0,
+            "riskLiquidity": 55.00000000000001
+          },
+          "invalidation": "价格跌破 MA60（33.43），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 4
+        },
+        {
+          "code": "688535",
+          "name": "华海诚科",
+          "sector": "HBM",
+          "score": 70.67,
+          "regime": "S2",
+          "last": 106.0,
+          "avg_amount_20d_yi": 1018.56801837,
+          "vol20_ann_pct": 130.85,
+          "subscores": {
+            "momentum": 100.0,
+            "valuation": null,
+            "price": 35.0,
+            "riskLiquidity": 55.00000000000001
+          },
+          "invalidation": "价格跌破 MA60（85.32），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 5
+        },
+        {
+          "code": "002281",
+          "name": "光迅科技",
+          "sector": "光模块",
+          "score": 69.33,
+          "regime": "S2",
+          "last": 108.4,
+          "avg_amount_20d_yi": 42.6980877665,
+          "vol20_ann_pct": 106.33,
+          "subscores": {
+            "momentum": 100.0,
+            "valuation": null,
+            "price": 35.0,
+            "riskLiquidity": 50.0
+          },
+          "invalidation": "价格跌破 MA60（127.80），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 6
+        },
+        {
+          "code": "688041",
+          "name": "海光信息",
+          "sector": "国产AI芯片",
+          "score": 58.22,
+          "regime": "S2",
+          "last": 204.48,
+          "avg_amount_20d_yi": 5621.571532421999,
+          "vol20_ann_pct": 90.87,
+          "subscores": {
+            "momentum": 73.33333333333333,
+            "valuation": null,
+            "price": 46.0,
+            "riskLiquidity": 44.0
+          },
+          "invalidation": "价格跌破 MA60（203.13），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 7
+        },
+        {
+          "code": "300666",
+          "name": "江丰电子",
+          "sector": "上游小金属材料",
+          "score": 56.95,
+          "regime": "S2",
+          "last": 229.9,
+          "avg_amount_20d_yi": 30.724848543500002,
+          "vol20_ann_pct": 108.46,
+          "subscores": {
+            "momentum": 90.47619047619048,
+            "valuation": 28.57142857142857,
+            "price": 43.57142857142857,
+            "riskLiquidity": 47.142857142857146
+          },
+          "invalidation": "价格跌破 MA60（205.76），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 8
+        },
+        {
+          "code": "688981",
+          "name": "中芯国际",
+          "sector": "国产AI芯片",
+          "score": 56.53,
+          "regime": "S3",
+          "last": 128.9,
+          "avg_amount_20d_yi": 7135.6626442985,
+          "vol20_ann_pct": 71.73,
+          "subscores": {
+            "momentum": 60.0,
+            "valuation": null,
+            "price": 34.0,
+            "riskLiquidity": 73.0
+          },
+          "invalidation": "价格跌破 MA60（114.14），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 9
+        },
+        {
+          "code": "603663",
+          "name": "三祥新材",
+          "sector": "上游小金属材料",
+          "score": 56.24,
+          "regime": "S1",
+          "last": 29.59,
+          "avg_amount_20d_yi": 3.699439365999999,
+          "vol20_ann_pct": 86.73,
+          "subscores": {
+            "momentum": 61.9047619047619,
+            "valuation": 71.42857142857143,
+            "price": 56.42857142857143,
+            "riskLiquidity": 27.142857142857146
+          },
+          "invalidation": "价格跌破 MA60（34.41），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 10
         }
       ],
       "sector_regimes": [
         {
           "name": "AI 办公与通用软件",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "AI·半导体·算力",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 60.0
         },
         {
           "name": "HBM",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 87.5
         },
         {
           "name": "上游小金属材料",
           "layer": "L2",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 75.76
         },
         {
           "name": "先进封装",
           "layer": "L2",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 100.0
         },
         {
           "name": "光刻胶",
           "layer": "L3",
           "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "breadth_ma20_pct": 100.0
         },
         {
           "name": "光模块",
           "layer": "L2",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 57.14
         },
         {
           "name": "医疗 IT 与医药研发",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 42.86
         },
         {
           "name": "国产AI芯片",
           "layer": "L3",
           "regime": "S4",
-          "breadth_ma20_pct": 0.0
+          "breadth_ma20_pct": 100.0
         },
         {
           "name": "工业软件与政企",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 100.0
         },
         {
           "name": "数字营销与 AI 广告",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "未归属",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S3",
+          "breadth_ma20_pct": 42.86
         },
         {
           "name": "游戏影视数字内容",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S1",
+          "breadth_ma20_pct": 28.57
         },
         {
           "name": "电子布",
           "layer": "L3",
           "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "breadth_ma20_pct": 100.0
         },
         {
           "name": "电子特气",
           "layer": "L2",
           "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "breadth_ma20_pct": 20.0
+        },
+        {
+          "name": "金山办公 688111",
+          "layer": "L3",
+          "regime": "S1",
+          "breadth_ma20_pct": 100.0
         },
         {
           "name": "金融 IT 与投研",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S4",
+          "breadth_ma20_pct": 71.43
         }
       ]
     },
     {
       "date": "2026-12-09",
-      "top_candidates": [],
+      "top_candidates": [
+        {
+          "code": "600570",
+          "name": "恒生电子",
+          "sector": "金融 IT 与投研",
+          "score": 82.67,
+          "regime": "S4",
+          "last": 23.65,
+          "avg_amount_20d_yi": 7.685384474499999,
+          "vol20_ann_pct": 49.38,
+          "subscores": {
+            "momentum": 100.0,
+            "valuation": null,
+            "price": 35.0,
+            "riskLiquidity": 100.0
+          },
+          "invalidation": "价格跌破 MA60（20.31），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 1
+        },
+        {
+          "code": "601360",
+          "name": "三六零",
+          "sector": "AI 办公与通用软件",
+          "score": 75.33,
+          "regime": "S2",
+          "last": 8.38,
+          "avg_amount_20d_yi": 7.872198373999998,
+          "vol20_ann_pct": 40.85,
+          "subscores": {
+            "momentum": 100.0,
+            "valuation": null,
+            "price": 35.0,
+            "riskLiquidity": 72.5
+          },
+          "invalidation": "价格跌破 MA60（8.34），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 2
+        },
+        {
+          "code": "002185",
+          "name": "华天科技",
+          "sector": "先进封装",
+          "score": 67.11,
+          "regime": "S1",
+          "last": 14.02,
+          "avg_amount_20d_yi": 24.0793303565,
+          "vol20_ann_pct": 64.57,
+          "subscores": {
+            "momentum": 66.66666666666667,
+            "valuation": null,
+            "price": 35.0,
+            "riskLiquidity": 100.0
+          },
+          "invalidation": "价格跌破 MA60（15.19），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 3
+        },
+        {
+          "code": "688981",
+          "name": "中芯国际",
+          "sector": "国产AI芯片",
+          "score": 62.67,
+          "regime": "S3",
+          "last": 130.5,
+          "avg_amount_20d_yi": 7234.585030874499,
+          "vol20_ann_pct": 71.72,
+          "subscores": {
+            "momentum": 66.66666666666666,
+            "valuation": null,
+            "price": 33.33333333333334,
+            "riskLiquidity": 85.00000000000001
+          },
+          "invalidation": "价格跌破 MA60（114.29），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 4
+        },
+        {
+          "code": "002155",
+          "name": "湖南黄金",
+          "sector": "上游小金属材料",
+          "score": 58.97,
+          "regime": "S1",
+          "last": 18.27,
+          "avg_amount_20d_yi": 6.8403799485000025,
+          "vol20_ann_pct": 54.04,
+          "subscores": {
+            "momentum": 53.333333333333336,
+            "valuation": 70.0,
+            "price": 56.0,
+            "riskLiquidity": 58.0
+          },
+          "invalidation": "价格跌破 MA60（20.93），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 5
+        },
+        {
+          "code": "688041",
+          "name": "海光信息",
+          "sector": "国产AI芯片",
+          "score": 58.22,
+          "regime": "S2",
+          "last": 216.17,
+          "avg_amount_20d_yi": 5914.791104040499,
+          "vol20_ann_pct": 92.16,
+          "subscores": {
+            "momentum": 66.66666666666667,
+            "valuation": null,
+            "price": 65.0,
+            "riskLiquidity": 36.666666666666664
+          },
+          "invalidation": "价格跌破 MA60（202.78），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 6
+        },
+        {
+          "code": "000960",
+          "name": "锡业股份",
+          "sector": "上游小金属材料",
+          "score": 57.57,
+          "regime": "S1",
+          "last": 21.19,
+          "avg_amount_20d_yi": 8.8054582865,
+          "vol20_ann_pct": 65.58,
+          "subscores": {
+            "momentum": 33.333333333333336,
+            "valuation": 80.0,
+            "price": 69.5,
+            "riskLiquidity": 60.0
+          },
+          "invalidation": "价格跌破 MA60（25.74），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 7
+        },
+        {
+          "code": "688535",
+          "name": "华海诚科",
+          "sector": "HBM",
+          "score": 55.11,
+          "regime": "S2",
+          "last": 107.12,
+          "avg_amount_20d_yi": 1078.2033514700001,
+          "vol20_ann_pct": 130.9,
+          "subscores": {
+            "momentum": 66.66666666666667,
+            "valuation": null,
+            "price": 35.0,
+            "riskLiquidity": 55.00000000000001
+          },
+          "invalidation": "价格跌破 MA60（85.42），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 8
+        },
+        {
+          "code": "603663",
+          "name": "三祥新材",
+          "sector": "上游小金属材料",
+          "score": 51.87,
+          "regime": "S1",
+          "last": 30.05,
+          "avg_amount_20d_yi": 3.882497976999999,
+          "vol20_ann_pct": 86.29,
+          "subscores": {
+            "momentum": 73.33333333333333,
+            "valuation": 50.0,
+            "price": 39.5,
+            "riskLiquidity": 29.0
+          },
+          "invalidation": "价格跌破 MA60（34.26），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 9
+        },
+        {
+          "code": "300666",
+          "name": "江丰电子",
+          "sector": "上游小金属材料",
+          "score": 51.1,
+          "regime": "S2",
+          "last": 229.69,
+          "avg_amount_20d_yi": 30.163311685500002,
+          "vol20_ann_pct": 107.64,
+          "subscores": {
+            "momentum": 80.0,
+            "valuation": 20.0,
+            "price": 41.0,
+            "riskLiquidity": 49.50000000000001
+          },
+          "invalidation": "价格跌破 MA60（205.68），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 10
+        }
+      ],
       "sector_regimes": [
         {
           "name": "AI 办公与通用软件",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "AI·半导体·算力",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 60.0
         },
         {
           "name": "HBM",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 87.5
         },
         {
           "name": "上游小金属材料",
           "layer": "L2",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S3",
+          "breadth_ma20_pct": 60.61
         },
         {
           "name": "先进封装",
           "layer": "L2",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S1",
+          "breadth_ma20_pct": 60.0
         },
         {
           "name": "光刻胶",
           "layer": "L3",
           "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "breadth_ma20_pct": 100.0
         },
         {
           "name": "光模块",
           "layer": "L2",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S1",
+          "breadth_ma20_pct": 57.14
         },
         {
           "name": "医疗 IT 与医药研发",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 57.14
         },
         {
           "name": "国产AI芯片",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S3",
+          "breadth_ma20_pct": 100.0
         },
         {
           "name": "工业软件与政企",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 85.71
         },
         {
           "name": "数字营销与 AI 广告",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "未归属",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S3",
+          "breadth_ma20_pct": 28.57
         },
         {
           "name": "游戏影视数字内容",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S1",
+          "breadth_ma20_pct": 28.57
         },
         {
           "name": "电子布",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S1",
+          "breadth_ma20_pct": 80.0
         },
         {
           "name": "电子特气",
           "layer": "L2",
           "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "breadth_ma20_pct": 20.0
+        },
+        {
+          "name": "金山办公 688111",
+          "layer": "L3",
+          "regime": "S1",
+          "breadth_ma20_pct": 100.0
         },
         {
           "name": "金融 IT 与投研",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S4",
+          "breadth_ma20_pct": 57.14
         }
       ]
     },
     {
       "date": "2026-12-10",
-      "top_candidates": [],
+      "top_candidates": [
+        {
+          "code": "688095",
+          "name": "福昕软件",
+          "sector": "AI 办公与通用软件",
+          "score": 80.67,
+          "regime": "S1",
+          "last": 53.66,
+          "avg_amount_20d_yi": 130.57675013250002,
+          "vol20_ann_pct": 70.92,
+          "subscores": {
+            "momentum": 100.0,
+            "valuation": null,
+            "price": 50.0,
+            "riskLiquidity": 77.5
+          },
+          "invalidation": "价格跌破 MA60（55.28），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 1
+        },
+        {
+          "code": "600570",
+          "name": "恒生电子",
+          "sector": "金融 IT 与投研",
+          "score": 69.67,
+          "regime": "S2",
+          "last": 23.61,
+          "avg_amount_20d_yi": 8.077372518999999,
+          "vol20_ann_pct": 47.88,
+          "subscores": {
+            "momentum": 100.0,
+            "valuation": null,
+            "price": 50.0,
+            "riskLiquidity": 36.25
+          },
+          "invalidation": "价格跌破 MA60（20.35），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 2
+        },
+        {
+          "code": "002185",
+          "name": "华天科技",
+          "sector": "先进封装",
+          "score": 67.11,
+          "regime": "S1",
+          "last": 14.22,
+          "avg_amount_20d_yi": 23.449715849,
+          "vol20_ann_pct": 64.74,
+          "subscores": {
+            "momentum": 66.66666666666667,
+            "valuation": null,
+            "price": 35.0,
+            "riskLiquidity": 100.0
+          },
+          "invalidation": "价格跌破 MA60（15.15），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 3
+        },
+        {
+          "code": "603019",
+          "name": "中科曙光",
+          "sector": "国产AI芯片",
+          "score": 62.44,
+          "regime": "S2",
+          "last": 85.52,
+          "avg_amount_20d_yi": 26.728482519000003,
+          "vol20_ann_pct": 59.61,
+          "subscores": {
+            "momentum": 66.66666666666667,
+            "valuation": null,
+            "price": 58.75,
+            "riskLiquidity": 58.75
+          },
+          "invalidation": "价格跌破 MA60（78.19），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 4
+        },
+        {
+          "code": "002155",
+          "name": "湖南黄金",
+          "sector": "上游小金属材料",
+          "score": 61.52,
+          "regime": "S1",
+          "last": 18.35,
+          "avg_amount_20d_yi": 6.875313669500001,
+          "vol20_ann_pct": 51.09,
+          "subscores": {
+            "momentum": 75.75757575757576,
+            "valuation": 54.54545454545455,
+            "price": 48.18181818181818,
+            "riskLiquidity": 58.63636363636364
+          },
+          "invalidation": "价格跌破 MA60（20.76），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 5
+        },
+        {
+          "code": "600703",
+          "name": "三安光电",
+          "sector": "上游小金属材料",
+          "score": 60.85,
+          "regime": "S1",
+          "last": 8.04,
+          "avg_amount_20d_yi": 6.402847507,
+          "vol20_ann_pct": 62.06,
+          "subscores": {
+            "momentum": 33.333333333333336,
+            "valuation": 100.0,
+            "price": 71.36363636363636,
+            "riskLiquidity": 49.54545454545455
+          },
+          "invalidation": "价格跌破 MA60（9.95），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 6
+        },
+        {
+          "code": "688981",
+          "name": "中芯国际",
+          "sector": "国产AI芯片",
+          "score": 60.78,
+          "regime": "S3",
+          "last": 127.0,
+          "avg_amount_20d_yi": 7324.0363549425,
+          "vol20_ann_pct": 72.66,
+          "subscores": {
+            "momentum": 66.66666666666667,
+            "valuation": null,
+            "price": 33.75,
+            "riskLiquidity": 77.5
+          },
+          "invalidation": "价格跌破 MA60（114.40），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 7
+        },
+        {
+          "code": "300454",
+          "name": "深信服",
+          "sector": "工业软件与政企",
+          "score": 60.3,
+          "regime": "S2",
+          "last": 138.93,
+          "avg_amount_20d_yi": 14.6580187155,
+          "vol20_ann_pct": 67.09,
+          "subscores": {
+            "momentum": 77.77777777777777,
+            "valuation": null,
+            "price": 35.0,
+            "riskLiquidity": 55.00000000000001
+          },
+          "invalidation": "价格跌破 MA60（128.28），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 8
+        },
+        {
+          "code": "000060",
+          "name": "中金岭南",
+          "sector": "上游小金属材料",
+          "score": 57.76,
+          "regime": "S1",
+          "last": 4.73,
+          "avg_amount_20d_yi": 2.9553679775,
+          "vol20_ann_pct": 37.65,
+          "subscores": {
+            "momentum": 42.42424242424242,
+            "valuation": 72.72727272727273,
+            "price": 72.72727272727273,
+            "riskLiquidity": 50.90909090909091
+          },
+          "invalidation": "价格跌破 MA60（5.28），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 9
+        },
+        {
+          "code": "600845",
+          "name": "宝信软件",
+          "sector": "工业软件与政企",
+          "score": 57.19,
+          "regime": "S1",
+          "last": 16.68,
+          "avg_amount_20d_yi": 2.3753108474999993,
+          "vol20_ann_pct": 41.28,
+          "subscores": {
+            "momentum": 44.444444444444436,
+            "valuation": null,
+            "price": 88.33333333333333,
+            "riskLiquidity": 48.333333333333336
+          },
+          "invalidation": "价格跌破 MA60（16.98），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 10
+        }
+      ],
       "sector_regimes": [
         {
           "name": "AI 办公与通用软件",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "AI·半导体·算力",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S1",
+          "breadth_ma20_pct": 60.0
         },
         {
           "name": "HBM",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 100.0
         },
         {
           "name": "上游小金属材料",
           "layer": "L2",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S3",
+          "breadth_ma20_pct": 81.82
         },
         {
           "name": "先进封装",
           "layer": "L2",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S1",
+          "breadth_ma20_pct": 100.0
         },
         {
           "name": "光刻胶",
           "layer": "L3",
           "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "breadth_ma20_pct": 100.0
         },
         {
           "name": "光模块",
           "layer": "L2",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S1",
+          "breadth_ma20_pct": 57.14
         },
         {
           "name": "医疗 IT 与医药研发",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S3",
+          "breadth_ma20_pct": 42.86
         },
         {
           "name": "国产AI芯片",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S3",
+          "breadth_ma20_pct": 87.5
         },
         {
           "name": "工业软件与政企",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 85.71
         },
         {
           "name": "数字营销与 AI 广告",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "未归属",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S3",
+          "breadth_ma20_pct": 85.71
         },
         {
           "name": "游戏影视数字内容",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S1",
+          "breadth_ma20_pct": 57.14
         },
         {
           "name": "电子布",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S1",
+          "breadth_ma20_pct": 100.0
         },
         {
           "name": "电子特气",
           "layer": "L2",
-          "regime": "S0",
+          "regime": "S1",
+          "breadth_ma20_pct": 40.0
+        },
+        {
+          "name": "金山办公 688111",
+          "layer": "L3",
+          "regime": "S1",
           "breadth_ma20_pct": 0.0
         },
         {
           "name": "金融 IT 与投研",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 71.43
         }
       ]
     },
     {
       "date": "2026-12-11",
-      "top_candidates": [],
+      "top_candidates": [
+        {
+          "code": "002185",
+          "name": "华天科技",
+          "sector": "先进封装",
+          "score": 75.33,
+          "regime": "S1",
+          "last": 13.89,
+          "avg_amount_20d_yi": 23.229020951000003,
+          "vol20_ann_pct": 64.42,
+          "subscores": {
+            "momentum": 66.66666666666667,
+            "valuation": 100.0,
+            "price": 35.0,
+            "riskLiquidity": 100.0
+          },
+          "invalidation": "价格跌破 MA60（15.11），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 1
+        },
+        {
+          "code": "600570",
+          "name": "恒生电子",
+          "sector": "金融 IT 与投研",
+          "score": 70.0,
+          "regime": "S3",
+          "last": 23.9,
+          "avg_amount_20d_yi": 8.7657684675,
+          "vol20_ann_pct": 47.86,
+          "subscores": {
+            "momentum": 100.0,
+            "valuation": 75.0,
+            "price": 58.75,
+            "riskLiquidity": 22.5
+          },
+          "invalidation": "价格跌破 MA60（20.40），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 2
+        },
+        {
+          "code": "300059",
+          "name": "东方财富",
+          "sector": "金融 IT 与投研",
+          "score": 67.08,
+          "regime": "S1",
+          "last": 18.17,
+          "avg_amount_20d_yi": 36.3874183925,
+          "vol20_ann_pct": 37.48,
+          "subscores": {
+            "momentum": 41.666666666666664,
+            "valuation": 100.0,
+            "price": 51.25,
+            "riskLiquidity": 86.25
+          },
+          "invalidation": "价格跌破 MA60（18.29），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 3
+        },
+        {
+          "code": "603019",
+          "name": "中科曙光",
+          "sector": "国产AI芯片",
+          "score": 66.5,
+          "regime": "S2",
+          "last": 82.2,
+          "avg_amount_20d_yi": 26.570591049,
+          "vol20_ann_pct": 61.17,
+          "subscores": {
+            "momentum": 50.0,
+            "valuation": 100.0,
+            "price": 75.0,
+            "riskLiquidity": 45.0
+          },
+          "invalidation": "价格跌破 MA60（78.19），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 4
+        },
+        {
+          "code": "600176",
+          "name": "中国巨石",
+          "sector": "电子布",
+          "score": 65.75,
+          "regime": "S2",
+          "last": 28.89,
+          "avg_amount_20d_yi": 38.560144630500005,
+          "vol20_ann_pct": 67.06,
+          "subscores": {
+            "momentum": 100.0,
+            "valuation": 15.0,
+            "price": 35.0,
+            "riskLiquidity": 100.0
+          },
+          "invalidation": "价格跌破 MA60（33.18），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 5
+        },
+        {
+          "code": "002738",
+          "name": "中矿资源",
+          "sector": "上游小金属材料",
+          "score": 62.27,
+          "regime": "S1",
+          "last": 32.49,
+          "avg_amount_20d_yi": 6.6690349465,
+          "vol20_ann_pct": 52.34,
+          "subscores": {
+            "momentum": 53.333333333333336,
+            "valuation": 85.33333333333334,
+            "price": 63.0,
+            "riskLiquidity": 48.333333333333336
+          },
+          "invalidation": "价格跌破 MA60（36.54），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 6
+        },
+        {
+          "code": "000060",
+          "name": "中金岭南",
+          "sector": "上游小金属材料",
+          "score": 62.15,
+          "regime": "S1",
+          "last": 4.67,
+          "avg_amount_20d_yi": 2.9423550734999995,
+          "vol20_ann_pct": 37.17,
+          "subscores": {
+            "momentum": 46.66666666666666,
+            "valuation": 87.0,
+            "price": 77.66666666666666,
+            "riskLiquidity": 42.666666666666664
+          },
+          "invalidation": "价格跌破 MA60（5.25），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 7
+        },
+        {
+          "code": "000960",
+          "name": "锡业股份",
+          "sector": "上游小金属材料",
+          "score": 62.04,
+          "regime": "S1",
+          "last": 21.13,
+          "avg_amount_20d_yi": 8.925118974000004,
+          "vol20_ann_pct": 65.05,
+          "subscores": {
+            "momentum": 62.22222222222223,
+            "valuation": 76.0,
+            "price": 55.33333333333333,
+            "riskLiquidity": 51.0
+          },
+          "invalidation": "价格跌破 MA60（25.28），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 8
+        },
+        {
+          "code": "600845",
+          "name": "宝信软件",
+          "sector": "工业软件与政企",
+          "score": 59.72,
+          "regime": "S2",
+          "last": 17.15,
+          "avg_amount_20d_yi": 2.4723278619999998,
+          "vol20_ann_pct": 39.57,
+          "subscores": {
+            "momentum": 77.77777777777777,
+            "valuation": 50.00000000000001,
+            "price": 66.66666666666666,
+            "riskLiquidity": 33.333333333333336
+          },
+          "invalidation": "价格跌破 MA60（16.98），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 9
+        },
+        {
+          "code": "601600",
+          "name": "中国铝业",
+          "sector": "上游小金属材料",
+          "score": 58.76,
+          "regime": "S1",
+          "last": 7.75,
+          "avg_amount_20d_yi": 11.557914427,
+          "vol20_ann_pct": 26.53,
+          "subscores": {
+            "momentum": 42.22222222222222,
+            "valuation": 73.0,
+            "price": 47.0,
+            "riskLiquidity": 81.66666666666666
+          },
+          "invalidation": "价格跌破 MA60（8.35），且择时状态退回 S0；满足双重条件才视为失效。",
+          "rank": 10
+        }
+      ],
       "sector_regimes": [
         {
           "name": "AI 办公与通用软件",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "AI·半导体·算力",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S1",
+          "breadth_ma20_pct": 60.0
         },
         {
           "name": "HBM",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S3",
+          "breadth_ma20_pct": 87.5
         },
         {
           "name": "上游小金属材料",
           "layer": "L2",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S3",
+          "breadth_ma20_pct": 63.64
         },
         {
           "name": "先进封装",
           "layer": "L2",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S1",
+          "breadth_ma20_pct": 20.0
         },
         {
           "name": "光刻胶",
           "layer": "L3",
           "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "breadth_ma20_pct": 25.0
         },
         {
           "name": "光模块",
           "layer": "L2",
           "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "breadth_ma20_pct": 42.86
         },
         {
           "name": "医疗 IT 与医药研发",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S3",
+          "breadth_ma20_pct": 42.86
         },
         {
           "name": "国产AI芯片",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S3",
+          "breadth_ma20_pct": 37.5
         },
         {
           "name": "工业软件与政企",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S3",
+          "breadth_ma20_pct": 71.43
         },
         {
           "name": "数字营销与 AI 广告",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
-        },
-        {
-          "name": "未归属",
-          "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S3",
+          "breadth_ma20_pct": 71.43
         },
         {
           "name": "游戏影视数字内容",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S4",
+          "breadth_ma20_pct": 71.43
         },
         {
           "name": "电子布",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S2",
+          "breadth_ma20_pct": 100.0
         },
         {
           "name": "电子特气",
           "layer": "L2",
+          "regime": "S1",
+          "breadth_ma20_pct": 20.0
+        },
+        {
+          "name": "金山办公 688111",
+          "layer": "L3",
           "regime": "S0",
           "breadth_ma20_pct": 0.0
         },
         {
           "name": "金融 IT 与投研",
           "layer": "L3",
-          "regime": "S0",
-          "breadth_ma20_pct": 0.0
+          "regime": "S3",
+          "breadth_ma20_pct": 42.86
         }
       ]
     }

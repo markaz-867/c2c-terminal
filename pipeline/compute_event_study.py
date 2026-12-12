@@ -184,8 +184,8 @@ def snapshot_universe() -> Tuple[Dict[str, Any], Dict[str, List[str]]]:
     for row in snap.get("metal", {}).get("stocks", []):
         if row.get("code"):
             groups.setdefault("上游小金属材料", []).append(str(row["code"]))
-    # L3 主线应用补充
-    core_l3 = ("AI办公/企业软件", "工业AI与智造", "金融AI")
+    # L3 主线应用补充（与快照 l3.apps 名称精确对齐）
+    core_l3 = ("AI 办公与通用软件", "工业软件与政企", "金融 IT 与投研")
     for row in snap.get("l3", {}).get("stocks", []):
         app = row.get("app")
         if row.get("code") and app in core_l3:

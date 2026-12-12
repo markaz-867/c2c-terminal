@@ -20,7 +20,7 @@ export function CorrelationHeatmap({ rows, theme }: Props) {
     return {
       animation: false,
       backgroundColor: 'transparent',
-      grid: { left: 74, right: 28, top: 12, bottom: 62 },
+      grid: { left: 12, right: 20, top: 12, bottom: 42, containLabel: true },
       tooltip: {
         position: 'top',
         formatter: (raw: unknown) => {

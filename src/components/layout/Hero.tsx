@@ -83,9 +83,9 @@ export function Hero({ snapshot, indexItem, ledger, boards, compareMode, diff }:
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="serif text-[22px] font-bold leading-tight tracking-tight md:text-[26px]">
-              C2C 传导台 <span className="text-accent">2.0</span>
+              C2C 传导台 <span className="text-accent">3.0</span>
             </h1>
-            <span className="chip chip-s">方案 B</span>
+            <span className="chip chip-s">择时决策系统</span>
             <span className="chip chip-c">四层可穿透</span>
           </div>
           <p className="mt-1 text-[12px] text-ink-2">

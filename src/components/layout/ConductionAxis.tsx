@@ -20,7 +20,7 @@ const SECTIONS: AxisItem[] = [
 
 /** 左侧 L1→L4 传导纵轴 + IntersectionObserver 真实 ScrollSpy */
 export function ConductionAxis({ ready }: { ready: boolean }) {
-  const [active, setActive] = useState('sec-overview');
+  const [active, setActive] = useState('sec-decision');
 
   useEffect(() => {
     if (!ready) return;
@@ -75,7 +75,7 @@ export function ConductionAxis({ ready }: { ready: boolean }) {
         <div className="mt-4 text-[9px] text-ink-3">L1→L4</div>
       </aside>
 
-      <nav className="sticky top-14 z-30 flex w-full gap-1 overflow-x-auto border-b border-line bg-surface/95 px-3 py-1.5 scrollbar-thin desk:hidden" aria-label="传导轴快捷导航">
+      <nav className="sticky top-14 z-30 flex w-full gap-1 overflow-x-auto border-b border-line bg-surface px-3 py-1.5 shadow-sm scrollbar-thin desk:hidden" aria-label="传导轴快捷导航">
         {SECTIONS.map((s) => (
           <button
             key={s.id}

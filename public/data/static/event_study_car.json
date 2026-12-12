@@ -1,0 +1,1596 @@
+{
+  "_meta": {
+    "generated_at": "2026-12-12T05:50:23+00:00",
+    "source": "腾讯/东财前复权日K等权赛道篮子 vs 科创50(000688)，零编造",
+    "benchmark": "000688 科创50",
+    "event_count": 40,
+    "sector_coverage": {
+      "光模块": {
+        "fetched": 8,
+        "total": 8
+      },
+      "先进封装": {
+        "fetched": 8,
+        "total": 8
+      },
+      "光刻胶": {
+        "fetched": 8,
+        "total": 8
+      },
+      "国产AI芯片": {
+        "fetched": 8,
+        "total": 8
+      },
+      "HBM": {
+        "fetched": 8,
+        "total": 8
+      },
+      "电子特气": {
+        "fetched": 8,
+        "total": 8
+      },
+      "电子布": {
+        "fetched": 5,
+        "total": 5
+      },
+      "上游小金属材料": {
+        "fetched": 33,
+        "total": 33
+      },
+      "L3·AI 办公与通用软件": {
+        "fetched": 8,
+        "total": 8
+      },
+      "L3·金融 IT 与投研": {
+        "fetched": 7,
+        "total": 7
+      },
+      "L3·工业软件与政企": {
+        "fetched": 7,
+        "total": 7
+      }
+    }
+  },
+  "events": [
+    {
+      "id": "msft_2024q1",
+      "company": "MSFT",
+      "company_cn": "微软",
+      "quarter": "FY24Q3",
+      "us_release_date": "2024-04-25",
+      "release_session": "after_close",
+      "a_share_t0_date": "2024-04-26",
+      "capex_signal": "up",
+      "summary": "云业务与 AI 需求保持强劲，资本开支维持扩张。"
+    },
+    {
+      "id": "msft_2024q2",
+      "company": "MSFT",
+      "company_cn": "微软",
+      "quarter": "FY24Q4",
+      "us_release_date": "2024-07-30",
+      "release_session": "after_close",
+      "a_share_t0_date": "2024-07-31",
+      "capex_signal": "up",
+      "summary": "Azure AI 需求增长，数据中心投入继续上行。"
+    },
+    {
+      "id": "msft_2024q3",
+      "company": "MSFT",
+      "company_cn": "微软",
+      "quarter": "FY25Q1",
+      "us_release_date": "2024-10-30",
+      "release_session": "after_close",
+      "a_share_t0_date": "2024-10-31",
+      "capex_signal": "up",
+      "summary": "云增速与 AI 基建投入指引偏积极。"
+    },
+    {
+      "id": "msft_2024q4",
+      "company": "MSFT",
+      "company_cn": "微软",
+      "quarter": "FY25Q2",
+      "us_release_date": "2025-01-29",
+      "release_session": "after_close",
+      "a_share_t0_date": "2025-01-30",
+      "capex_signal": "inline",
+      "summary": "Azure 增长稳健，AI 资本开支按计划推进。"
+    },
+    {
+      "id": "msft_2025q1",
+      "company": "MSFT",
+      "company_cn": "微软",
+      "quarter": "FY25Q3",
+      "us_release_date": "2025-04-30",
+      "release_session": "after_close",
+      "a_share_t0_date": "2025-05-06",
+      "capex_signal": "up",
+      "summary": "云与 Copilot 商业化进展，基础设施投资保持高位。"
+    },
+    {
+      "id": "msft_2025q2",
+      "company": "MSFT",
+      "company_cn": "微软",
+      "quarter": "FY25Q4",
+      "us_release_date": "2025-07-30",
+      "release_session": "after_close",
+      "a_share_t0_date": "2025-07-31",
+      "capex_signal": "up",
+      "summary": "Azure 与 AI 服务需求强，数据中心扩建延续。"
+    },
+    {
+      "id": "msft_2025q3",
+      "company": "MSFT",
+      "company_cn": "微软",
+      "quarter": "FY26Q1",
+      "us_release_date": "2025-10-29",
+      "release_session": "after_close",
+      "a_share_t0_date": "2025-10-30",
+      "capex_signal": "up",
+      "summary": "AI 云需求和订单可见度较高，投入维持扩张。"
+    },
+    {
+      "id": "msft_2026q1",
+      "company": "MSFT",
+      "company_cn": "微软",
+      "quarter": "FY26Q2",
+      "us_release_date": "2026-01-28",
+      "release_session": "after_close",
+      "a_share_t0_date": "2026-01-29",
+      "capex_signal": "inline",
+      "summary": "AI 基础设施支出与原有计划基本一致。"
+    },
+    {
+      "id": "goog_2024q1",
+      "company": "GOOG",
+      "company_cn": "谷歌",
+      "quarter": "FY24Q1",
+      "us_release_date": "2024-04-25",
+      "release_session": "after_close",
+      "a_share_t0_date": "2024-04-26",
+      "capex_signal": "up",
+      "summary": "云业务与生成式 AI 需求改善，全年投入上调。"
+    },
+    {
+      "id": "goog_2024q2",
+      "company": "GOOG",
+      "company_cn": "谷歌",
+      "quarter": "FY24Q2",
+      "us_release_date": "2024-07-23",
+      "release_session": "after_close",
+      "a_share_t0_date": "2024-07-24",
+      "capex_signal": "up",
+      "summary": "AI 训练与推理基础设施投入明显增加。"
+    },
+    {
+      "id": "goog_2024q3",
+      "company": "GOOG",
+      "company_cn": "谷歌",
+      "quarter": "FY24Q3",
+      "us_release_date": "2024-10-29",
+      "release_session": "after_close",
+      "a_share_t0_date": "2024-10-30",
+      "capex_signal": "up",
+      "summary": "云与 AI 算力需求强，资本开支维持高位。"
+    },
+    {
+      "id": "goog_2024q4",
+      "company": "GOOG",
+      "company_cn": "谷歌",
+      "quarter": "FY24Q4",
+      "us_release_date": "2025-02-04",
+      "release_session": "after_close",
+      "a_share_t0_date": "2025-02-05",
+      "capex_signal": "up",
+      "summary": "披露较高年度资本开支计划，聚焦服务器与数据中心。"
+    },
+    {
+      "id": "goog_2025q1",
+      "company": "GOOG",
+      "company_cn": "谷歌",
+      "quarter": "FY25Q1",
+      "us_release_date": "2025-04-24",
+      "release_session": "after_close",
+      "a_share_t0_date": "2025-04-25",
+      "capex_signal": "inline",
+      "summary": "AI 资本开支按计划推进，云业务保持增长。"
+    },
+    {
+      "id": "goog_2025q2",
+      "company": "GOOG",
+      "company_cn": "谷歌",
+      "quarter": "FY25Q2",
+      "us_release_date": "2025-07-23",
+      "release_session": "after_close",
+      "a_share_t0_date": "2025-07-24",
+      "capex_signal": "up",
+      "summary": "上调全年资本开支预期，AI 基础设施需求强劲。"
+    },
+    {
+      "id": "goog_2025q3",
+      "company": "GOOG",
+      "company_cn": "谷歌",
+      "quarter": "FY25Q3",
+      "us_release_date": "2025-10-29",
+      "release_session": "after_close",
+      "a_share_t0_date": "2025-10-30",
+      "capex_signal": "up",
+      "summary": "云订单与 AI 投入维持强势，产能建设继续。"
+    },
+    {
+      "id": "goog_2026q1",
+      "company": "GOOG",
+      "company_cn": "谷歌",
+      "quarter": "FY25Q4",
+      "us_release_date": "2026-02-04",
+      "release_session": "after_close",
+      "a_share_t0_date": "2026-02-05",
+      "capex_signal": "up",
+      "summary": "AI 算力需求与年度数据中心投入指引偏积极。"
+    },
+    {
+      "id": "amzn_2024q1",
+      "company": "AMZN",
+      "company_cn": "亚马逊",
+      "quarter": "FY24Q1",
+      "us_release_date": "2024-04-30",
+      "release_session": "after_close",
+      "a_share_t0_date": "2024-05-06",
+      "capex_signal": "up",
+      "summary": "AWS AI 训练与推理需求增长，基础设施投入加速。"
+    },
+    {
+      "id": "amzn_2024q2",
+      "company": "AMZN",
+      "company_cn": "亚马逊",
+      "quarter": "FY24Q2",
+      "us_release_date": "2024-08-01",
+      "release_session": "after_close",
+      "a_share_t0_date": "2024-08-02",
+      "capex_signal": "up",
+      "summary": "AWS 需求回暖，预计全年资本开支明显高于上年。"
+    },
+    {
+      "id": "amzn_2024q3",
+      "company": "AMZN",
+      "company_cn": "亚马逊",
+      "quarter": "FY24Q3",
+      "us_release_date": "2024-10-31",
+      "release_session": "after_close",
+      "a_share_t0_date": "2024-11-01",
+      "capex_signal": "up",
+      "summary": "云端 AI 工作负载推动服务器与数据中心投入。"
+    },
+    {
+      "id": "amzn_2024q4",
+      "company": "AMZN",
+      "company_cn": "亚马逊",
+      "quarter": "FY24Q4",
+      "us_release_date": "2025-02-06",
+      "release_session": "after_close",
+      "a_share_t0_date": "2025-02-07",
+      "capex_signal": "up",
+      "summary": "给出大幅增加年度资本开支计划，重点建设 AI 基础设施。"
+    },
+    {
+      "id": "amzn_2025q1",
+      "company": "AMZN",
+      "company_cn": "亚马逊",
+      "quarter": "FY25Q1",
+      "us_release_date": "2025-05-01",
+      "release_session": "after_close",
+      "a_share_t0_date": "2025-05-06",
+      "capex_signal": "up",
+      "summary": "AWS AI 需求强劲，资本开支继续向生成式 AI 倾斜。"
+    },
+    {
+      "id": "amzn_2025q2",
+      "company": "AMZN",
+      "company_cn": "亚马逊",
+      "quarter": "FY25Q2",
+      "us_release_date": "2025-07-31",
+      "release_session": "after_close",
+      "a_share_t0_date": "2025-08-01",
+      "capex_signal": "up",
+      "summary": "AI 云基础设施投入保持扩张，需求可见度较高。"
+    },
+    {
+      "id": "amzn_2025q3",
+      "company": "AMZN",
+      "company_cn": "亚马逊",
+      "quarter": "FY25Q3",
+      "us_release_date": "2025-10-30",
+      "release_session": "after_close",
+      "a_share_t0_date": "2025-10-31",
+      "capex_signal": "up",
+      "summary": "云服务与 AI 投资计划继续上修。"
+    },
+    {
+      "id": "amzn_2026q1",
+      "company": "AMZN",
+      "company_cn": "亚马逊",
+      "quarter": "FY25Q4",
+      "us_release_date": "2026-02-05",
+      "release_session": "after_close",
+      "a_share_t0_date": "2026-02-06",
+      "capex_signal": "inline",
+      "summary": "AI 相关资本开支按既定扩张节奏推进。"
+    },
+    {
+      "id": "meta_2024q1",
+      "company": "META",
+      "company_cn": "Meta",
+      "quarter": "FY24Q1",
+      "us_release_date": "2024-04-24",
+      "release_session": "after_close",
+      "a_share_t0_date": "2024-04-25",
+      "capex_signal": "up",
+      "summary": "AI 推荐系统与训练基础设施投入指引上调。"
+    },
+    {
+      "id": "meta_2024q2",
+      "company": "META",
+      "company_cn": "Meta",
+      "quarter": "FY24Q2",
+      "us_release_date": "2024-07-31",
+      "release_session": "after_close",
+      "a_share_t0_date": "2024-08-01",
+      "capex_signal": "up",
+      "summary": "全年资本开支区间上调，重点投入 AI 与数据中心。"
+    },
+    {
+      "id": "meta_2024q3",
+      "company": "META",
+      "company_cn": "Meta",
+      "quarter": "FY24Q3",
+      "us_release_date": "2024-10-30",
+      "release_session": "after_close",
+      "a_share_t0_date": "2024-10-31",
+      "capex_signal": "up",
+      "summary": "预计下一年度 AI 基础设施支出显著增加。"
+    },
+    {
+      "id": "meta_2024q4",
+      "company": "META",
+      "company_cn": "Meta",
+      "quarter": "FY24Q4",
+      "us_release_date": "2025-01-29",
+      "release_session": "after_close",
+      "a_share_t0_date": "2025-01-30",
+      "capex_signal": "up",
+      "summary": "给出大规模 AI 基础设施资本开支计划。"
+    },
+    {
+      "id": "meta_2025q1",
+      "company": "META",
+      "company_cn": "Meta",
+      "quarter": "FY25Q1",
+      "us_release_date": "2025-04-30",
+      "release_session": "after_close",
+      "a_share_t0_date": "2025-05-06",
+      "capex_signal": "up",
+      "summary": "AI 训练与推理需求继续推动投入扩张。"
+    },
+    {
+      "id": "meta_2025q2",
+      "company": "META",
+      "company_cn": "Meta",
+      "quarter": "FY25Q2",
+      "us_release_date": "2025-07-30",
+      "release_session": "after_close",
+      "a_share_t0_date": "2025-07-31",
+      "capex_signal": "up",
+      "summary": "AI 基础设施投资处于高位，年度计划保持积极。"
+    },
+    {
+      "id": "meta_2025q3",
+      "company": "META",
+      "company_cn": "Meta",
+      "quarter": "FY25Q3",
+      "us_release_date": "2025-10-29",
+      "release_session": "after_close",
+      "a_share_t0_date": "2025-10-30",
+      "capex_signal": "up",
+      "summary": "AI 服务器与数据中心扩建节奏保持强劲。"
+    },
+    {
+      "id": "meta_2026q1",
+      "company": "META",
+      "company_cn": "Meta",
+      "quarter": "FY25Q4",
+      "us_release_date": "2026-01-28",
+      "release_session": "after_close",
+      "a_share_t0_date": "2026-01-29",
+      "capex_signal": "inline",
+      "summary": "资本开支按既定 AI 基建计划执行。"
+    },
+    {
+      "id": "nvda_2024q1",
+      "company": "NVDA",
+      "company_cn": "英伟达",
+      "quarter": "FY25Q1",
+      "us_release_date": "2024-05-22",
+      "release_session": "after_close",
+      "a_share_t0_date": "2024-05-23",
+      "capex_signal": "up",
+      "summary": "数据中心营收大幅增长，Blackwell 前代产品需求强劲。"
+    },
+    {
+      "id": "nvda_2024q2",
+      "company": "NVDA",
+      "company_cn": "英伟达",
+      "quarter": "FY25Q2",
+      "us_release_date": "2024-08-28",
+      "release_session": "after_close",
+      "a_share_t0_date": "2024-08-29",
+      "capex_signal": "up",
+      "summary": "Blackwell 发布与数据中心算力需求维持积极。"
+    },
+    {
+      "id": "nvda_2024q3",
+      "company": "NVDA",
+      "company_cn": "英伟达",
+      "quarter": "FY25Q3",
+      "us_release_date": "2024-11-20",
+      "release_session": "after_close",
+      "a_share_t0_date": "2024-11-21",
+      "capex_signal": "up",
+      "summary": "Blackwell 进入规模交付，数据中心增长延续。"
+    },
+    {
+      "id": "nvda_2024q4",
+      "company": "NVDA",
+      "company_cn": "英伟达",
+      "quarter": "FY25Q4",
+      "us_release_date": "2025-02-26",
+      "release_session": "after_close",
+      "a_share_t0_date": "2025-02-27",
+      "capex_signal": "up",
+      "summary": "数据中心营收超预期，Blackwell 产能爬坡指引积极。"
+    },
+    {
+      "id": "nvda_2025q1",
+      "company": "NVDA",
+      "company_cn": "英伟达",
+      "quarter": "FY26Q1",
+      "us_release_date": "2025-05-28",
+      "release_session": "after_close",
+      "a_share_t0_date": "2025-05-29",
+      "capex_signal": "up",
+      "summary": "Blackwell 需求与下一代平台路线维持强势。"
+    },
+    {
+      "id": "nvda_2025q2",
+      "company": "NVDA",
+      "company_cn": "英伟达",
+      "quarter": "FY26Q2",
+      "us_release_date": "2025-08-27",
+      "release_session": "after_close",
+      "a_share_t0_date": "2025-08-28",
+      "capex_signal": "up",
+      "summary": "数据中心收入与 AI 加速卡需求继续超预期。"
+    },
+    {
+      "id": "nvda_2025q3",
+      "company": "NVDA",
+      "company_cn": "英伟达",
+      "quarter": "FY26Q3",
+      "us_release_date": "2025-11-19",
+      "release_session": "after_close",
+      "a_share_t0_date": "2025-11-20",
+      "capex_signal": "up",
+      "summary": "Blackwell/Rubin 需求与供应链扩产预期保持积极。"
+    },
+    {
+      "id": "nvda_2026q1",
+      "company": "NVDA",
+      "company_cn": "英伟达",
+      "quarter": "FY26Q4",
+      "us_release_date": "2026-02-25",
+      "release_session": "after_close",
+      "a_share_t0_date": "2026-02-26",
+      "capex_signal": "up",
+      "summary": "新平台放量与数据中心客户需求指引保持强劲。"
+    }
+  ],
+  "matrices": {
+    "光模块": {
+      "all_events": {
+        "window_0_1": {
+          "mean_car_pct": -0.47,
+          "median_car_pct": -0.74,
+          "win_rate_pct": 45.0,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": 1.0,
+          "median_car_pct": -0.01,
+          "win_rate_pct": 45.0,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": 6.56,
+          "median_car_pct": 6.51,
+          "win_rate_pct": 57.5,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        }
+      },
+      "capex_up": {
+        "window_0_1": {
+          "mean_car_pct": -0.94,
+          "median_car_pct": -1.16,
+          "win_rate_pct": 40.0,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": 0.73,
+          "median_car_pct": -0.3,
+          "win_rate_pct": 37.1,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": 5.39,
+          "median_car_pct": 4.64,
+          "win_rate_pct": 54.3,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        }
+      },
+      "nvda_only": {
+        "window_0_1": {
+          "mean_car_pct": -1.27,
+          "median_car_pct": -1.27,
+          "win_rate_pct": 25.0,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        },
+        "window_0_5": {
+          "mean_car_pct": 1.36,
+          "median_car_pct": 1.17,
+          "win_rate_pct": 50.0,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        },
+        "window_0_20": {
+          "mean_car_pct": 10.84,
+          "median_car_pct": 6.51,
+          "win_rate_pct": 87.5,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        }
+      }
+    },
+    "先进封装": {
+      "all_events": {
+        "window_0_1": {
+          "mean_car_pct": 0.06,
+          "median_car_pct": -0.59,
+          "win_rate_pct": 40.0,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": 0.16,
+          "median_car_pct": 0.21,
+          "win_rate_pct": 57.5,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": -1.28,
+          "median_car_pct": -1.89,
+          "win_rate_pct": 40.0,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        }
+      },
+      "capex_up": {
+        "window_0_1": {
+          "mean_car_pct": -0.2,
+          "median_car_pct": -0.6,
+          "win_rate_pct": 34.3,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": 0.12,
+          "median_car_pct": 0.01,
+          "win_rate_pct": 57.1,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": -1.93,
+          "median_car_pct": -2.0,
+          "win_rate_pct": 37.1,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        }
+      },
+      "nvda_only": {
+        "window_0_1": {
+          "mean_car_pct": 0.18,
+          "median_car_pct": -0.41,
+          "win_rate_pct": 25.0,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        },
+        "window_0_5": {
+          "mean_car_pct": 0.67,
+          "median_car_pct": 0.55,
+          "win_rate_pct": 62.5,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        },
+        "window_0_20": {
+          "mean_car_pct": 0.6,
+          "median_car_pct": 0.57,
+          "win_rate_pct": 75.0,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        }
+      }
+    },
+    "光刻胶": {
+      "all_events": {
+        "window_0_1": {
+          "mean_car_pct": 0.38,
+          "median_car_pct": 0.22,
+          "win_rate_pct": 55.0,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": 0.44,
+          "median_car_pct": 0.44,
+          "win_rate_pct": 52.5,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": 1.11,
+          "median_car_pct": 1.56,
+          "win_rate_pct": 62.5,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        }
+      },
+      "capex_up": {
+        "window_0_1": {
+          "mean_car_pct": 0.33,
+          "median_car_pct": -0.01,
+          "win_rate_pct": 48.6,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": 0.24,
+          "median_car_pct": -0.66,
+          "win_rate_pct": 45.7,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": 0.7,
+          "median_car_pct": 0.99,
+          "win_rate_pct": 60.0,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        }
+      },
+      "nvda_only": {
+        "window_0_1": {
+          "mean_car_pct": 0.12,
+          "median_car_pct": -0.04,
+          "win_rate_pct": 37.5,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        },
+        "window_0_5": {
+          "mean_car_pct": 1.36,
+          "median_car_pct": 0.54,
+          "win_rate_pct": 62.5,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        },
+        "window_0_20": {
+          "mean_car_pct": 4.53,
+          "median_car_pct": 3.68,
+          "win_rate_pct": 87.5,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        }
+      }
+    },
+    "国产AI芯片": {
+      "all_events": {
+        "window_0_1": {
+          "mean_car_pct": 0.18,
+          "median_car_pct": 0.29,
+          "win_rate_pct": 52.5,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": -0.0,
+          "median_car_pct": -0.03,
+          "win_rate_pct": 50.0,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": 2.69,
+          "median_car_pct": 2.92,
+          "win_rate_pct": 62.5,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        }
+      },
+      "capex_up": {
+        "window_0_1": {
+          "mean_car_pct": 0.05,
+          "median_car_pct": -0.1,
+          "win_rate_pct": 45.7,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": -0.08,
+          "median_car_pct": -0.12,
+          "win_rate_pct": 48.6,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": 2.97,
+          "median_car_pct": 3.45,
+          "win_rate_pct": 65.7,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        }
+      },
+      "nvda_only": {
+        "window_0_1": {
+          "mean_car_pct": -0.37,
+          "median_car_pct": -0.53,
+          "win_rate_pct": 37.5,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        },
+        "window_0_5": {
+          "mean_car_pct": -0.11,
+          "median_car_pct": 0.78,
+          "win_rate_pct": 62.5,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        },
+        "window_0_20": {
+          "mean_car_pct": 2.12,
+          "median_car_pct": 1.67,
+          "win_rate_pct": 50.0,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        }
+      }
+    },
+    "HBM": {
+      "all_events": {
+        "window_0_1": {
+          "mean_car_pct": -0.16,
+          "median_car_pct": -0.45,
+          "win_rate_pct": 35.0,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": -0.65,
+          "median_car_pct": -0.94,
+          "win_rate_pct": 30.0,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": -0.59,
+          "median_car_pct": -2.56,
+          "win_rate_pct": 37.5,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        }
+      },
+      "capex_up": {
+        "window_0_1": {
+          "mean_car_pct": -0.43,
+          "median_car_pct": -0.84,
+          "win_rate_pct": 28.6,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": -0.62,
+          "median_car_pct": -0.93,
+          "win_rate_pct": 28.6,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": -1.29,
+          "median_car_pct": -2.72,
+          "win_rate_pct": 34.3,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        }
+      },
+      "nvda_only": {
+        "window_0_1": {
+          "mean_car_pct": -0.21,
+          "median_car_pct": -1.2,
+          "win_rate_pct": 37.5,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        },
+        "window_0_5": {
+          "mean_car_pct": 0.67,
+          "median_car_pct": 0.43,
+          "win_rate_pct": 50.0,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        },
+        "window_0_20": {
+          "mean_car_pct": 4.6,
+          "median_car_pct": 3.1,
+          "win_rate_pct": 75.0,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        }
+      }
+    },
+    "电子特气": {
+      "all_events": {
+        "window_0_1": {
+          "mean_car_pct": 0.1,
+          "median_car_pct": -0.08,
+          "win_rate_pct": 47.5,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": -0.01,
+          "median_car_pct": -0.56,
+          "win_rate_pct": 47.5,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": 0.02,
+          "median_car_pct": -0.28,
+          "win_rate_pct": 47.5,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        }
+      },
+      "capex_up": {
+        "window_0_1": {
+          "mean_car_pct": 0.25,
+          "median_car_pct": 0.05,
+          "win_rate_pct": 51.4,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": 0.09,
+          "median_car_pct": 0.41,
+          "win_rate_pct": 51.4,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": -0.77,
+          "median_car_pct": -0.28,
+          "win_rate_pct": 42.9,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        }
+      },
+      "nvda_only": {
+        "window_0_1": {
+          "mean_car_pct": 0.16,
+          "median_car_pct": 0.02,
+          "win_rate_pct": 50.0,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        },
+        "window_0_5": {
+          "mean_car_pct": 1.0,
+          "median_car_pct": 0.82,
+          "win_rate_pct": 62.5,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        },
+        "window_0_20": {
+          "mean_car_pct": 2.93,
+          "median_car_pct": 2.76,
+          "win_rate_pct": 75.0,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        }
+      }
+    },
+    "电子布": {
+      "all_events": {
+        "window_0_1": {
+          "mean_car_pct": 0.02,
+          "median_car_pct": 0.1,
+          "win_rate_pct": 57.5,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": 1.28,
+          "median_car_pct": 0.41,
+          "win_rate_pct": 55.0,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": 6.75,
+          "median_car_pct": 3.65,
+          "win_rate_pct": 80.0,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        }
+      },
+      "capex_up": {
+        "window_0_1": {
+          "mean_car_pct": -0.18,
+          "median_car_pct": 0.1,
+          "win_rate_pct": 57.1,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": 0.45,
+          "median_car_pct": 0.11,
+          "win_rate_pct": 51.4,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": 4.63,
+          "median_car_pct": 3.23,
+          "win_rate_pct": 77.1,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        }
+      },
+      "nvda_only": {
+        "window_0_1": {
+          "mean_car_pct": -0.47,
+          "median_car_pct": 0.16,
+          "win_rate_pct": 62.5,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        },
+        "window_0_5": {
+          "mean_car_pct": 0.36,
+          "median_car_pct": 1.55,
+          "win_rate_pct": 62.5,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        },
+        "window_0_20": {
+          "mean_car_pct": -0.08,
+          "median_car_pct": 4.92,
+          "win_rate_pct": 62.5,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        }
+      }
+    },
+    "上游小金属材料": {
+      "all_events": {
+        "window_0_1": {
+          "mean_car_pct": 0.21,
+          "median_car_pct": -0.12,
+          "win_rate_pct": 45.0,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": 0.85,
+          "median_car_pct": 0.76,
+          "win_rate_pct": 60.0,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": 2.27,
+          "median_car_pct": 3.15,
+          "win_rate_pct": 67.5,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        }
+      },
+      "capex_up": {
+        "window_0_1": {
+          "mean_car_pct": 0.56,
+          "median_car_pct": -0.06,
+          "win_rate_pct": 48.6,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": 1.35,
+          "median_car_pct": 0.76,
+          "win_rate_pct": 62.9,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": 1.84,
+          "median_car_pct": 2.2,
+          "win_rate_pct": 65.7,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        }
+      },
+      "nvda_only": {
+        "window_0_1": {
+          "mean_car_pct": 1.17,
+          "median_car_pct": 1.25,
+          "win_rate_pct": 62.5,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        },
+        "window_0_5": {
+          "mean_car_pct": 2.87,
+          "median_car_pct": 3.31,
+          "win_rate_pct": 75.0,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        },
+        "window_0_20": {
+          "mean_car_pct": 0.84,
+          "median_car_pct": -2.37,
+          "win_rate_pct": 37.5,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        }
+      }
+    },
+    "L3·AI 办公与通用软件": {
+      "all_events": {
+        "window_0_1": {
+          "mean_car_pct": 0.83,
+          "median_car_pct": 0.14,
+          "win_rate_pct": 57.5,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": 0.54,
+          "median_car_pct": -0.15,
+          "win_rate_pct": 47.5,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": -3.3,
+          "median_car_pct": -3.15,
+          "win_rate_pct": 27.5,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        }
+      },
+      "capex_up": {
+        "window_0_1": {
+          "mean_car_pct": 1.03,
+          "median_car_pct": 0.15,
+          "win_rate_pct": 60.0,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": 0.66,
+          "median_car_pct": -0.09,
+          "win_rate_pct": 48.6,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": -2.63,
+          "median_car_pct": -2.78,
+          "win_rate_pct": 28.6,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        }
+      },
+      "nvda_only": {
+        "window_0_1": {
+          "mean_car_pct": 0.91,
+          "median_car_pct": 1.59,
+          "win_rate_pct": 62.5,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        },
+        "window_0_5": {
+          "mean_car_pct": 1.16,
+          "median_car_pct": 1.77,
+          "win_rate_pct": 62.5,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        },
+        "window_0_20": {
+          "mean_car_pct": -2.12,
+          "median_car_pct": -2.63,
+          "win_rate_pct": 25.0,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        }
+      }
+    },
+    "L3·金融 IT 与投研": {
+      "all_events": {
+        "window_0_1": {
+          "mean_car_pct": 0.55,
+          "median_car_pct": 0.3,
+          "win_rate_pct": 55.0,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": 2.11,
+          "median_car_pct": 0.34,
+          "win_rate_pct": 55.0,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": 1.18,
+          "median_car_pct": -0.3,
+          "win_rate_pct": 47.5,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        }
+      },
+      "capex_up": {
+        "window_0_1": {
+          "mean_car_pct": 0.81,
+          "median_car_pct": 0.58,
+          "win_rate_pct": 60.0,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": 2.23,
+          "median_car_pct": 0.23,
+          "win_rate_pct": 51.4,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": 2.02,
+          "median_car_pct": 1.11,
+          "win_rate_pct": 51.4,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        }
+      },
+      "nvda_only": {
+        "window_0_1": {
+          "mean_car_pct": 0.44,
+          "median_car_pct": 0.3,
+          "win_rate_pct": 62.5,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        },
+        "window_0_5": {
+          "mean_car_pct": 0.28,
+          "median_car_pct": 0.34,
+          "win_rate_pct": 62.5,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        },
+        "window_0_20": {
+          "mean_car_pct": 6.64,
+          "median_car_pct": 1.41,
+          "win_rate_pct": 62.5,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        }
+      }
+    },
+    "L3·工业软件与政企": {
+      "all_events": {
+        "window_0_1": {
+          "mean_car_pct": 0.33,
+          "median_car_pct": -0.32,
+          "win_rate_pct": 45.0,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": 1.15,
+          "median_car_pct": 0.1,
+          "win_rate_pct": 52.5,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": -2.05,
+          "median_car_pct": -2.03,
+          "win_rate_pct": 32.5,
+          "n": 40,
+          "sample_sufficient": true,
+          "note": ""
+        }
+      },
+      "capex_up": {
+        "window_0_1": {
+          "mean_car_pct": 0.59,
+          "median_car_pct": -0.04,
+          "win_rate_pct": 48.6,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": 1.12,
+          "median_car_pct": 0.09,
+          "win_rate_pct": 51.4,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": -1.93,
+          "median_car_pct": -2.02,
+          "win_rate_pct": 34.3,
+          "n": 35,
+          "sample_sufficient": true,
+          "note": ""
+        }
+      },
+      "nvda_only": {
+        "window_0_1": {
+          "mean_car_pct": 0.29,
+          "median_car_pct": 0.48,
+          "win_rate_pct": 62.5,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        },
+        "window_0_5": {
+          "mean_car_pct": 0.43,
+          "median_car_pct": -0.15,
+          "win_rate_pct": 37.5,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        },
+        "window_0_20": {
+          "mean_car_pct": -2.73,
+          "median_car_pct": -2.34,
+          "win_rate_pct": 37.5,
+          "n": 8,
+          "sample_sufficient": false,
+          "note": "样本积累中（n<10），暂不下统计结论"
+        }
+      }
+    }
+  },
+  "divergence_summary": {
+    "asof_date": "2026-12-11",
+    "kc50_d60_pct": -14.1,
+    "kc50_dd_hi52_pct": -40.23,
+    "note": "对比各赛道 60 日均涨跌与科创 50 贝塔及中位 PE(TTM)，仅呈现客观量价拆解，不虚构基本面归因比例。",
+    "items": [
+      {
+        "sector": "光模块",
+        "layer": "L2",
+        "sample_size": 8,
+        "avg_d60_pct": -49.52,
+        "kc50_d60_pct": -14.1,
+        "excess_d60_vs_kc50_pct": -35.42,
+        "avg_dd_hi52_pct": -64.59,
+        "avg_rs20_kc50_pct": -7.0,
+        "median_pe_ttm": 52.38,
+        "regime": "S1",
+        "breadth_ma20_pct": 50.0,
+        "divergence_label": "显著跑输科创50（超额回撤深度背离）"
+      },
+      {
+        "sector": "电子布",
+        "layer": "L2",
+        "sample_size": 5,
+        "avg_d60_pct": -36.08,
+        "kc50_d60_pct": -14.1,
+        "excess_d60_vs_kc50_pct": -21.98,
+        "avg_dd_hi52_pct": -65.53,
+        "avg_rs20_kc50_pct": -3.27,
+        "median_pe_ttm": 57.64,
+        "regime": "S1",
+        "breadth_ma20_pct": 100.0,
+        "divergence_label": "显著跑输科创50（超额回撤深度背离）"
+      },
+      {
+        "sector": "HBM",
+        "layer": "L2",
+        "sample_size": 8,
+        "avg_d60_pct": -29.99,
+        "kc50_d60_pct": -14.1,
+        "excess_d60_vs_kc50_pct": -15.89,
+        "avg_dd_hi52_pct": -60.56,
+        "avg_rs20_kc50_pct": -1.3,
+        "median_pe_ttm": 36.48,
+        "regime": "S1",
+        "breadth_ma20_pct": 87.5,
+        "divergence_label": "显著跑输科创50（超额回撤深度背离）"
+      },
+      {
+        "sector": "上游小金属材料",
+        "layer": "L2",
+        "sample_size": 33,
+        "avg_d60_pct": -27.51,
+        "kc50_d60_pct": -14.1,
+        "excess_d60_vs_kc50_pct": -13.41,
+        "avg_dd_hi52_pct": -56.98,
+        "avg_rs20_kc50_pct": -9.0,
+        "median_pe_ttm": 24.59,
+        "regime": "S1",
+        "breadth_ma20_pct": 65.3,
+        "divergence_label": "显著跑输科创50（超额回撤深度背离）"
+      },
+      {
+        "sector": "先进封装",
+        "layer": "L2",
+        "sample_size": 8,
+        "avg_d60_pct": -26.96,
+        "kc50_d60_pct": -14.1,
+        "excess_d60_vs_kc50_pct": -12.86,
+        "avg_dd_hi52_pct": -55.88,
+        "avg_rs20_kc50_pct": -6.57,
+        "median_pe_ttm": 45.02,
+        "regime": "S1",
+        "breadth_ma20_pct": 50.0,
+        "divergence_label": "显著跑输科创50（超额回撤深度背离）"
+      },
+      {
+        "sector": "电子特气",
+        "layer": "L2",
+        "sample_size": 8,
+        "avg_d60_pct": -26.58,
+        "kc50_d60_pct": -14.1,
+        "excess_d60_vs_kc50_pct": -12.48,
+        "avg_dd_hi52_pct": -62.3,
+        "avg_rs20_kc50_pct": -8.78,
+        "median_pe_ttm": 82.85,
+        "regime": "S0",
+        "breadth_ma20_pct": 25.0,
+        "divergence_label": "显著跑输科创50（超额回撤深度背离）"
+      },
+      {
+        "sector": "光刻胶",
+        "layer": "L2",
+        "sample_size": 8,
+        "avg_d60_pct": -16.82,
+        "kc50_d60_pct": -14.1,
+        "excess_d60_vs_kc50_pct": -2.72,
+        "avg_dd_hi52_pct": -52.06,
+        "avg_rs20_kc50_pct": -2.79,
+        "median_pe_ttm": 61.67,
+        "regime": "S1",
+        "breadth_ma20_pct": 50.0,
+        "divergence_label": "随大盘回调并小幅跑输"
+      },
+      {
+        "sector": "国产AI芯片",
+        "layer": "L2",
+        "sample_size": 8,
+        "avg_d60_pct": -9.32,
+        "kc50_d60_pct": -14.1,
+        "excess_d60_vs_kc50_pct": 4.78,
+        "avg_dd_hi52_pct": -42.51,
+        "avg_rs20_kc50_pct": -8.73,
+        "median_pe_ttm": 119.7,
+        "regime": "S1",
+        "breadth_ma20_pct": 37.5,
+        "divergence_label": "绝对下跌但相对科创50抗跌"
+      },
+      {
+        "sector": "医疗 IT 与医药研发",
+        "layer": "L3",
+        "sample_size": 7,
+        "avg_d60_pct": -13.75,
+        "kc50_d60_pct": -14.1,
+        "excess_d60_vs_kc50_pct": 0.35,
+        "avg_dd_hi52_pct": -47.64,
+        "avg_rs20_kc50_pct": -14.5,
+        "median_pe_ttm": 43.36,
+        "regime": "S1",
+        "breadth_ma20_pct": 42.9,
+        "divergence_label": "绝对下跌但相对科创50抗跌"
+      },
+      {
+        "sector": "AI 办公与通用软件",
+        "layer": "L3",
+        "sample_size": 8,
+        "avg_d60_pct": -12.87,
+        "kc50_d60_pct": -14.1,
+        "excess_d60_vs_kc50_pct": 1.23,
+        "avg_dd_hi52_pct": -53.04,
+        "avg_rs20_kc50_pct": -12.27,
+        "median_pe_ttm": 64.11,
+        "regime": "S1",
+        "breadth_ma20_pct": 37.5,
+        "divergence_label": "绝对下跌但相对科创50抗跌"
+      },
+      {
+        "sector": "金融 IT 与投研",
+        "layer": "L3",
+        "sample_size": 7,
+        "avg_d60_pct": -11.27,
+        "kc50_d60_pct": -14.1,
+        "excess_d60_vs_kc50_pct": 2.83,
+        "avg_dd_hi52_pct": -42.89,
+        "avg_rs20_kc50_pct": -5.73,
+        "median_pe_ttm": 35.12,
+        "regime": "S1",
+        "breadth_ma20_pct": 42.9,
+        "divergence_label": "绝对下跌但相对科创50抗跌"
+      },
+      {
+        "sector": "工业软件与政企",
+        "layer": "L3",
+        "sample_size": 7,
+        "avg_d60_pct": -7.98,
+        "kc50_d60_pct": -14.1,
+        "excess_d60_vs_kc50_pct": 6.12,
+        "avg_dd_hi52_pct": -46.09,
+        "avg_rs20_kc50_pct": -3.93,
+        "median_pe_ttm": 56.76,
+        "regime": "S1",
+        "breadth_ma20_pct": 71.4,
+        "divergence_label": "绝对下跌但相对科创50抗跌"
+      },
+      {
+        "sector": "金山办公 688111",
+        "layer": "L3",
+        "sample_size": 1,
+        "avg_d60_pct": -7.78,
+        "kc50_d60_pct": -14.1,
+        "excess_d60_vs_kc50_pct": 6.32,
+        "avg_dd_hi52_pct": -49.24,
+        "avg_rs20_kc50_pct": -8.66,
+        "median_pe_ttm": 29.57,
+        "regime": "S0",
+        "breadth_ma20_pct": 0.0,
+        "divergence_label": "绝对下跌但相对科创50抗跌"
+      },
+      {
+        "sector": "游戏影视数字内容",
+        "layer": "L3",
+        "sample_size": 7,
+        "avg_d60_pct": -6.99,
+        "kc50_d60_pct": -14.1,
+        "excess_d60_vs_kc50_pct": 7.11,
+        "avg_dd_hi52_pct": -47.92,
+        "avg_rs20_kc50_pct": -14.64,
+        "median_pe_ttm": 14.66,
+        "regime": "S1",
+        "breadth_ma20_pct": 71.4,
+        "divergence_label": "绝对下跌但相对科创50抗跌"
+      },
+      {
+        "sector": "数字营销与 AI 广告",
+        "layer": "L3",
+        "sample_size": 7,
+        "avg_d60_pct": -4.28,
+        "kc50_d60_pct": -14.1,
+        "excess_d60_vs_kc50_pct": 9.82,
+        "avg_dd_hi52_pct": -49.57,
+        "avg_rs20_kc50_pct": -13.9,
+        "median_pe_ttm": 156.43,
+        "regime": "S1",
+        "breadth_ma20_pct": 71.4,
+        "divergence_label": "绝对下跌但相对科创50抗跌"
+      }
+    ]
+  }
+}
