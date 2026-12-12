@@ -7,6 +7,8 @@
 export type DataState = 'C' | 'S' | 'L' | 'NA';
 export type EvidenceGrade = 'F' | 'I' | 'O';
 export type Direction = 'up' | 'down' | 'flat';
+export type Regime = 'S0' | 'S1' | 'S2' | 'S3' | 'S4';
+export type TrackTier = 'core' | 'peripheral';
 
 export interface SnapshotIndexItem {
   date: string;
@@ -62,6 +64,95 @@ export interface LiveEquityRow {
   metal_idx?: number;
   /** 非当日快照的独立时间角标（如上游收盘层未刷新），缺失时不显示 */
   asof_note?: string;
+  ma20?: number | null;
+  ma60?: number | null;
+  ma20_slope_pct?: number | null;
+  ma60_slope_pct?: number | null;
+  above_ma20?: boolean | null;
+  above_ma60?: boolean | null;
+  bias_ma20_pct?: number | null;
+  bias_ma20_z?: number | null;
+  days_no_new_low?: number | null;
+  vol_ratio_20_60?: number | null;
+  amount_yi?: number | null;
+  avg_amount_20d_yi?: number | null;
+  turnover_pct?: number | null;
+  vol20_ann_pct?: number | null;
+  atr14_pct?: number | null;
+  limit_up_60d?: number | null;
+  rs5_kc50_pct?: number | null;
+  rs20_kc50_pct?: number | null;
+  ret20_series?: number[] | null;
+  regime?: Regime | null;
+  track_tier?: TrackTier;
+  is_cyclical?: boolean;
+}
+
+export interface SectorRegime {
+  name: string;
+  layer: 'L2' | 'L3';
+  breadth_ma20_pct: number | null;
+  avg_chg_pct: number | null;
+  avg_drawdown_pct: number | null;
+  regime: Regime;
+  action: string;
+  invalidation?: string;
+  sample_size?: number;
+}
+
+export interface StockTag {
+  code?: string;
+  track_tier: TrackTier;
+  is_cyclical: boolean;
+  role_note: string;
+}
+
+export type StockTags = Record<string, StockTag>;
+
+export interface ScreenerConfig {
+  minAmountYi: number;
+  minCapYi: number;
+  excludeLosses: boolean;
+  includeS0: boolean;
+  topN: 5 | 10 | 15;
+  trackTier: 'all' | TrackTier;
+}
+
+export interface ScreenerSubscores {
+  momentum: number | null;
+  valuation: number | null;
+  price: number | null;
+  riskLiquidity: number | null;
+}
+
+export interface ScreenerCandidate {
+  row: LiveEquityRow;
+  score: number;
+  subscores: ScreenerSubscores;
+  regime: Regime | null;
+  sector: string;
+  entryCondition: string;
+  invalidation: string;
+  tag: StockTag;
+}
+
+export interface ExcludedStock {
+  row: LiveEquityRow;
+  reasons: string[];
+}
+
+export interface CorrelationMatrix {
+  labels: string[];
+  matrix: Array<Array<number | null>>;
+  valid: boolean;
+  message?: string;
+}
+
+export interface ScreenerResult {
+  candidates: ScreenerCandidate[];
+  excluded: ExcludedStock[];
+  correlation: CorrelationMatrix;
+  concentrationAlerts: string[];
 }
 
 export interface L3AppDef {
@@ -127,6 +218,10 @@ export interface SnapshotData {
   indices: LiveEquityRow[];
   l3: L3Block;
   metal: MetalBlock;
+  _derived?: {
+    regime?: Record<string, Regime>;
+    sector_regimes?: SectorRegime[];
+  };
 }
 
 export interface DeltaIndexRow {

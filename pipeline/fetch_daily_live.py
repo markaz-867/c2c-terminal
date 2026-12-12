@@ -37,8 +37,13 @@ SNAPSHOT_DIR = ROOT / "public" / "data" / "snapshots"
 TENCENT_QFQ_KLINE = (
     "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={sym},day,,,800,qfq"
 )
+EASTMONEY_QFQ_KLINE = (
+    "https://push2his.eastmoney.com/api/qt/stock/kline/get?secid={secid}"
+    "&klt=101&fqt=1&end=20500101&lmt=800"
+)
 TENCENT_QUOTE = "https://qt.gtimg.cn/q={codes}"
 KLINE_SRC_LABEL = "腾讯前复权日K"
+EASTMONEY_KLINE_SRC_LABEL = "东方财富前复权日K"
 USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) C2C-Terminal/2.0"
 
 WINDOW_52W = 250
@@ -55,6 +60,10 @@ LIVE_FIELDS = [
     "last", "prev_close", "chg_pct", "ytd_pct", "d60_pct", "hi52", "lo52",
     "dd_hi52_pct", "up_lo52_pct", "hi3y", "lo3y", "w3_pos_pct",
     "pe_ttm", "pb", "cap_yi", "float_cap_yi", "ytd_base", "d60_base", "bars",
+    "ma20", "ma60", "ma20_slope_pct", "ma60_slope_pct", "above_ma20", "above_ma60",
+    "bias_ma20_pct", "bias_ma20_z", "days_no_new_low", "vol_ratio_20_60",
+    "amount_yi", "avg_amount_20d_yi", "turnover_pct", "vol20_ann_pct", "atr14_pct",
+    "limit_up_60d", "rs5_kc50_pct", "rs20_kc50_pct", "ret20_series", "regime",
 ]
 
 
@@ -68,9 +77,12 @@ def http_get_bytes(url: str, timeout: int = 20, retries: int = 3) -> bytes:
         try:
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(req, timeout=timeout) as resp:
-                return resp.read()
+                payload = resp.read()
+            time.sleep(0.15)
+            return payload
         except Exception as exc:  # noqa: BLE001
             last_err = exc
+            time.sleep(0.15)
             time.sleep(0.35 * (attempt + 1))
     raise RuntimeError(f"GET {url} failed after {retries} attempts: {last_err}")
 
@@ -181,11 +193,84 @@ def sync_derived_subarrays(snap: Dict[str, Any]) -> None:
         metal["by_metal_stocks"] = by_m
 
 
-def fetch_kline_by_sym(sym: str) -> List[Dict[str, Any]]:
-    """拉取腾讯前复权日 K（个股/ETF 取 qfqday，指数无复权取 day），按时间升序返回。"""
-    if not sym.startswith(("sh", "sz", "bj")):
-        return []
-    raw = http_get_bytes(TENCENT_QFQ_KLINE.format(sym=sym), timeout=20)
+REGIME_ACTIONS = {
+    "S0": "仅观察，不新建仓",
+    "S1": "纳入观察，防破位",
+    "S2": "候选重点关注",
+    "S3": "趋势持有 / 移动止盈跟踪",
+    "S4": "不追高，警惕兑现风险",
+}
+
+
+def finite(value: Any) -> Optional[float]:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if math.isfinite(number) else None
+
+
+def mean(values: Iterable[Optional[float]]) -> Optional[float]:
+    nums = [v for v in values if v is not None and math.isfinite(v)]
+    return sum(nums) / len(nums) if nums else None
+
+
+def stddev(values: Iterable[float]) -> Optional[float]:
+    nums = [v for v in values if math.isfinite(v)]
+    if len(nums) < 2:
+        return None
+    avg = sum(nums) / len(nums)
+    return math.sqrt(sum((v - avg) ** 2 for v in nums) / len(nums))
+
+
+def determine_regime(fields: Dict[str, Any], breadth_ma20_pct: Optional[float] = None) -> str:
+    """按规格优先级 S4→S3→S2→S1→S0，所有输入缺失都保持为不可触发。"""
+    bias_z = finite(fields.get("bias_ma20_z"))
+    w3_pos = finite(fields.get("w3_pos_pct"))
+    above_ma60 = fields.get("above_ma60") is True
+    above_ma20 = fields.get("above_ma20") is True
+    ma60_slope = finite(fields.get("ma60_slope_pct"))
+    ma20_slope = finite(fields.get("ma20_slope_pct"))
+    rs5 = finite(fields.get("rs5_kc50_pct"))
+    up_lo52 = finite(fields.get("up_lo52_pct"))
+    no_new_low = finite(fields.get("days_no_new_low"))
+    vol_ratio = finite(fields.get("vol_ratio_20_60"))
+    is_sector = breadth_ma20_pct is not None
+
+    if (bias_z is not None and bias_z >= 2.0) or (w3_pos is not None and w3_pos >= 90.0) or (
+        is_sector and breadth_ma20_pct is not None and breadth_ma20_pct >= 80.0
+    ):
+        return "S4"
+    if (above_ma60 and ma60_slope is not None and ma60_slope >= 0.0) and (
+        not is_sector or (breadth_ma20_pct is not None and breadth_ma20_pct >= 55.0)
+    ):
+        return "S3"
+    if (above_ma20 and ma20_slope is not None and ma20_slope >= 0.0 and rs5 is not None and rs5 > 0.0) and (
+        not is_sector or (breadth_ma20_pct is not None and breadth_ma20_pct >= 40.0)
+    ):
+        return "S2"
+    if (up_lo52 is not None and up_lo52 <= 15.0 and no_new_low is not None and no_new_low >= 10.0) or (
+        vol_ratio is not None and vol_ratio < 0.85
+    ):
+        return "S1"
+    if (not above_ma60 and ma60_slope is not None and ma60_slope < 0.0) and (
+        not is_sector or (breadth_ma20_pct is not None and breadth_ma20_pct < 30.0)
+    ):
+        return "S0"
+    return "S0"
+
+
+def estimate_amount_yi(bar: Dict[str, Any]) -> Optional[float]:
+    close = finite(bar.get("close"))
+    volume_hand = finite(bar.get("volume_hand"))
+    if close is None or volume_hand is None:
+        return None
+    # A 股成交量单位为手：close × 手数 × 100 股 / 1e8 = 亿元。
+    amount = close * volume_hand * 100.0 / 1e8
+    return amount if math.isfinite(amount) else None
+
+
+def parse_tencent_kline_payload(raw: bytes, sym: str) -> List[Dict[str, Any]]:
     payload = json.loads(raw.decode("utf-8", errors="replace"))
     node = (payload.get("data") or {}).get(sym) or {}
     rows = node.get("qfqday") or node.get("day") or []
@@ -194,16 +279,90 @@ def fetch_kline_by_sym(sym: str) -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []
     for item in rows:
         try:
-            # 腾讯格式：[day, open, close, high, low, volume, ...]
-            out.append({
+            # 腾讯格式：[day, open, close, high, low, volume_hand, amount, ...]
+            bar = {
                 "day": str(item[0]),
+                "open": float(item[1]),
                 "close": float(item[2]),
                 "high": float(item[3]),
                 "low": float(item[4]),
-            })
+                "volume_hand": float(item[5]),
+                "source": KLINE_SRC_LABEL,
+            }
+            amount = finite(item[6]) if len(item) > 6 else None
+            if amount is not None and amount > 0:
+                # 接口金额口径可能为元/万元，估算时仍以成交量作为统一保底口径。
+                bar["amount_yi"] = amount / 1e8 if amount > 1e6 else amount / 1e4
+            out.append(bar)
         except (IndexError, TypeError, ValueError):
             continue
     return out
+
+
+def eastmoney_secid(sym: str) -> Optional[str]:
+    if sym.startswith("sh"):
+        return f"1.{sym[2:]}"
+    if sym.startswith("sz"):
+        return f"0.{sym[2:]}"
+    return None
+
+
+def parse_eastmoney_kline_payload(raw: bytes) -> List[Dict[str, Any]]:
+    payload = json.loads(raw.decode("utf-8", errors="replace"))
+    rows = ((payload.get("data") or {}).get("klines") or [])
+    if not isinstance(rows, list):
+        return []
+    out: List[Dict[str, Any]] = []
+    for line in rows:
+        try:
+            parts = str(line).split(",")
+            # 东方财富列：day,open,close,high,low,vol,amount,...
+            bar = {
+                "day": parts[0],
+                "open": float(parts[1]),
+                "close": float(parts[2]),
+                "high": float(parts[3]),
+                "low": float(parts[4]),
+                "volume_hand": float(parts[5]),
+                "amount_yi": float(parts[6]) / 1e8,
+                "source": EASTMONEY_KLINE_SRC_LABEL,
+            }
+            if not math.isfinite(bar["amount_yi"]):
+                bar.pop("amount_yi")
+            out.append(bar)
+        except (IndexError, TypeError, ValueError):
+            continue
+    return out
+
+
+def fetch_eastmoney_kline_by_sym(sym: str) -> List[Dict[str, Any]]:
+    secid = eastmoney_secid(sym)
+    if not secid:
+        return []
+    raw = http_get_bytes(EASTMONEY_QFQ_KLINE.format(secid=secid), timeout=20)
+    return parse_eastmoney_kline_payload(raw)
+
+
+def fetch_kline_by_sym(sym: str) -> List[Dict[str, Any]]:
+    """腾讯前复权日 K 主源，单只失败或返回空时自动降级东方财富前复权日 K。"""
+    if not sym.startswith(("sh", "sz", "bj")):
+        return []
+    try:
+        rows = parse_tencent_kline_payload(
+            http_get_bytes(TENCENT_QFQ_KLINE.format(sym=sym), timeout=20), sym,
+        )
+        if rows:
+            return rows
+    except Exception as primary_exc:  # noqa: BLE001
+        log(f"[WARN] {sym} 腾讯前复权日K失败，切换东方财富：{primary_exc}")
+    try:
+        rows = fetch_eastmoney_kline_by_sym(sym)
+        if rows:
+            log(f"[PASS] {sym} 已使用东方财富前复权日K容灾")
+        return rows
+    except Exception as fallback_exc:  # noqa: BLE001
+        log(f"[FAIL] {sym} 东方财富前复权日K也失败：{fallback_exc}")
+        return []
 
 
 def parse_quote_text(text: str) -> Dict[str, Dict[str, Any]]:
@@ -226,6 +385,8 @@ def parse_quote_text(text: str) -> Dict[str, Dict[str, Any]]:
             "last": num(3),
             "prev_close": num(4),
             "pe_ttm": num(39),
+            "amount_yi": (num(37) / 10000.0) if num(37) is not None else None,
+            "turnover_pct": num(38),
             "float_cap_yi": num(44),
             "cap_yi": num(45),
             "pb": num(46),
@@ -264,6 +425,8 @@ def compute_fields(
     quote: Dict[str, Any],
     year: int,
     bucket_kind: str,
+    benchmark_bars: Optional[List[Dict[str, Any]]] = None,
+    code: str = "",
 ) -> Dict[str, Any]:
     last = quote.get("last")
     prev_close = quote.get("prev_close")
@@ -300,6 +463,115 @@ def compute_fields(
         cap_val = cap_val if (cap_val is not None and cap_val > 0) else None
         fcap_val = fcap_val if (fcap_val is not None and fcap_val > 0) else None
 
+    closes = [finite(b.get("close")) for b in bars]
+    close_nums = [v for v in closes if v is not None]
+    latest_close = last if last is not None else (close_nums[-1] if close_nums else None)
+
+    def moving_average(window: int, end: Optional[int] = None) -> Optional[float]:
+        values = close_nums[: len(close_nums) if end is None else end]
+        if len(values) < window:
+            return None
+        return sum(values[-window:]) / window
+
+    ma20 = moving_average(20)
+    ma60 = moving_average(60)
+    ma20_prev5 = moving_average(20, len(close_nums) - 5) if len(close_nums) >= 25 else None
+    ma60_prev10 = moving_average(60, len(close_nums) - 10) if len(close_nums) >= 70 else None
+    ma20_slope_pct = pct(ma20, ma20_prev5)
+    ma60_slope_pct = pct(ma60, ma60_prev10)
+    above_ma20 = latest_close is not None and ma20 is not None and latest_close >= ma20
+    above_ma60 = latest_close is not None and ma60 is not None and latest_close >= ma60
+    bias_ma20_pct = pct(latest_close, ma20)
+    recent_std = stddev(close_nums[-20:]) if len(close_nums) >= 20 else None
+    bias_ma20_z = (
+        round((latest_close - ma20) / recent_std, 4)
+        if latest_close is not None and ma20 is not None and recent_std not in (None, 0)
+        else None
+    )
+
+    days_no_new_low = None
+    if len(bars) >= 2:
+        streak = 0
+        for idx in range(len(bars) - 1, 0, -1):
+            current_low = finite(bars[idx].get("low"))
+            prior_lows = [finite(b.get("low")) for b in bars[max(0, idx - 10):idx]]
+            prior_lows = [v for v in prior_lows if v is not None]
+            if current_low is None or not prior_lows or current_low <= min(prior_lows):
+                break
+            streak += 1
+        days_no_new_low = streak
+
+    volumes = [finite(b.get("volume_hand")) for b in bars]
+    vol20 = mean(volumes[-20:]) if len(volumes) >= 20 else None
+    vol60 = mean(volumes[-60:]) if len(volumes) >= 60 else None
+    vol_ratio_20_60 = round(vol20 / vol60, 4) if vol20 is not None and vol60 not in (None, 0) else None
+
+    historical_amounts: List[Optional[float]] = []
+    for bar in bars[-20:]:
+        amount = finite(bar.get("amount_yi"))
+        historical_amounts.append(amount if amount is not None and amount >= 0 else estimate_amount_yi(bar))
+    avg_amount_20d_yi = mean(historical_amounts)
+    amount_yi = finite(quote.get("amount_yi"))
+    if amount_yi is None and bars:
+        amount_yi = estimate_amount_yi(bars[-1])
+
+    returns = [
+        (close_nums[i] / close_nums[i - 1] - 1.0)
+        for i in range(1, len(close_nums))
+        if close_nums[i - 1] != 0
+    ]
+    ret20 = returns[-20:] if len(returns) >= 20 else returns
+    vol20_ann_pct = round((stddev(ret20) or 0.0) * math.sqrt(252.0) * 100.0, 2) if len(ret20) >= 2 else None
+
+    atr_values: List[float] = []
+    for idx in range(max(1, len(bars) - 14), len(bars)):
+        high = finite(bars[idx].get("high"))
+        low = finite(bars[idx].get("low"))
+        previous = finite(bars[idx - 1].get("close"))
+        if high is not None and low is not None and previous is not None:
+            atr_values.append(max(high - low, abs(high - previous), abs(low - previous)))
+    atr14_pct = round(sum(atr_values) / len(atr_values) / latest_close * 100.0, 2) if atr_values and latest_close not in (None, 0) else None
+
+    threshold = 19.8 if code.startswith(("300", "688")) else 9.8
+    limit_up_60d = None
+    if len(bars) >= 2:
+        up_count = 0
+        for idx in range(max(1, len(bars) - 60), len(bars)):
+            prev_bar_close = finite(bars[idx - 1].get("close"))
+            bar_close = finite(bars[idx].get("close"))
+            if prev_bar_close not in (None, 0) and bar_close is not None and (bar_close / prev_bar_close - 1.0) * 100.0 >= threshold:
+                up_count += 1
+        limit_up_60d = up_count
+
+    def aligned_return(window: int, own: List[Dict[str, Any]], benchmark: List[Dict[str, Any]]) -> Optional[float]:
+        own_map = {str(b.get("day")): finite(b.get("close")) for b in own}
+        bench_map = {str(b.get("day")): finite(b.get("close")) for b in benchmark}
+        common = sorted(set(own_map) & set(bench_map))
+        if len(common) <= window:
+            return None
+        end_day = common[-1]
+        start_day = common[-window - 1]
+        own_start, own_end = own_map[start_day], own_map[end_day]
+        bench_start, bench_end = bench_map[start_day], bench_map[end_day]
+        own_ret = pct(own_end, own_start)
+        bench_ret = pct(bench_end, bench_start)
+        return round(own_ret - bench_ret, 2) if own_ret is not None and bench_ret is not None else None
+
+    rs5_kc50_pct = aligned_return(5, bars, benchmark_bars or [])
+    rs20_kc50_pct = aligned_return(20, bars, benchmark_bars or [])
+    regime_fields = {
+        "bias_ma20_z": bias_ma20_z,
+        "w3_pos_pct": w3_pos,
+        "above_ma60": above_ma60,
+        "above_ma20": above_ma20,
+        "ma60_slope_pct": ma60_slope_pct,
+        "ma20_slope_pct": ma20_slope_pct,
+        "rs5_kc50_pct": rs5_kc50_pct,
+        "up_lo52_pct": pct(last, lo52),
+        "days_no_new_low": days_no_new_low,
+        "vol_ratio_20_60": vol_ratio_20_60,
+    }
+
     return {
         "last": last,
         "prev_close": prev_close,
@@ -320,7 +592,94 @@ def compute_fields(
         "pb": pb_val,
         "cap_yi": cap_val,
         "float_cap_yi": fcap_val,
+        "ma20": round(ma20, 4) if ma20 is not None else None,
+        "ma60": round(ma60, 4) if ma60 is not None else None,
+        "ma20_slope_pct": ma20_slope_pct,
+        "ma60_slope_pct": ma60_slope_pct,
+        "above_ma20": above_ma20 if ma20 is not None else None,
+        "above_ma60": above_ma60 if ma60 is not None else None,
+        "bias_ma20_pct": bias_ma20_pct,
+        "bias_ma20_z": bias_ma20_z,
+        "days_no_new_low": days_no_new_low,
+        "vol_ratio_20_60": vol_ratio_20_60,
+        "amount_yi": amount_yi,
+        "avg_amount_20d_yi": avg_amount_20d_yi,
+        "turnover_pct": finite(quote.get("turnover_pct")),
+        "vol20_ann_pct": vol20_ann_pct,
+        "atr14_pct": atr14_pct,
+        "limit_up_60d": limit_up_60d,
+        "rs5_kc50_pct": rs5_kc50_pct,
+        "rs20_kc50_pct": rs20_kc50_pct,
+        "ret20_series": [round(v, 4) for v in ret20],
+        "regime": determine_regime(regime_fields),
     }
+
+
+def build_sector_regimes(snap: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """由已计算的唯一标的生成 L2 八赛道 + L3 七应用等权状态摘要。"""
+    groups: List[Tuple[str, str, List[Dict[str, Any]]]] = []
+    l2_rows = snap.get("stocks", [])
+    for sector in [
+        "光模块", "先进封装", "光刻胶", "国产AI芯片", "HBM", "电子特气", "电子布",
+    ]:
+        rows = [r for r in l2_rows if r.get("sector") == sector]
+        if rows:
+            groups.append(("L2", sector, rows))
+    metal_rows = snap.get("metal", {}).get("stocks", [])
+    if metal_rows:
+        groups.append(("L2", "上游小金属材料", metal_rows))
+
+    l3 = snap.get("l3", {})
+    for idx, app in enumerate(l3.get("apps", [])):
+        rows = list((l3.get("by_app_stocks") or [[]])[idx]) if idx < len(l3.get("by_app_stocks") or []) else []
+        if rows:
+            groups.append(("L3", app.get("name", f"应用 {idx + 1}"), rows))
+
+    regimes: List[Dict[str, Any]] = []
+    for layer, name, rows in groups:
+        valid_rows = [r for r in rows if r.get("last") is not None]
+        breadth = round(
+            sum(1 for r in valid_rows if r.get("above_ma20") is True) / len(valid_rows) * 100.0,
+            1,
+        ) if valid_rows else None
+        avg_chg = mean(r.get("chg_pct") for r in valid_rows)
+        avg_drawdown = mean(r.get("dd_hi52_pct") for r in valid_rows)
+        avg_ma20_slope = mean(r.get("ma20_slope_pct") for r in valid_rows)
+        avg_ma60_slope = mean(r.get("ma60_slope_pct") for r in valid_rows)
+        avg_rs5 = mean(r.get("rs5_kc50_pct") for r in valid_rows)
+        avg_bias_z = mean(r.get("bias_ma20_z") for r in valid_rows)
+        avg_pos = mean(r.get("w3_pos_pct") for r in valid_rows)
+        state = determine_regime({
+            "bias_ma20_z": avg_bias_z,
+            "w3_pos_pct": avg_pos,
+            "above_ma60": bool(valid_rows) and sum(1 for r in valid_rows if r.get("above_ma60") is True) / len(valid_rows) >= 0.5,
+            "above_ma20": bool(valid_rows) and breadth is not None and breadth >= 50.0,
+            "ma60_slope_pct": avg_ma60_slope,
+            "ma20_slope_pct": avg_ma20_slope,
+            "rs5_kc50_pct": avg_rs5,
+            "up_lo52_pct": mean(r.get("up_lo52_pct") for r in valid_rows),
+            "days_no_new_low": mean(r.get("days_no_new_low") for r in valid_rows),
+            "vol_ratio_20_60": mean(r.get("vol_ratio_20_60") for r in valid_rows),
+        }, breadth)
+        regimes.append({
+            "name": name,
+            "layer": layer,
+            "breadth_ma20_pct": breadth,
+            "avg_chg_pct": round(avg_chg, 2) if avg_chg is not None else None,
+            "avg_drawdown_pct": round(avg_drawdown, 2) if avg_drawdown is not None else None,
+            "regime": state,
+            "action": REGIME_ACTIONS[state],
+            "invalidation": "跌回 MA60 且 MA60 斜率转负；状态退回 S0",
+            "sample_size": len(valid_rows),
+        })
+    return regimes
+
+
+def sync_sector_regimes(snap: Dict[str, Any]) -> None:
+    derived = snap.setdefault("_derived", {})
+    derived["sector_regimes"] = build_sector_regimes(snap)
+    regimes = {item["name"]: item["regime"] for item in derived["sector_regimes"]}
+    derived["regime"] = regimes
 
 
 def norm_name(s: str) -> str:
@@ -446,16 +805,23 @@ def build_historical_snapshot(
             "cap_yi": None,
             "float_cap_yi": None,
         }
-        fields = compute_fields(upto, pseudo_quote, year, bucket_kind)
+        benchmark = [b for b in klines_by_sym.get("sh000688", []) if b["day"] <= day_str]
+        fields = compute_fields(upto, pseudo_quote, year, bucket_kind, benchmark_bars=benchmark, code=row["code"])
         row.update(fields)
         row["date"] = day_str
-        row["kline_src"] = KLINE_SRC_LABEL
+        row["kline_src"] = (upto[-1].get("source") if upto else KLINE_SRC_LABEL)
 
     sync_derived_subarrays(snap)
+    sync_sector_regimes(snap)
+    sync_sector_regimes(snap)
     snap["_meta"]["asof_date"] = day_str
     snap["_meta"]["quote_date"] = day_str
     snap["_meta"]["kline_last_date"] = day_str
-    snap["_meta"]["kline_sources"] = {KLINE_SRC_LABEL: len(klines_by_sym)}
+    source_counts: Dict[str, int] = {}
+    for bars in klines_by_sym.values():
+        source = (bars[-1].get("source") if bars else KLINE_SRC_LABEL)
+        source_counts[source] = source_counts.get(source, 0) + 1
+    snap["_meta"]["kline_sources"] = source_counts
     snap["_meta"]["window_caliber"] = (
         f"52周/3年/60日/YTD 历史窗口均截至 {day_str}（{KLINE_SRC_LABEL}历史收盘回填，消除送转/ETF拆分失真；历史 PE/PB/市值留空不穿越）。"
     )
@@ -497,6 +863,7 @@ def self_test() -> int:
     def line(sym: str, name: str, code: str, last: float, prev: float) -> str:
         f = [""] * 47
         f[0], f[1], f[2], f[3], f[4] = "1", name, code, str(last), str(prev)
+        f[37], f[38] = "123456.0", "2.35"
         f[30] = "20261201155924"
         f[39], f[44], f[45], f[46] = "22.50", "5492.08", "5828.41", "6.18"
         return f'v_{sym}="{"~".join(f)}";'
@@ -517,6 +884,67 @@ def self_test() -> int:
         and parsed.get("sz300308", {}).get("pb") == 6.18
         and parsed.get("sz300308", {}).get("cap_yi") == 5828.41,
     )
+    check(
+        "成交额/换手率字段解析",
+        parsed.get("sz300308", {}).get("amount_yi") == 12.3456
+        and parsed.get("sz300308", {}).get("turnover_pct") == 2.35,
+    )
+
+    print("=== 离线自测：东财容灾解析与新指标公式 ===")
+    eastmoney_raw = json.dumps({"data": {"klines": [
+        "2026-12-10,10,11,12,9,100000,1100000,0,0,0",
+        "2026-12-11,11,12,13,10,120000,1440000,0,0,0",
+    ]}}).encode()
+    em_bars = parse_eastmoney_kline_payload(eastmoney_raw)
+    check("东财 kline 列解析为 2 根前复权 K", len(em_bars) == 2)
+    check("东财 amount 转为亿元", em_bars[-1].get("amount_yi") == 0.0144)
+
+    formula_bars = []
+    for i in range(80):
+        close = 100.0 + i * 0.5
+        formula_bars.append({
+            "day": f"2026-01-{i + 1:02d}", "open": close, "close": close,
+            "high": close + 1, "low": close - 1, "volume_hand": 10000,
+            "source": KLINE_SRC_LABEL,
+        })
+    formula = compute_fields(
+        formula_bars,
+        {"last": 140.0, "prev_close": 139.0, "amount_yi": 2.0, "turnover_pct": 1.2},
+        2026,
+        "stock",
+        benchmark_bars=formula_bars,
+        code="300001",
+    )
+    check("MA20/MA60 与斜率为有限数", all(
+        formula.get(k) is not None and math.isfinite(float(formula[k]))
+        for k in ("ma20", "ma60", "ma20_slope_pct", "ma60_slope_pct")
+    ))
+    check("20 日收益率数组最多 20 个且保留 4 位", len(formula.get("ret20_series", [])) == 20 and all(
+        round(v, 4) == v for v in formula.get("ret20_series", [])
+    ))
+    check("创业板涨停阈值计数可计算", formula.get("limit_up_60d") == 0)
+
+    print("=== 离线自测：S0–S4 优先级与边界 ===")
+    base_state = {
+        "bias_ma20_z": 0.0, "w3_pos_pct": 50.0, "above_ma60": False,
+        "above_ma20": False, "ma60_slope_pct": -1.0, "ma20_slope_pct": -1.0,
+        "rs5_kc50_pct": -1.0, "up_lo52_pct": 10.0, "days_no_new_low": 10,
+        "vol_ratio_20_60": 1.0,
+    }
+    s0 = determine_regime({**base_state, "up_lo52_pct": 20.0, "days_no_new_low": 0})
+    s1 = determine_regime({**base_state, "ma60_slope_pct": 0.0, "vol_ratio_20_60": 0.7})
+    s2 = determine_regime({**base_state, "above_ma20": True, "ma20_slope_pct": 0.1, "rs5_kc50_pct": 1.0})
+    s3 = determine_regime({**base_state, "above_ma60": True, "ma60_slope_pct": 0.1})
+    s4 = determine_regime({**base_state, "bias_ma20_z": 2.0})
+    check("S0 边界", s0 == "S0", s0)
+    check("S1 边界", s1 == "S1", s1)
+    check("S2 边界", s2 == "S2", s2)
+    check("S3 边界", s3 == "S3", s3)
+    check("S4 优先级覆盖 S3", s4 == "S4", s4)
+
+    print("=== 离线自测：全树零过期递归校验 ===")
+    old = load_json(SNAPSHOT_DIR / "2026-12-11.json")
+    check("当前归档全树日期统一", not validate(old, old, set(), allow_missing_quote_name=True))
 
     print("=== 离线自测：universe 结构与数量 ===")
     ref = load_json(REF_BOARDS)
@@ -578,7 +1006,7 @@ def main() -> int:
 
     log(f"并发抓取 {len(unique_syms)} 个唯一标的的{KLINE_SRC_LABEL}…")
     klines_by_sym: Dict[str, List[Dict[str, Any]]] = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
         future_map = {pool.submit(fetch_kline_by_sym, sym): sym for sym in unique_syms}
         for fut in concurrent.futures.as_completed(future_map):
             sym = future_map[fut]
@@ -601,13 +1029,21 @@ def main() -> int:
             b for b in klines_by_sym.get(sym, [])
             if (b["day"] < target_date if is_intraday else b["day"] <= target_date)
         ]
-        fields = compute_fields(bars, quotes[sym], year, bucket_kind)
+        fields = compute_fields(
+            bars,
+            quotes[sym],
+            year,
+            bucket_kind,
+            benchmark_bars=[b for b in klines_by_sym.get("sh000688", []) if b["day"] <= target_date],
+            code=row["code"],
+        )
         row.update(fields)
         row["quote_name"] = quotes[sym]["quote_name"]
         row["date"] = target_date
-        row["kline_src"] = KLINE_SRC_LABEL
+        row["kline_src"] = (bars[-1].get("source") if bars else KLINE_SRC_LABEL)
 
     sync_derived_subarrays(fresh)
+    sync_sector_regimes(fresh)
     kline_last_day = max(
         (b["day"] for b in klines_by_sym.get("sh000001", []) if (b["day"] < target_date if is_intraday else b["day"] <= target_date)),
         default=target_date,
@@ -615,7 +1051,11 @@ def main() -> int:
     fresh["_meta"]["asof_date"] = target_date
     fresh["_meta"]["quote_date"] = target_date
     fresh["_meta"]["kline_last_date"] = kline_last_day
-    fresh["_meta"]["kline_sources"] = {KLINE_SRC_LABEL: len(unique_syms)}
+    source_counts: Dict[str, int] = {}
+    for sym in unique_syms:
+        source = (klines_by_sym.get(sym) or [{}])[-1].get("source", KLINE_SRC_LABEL)
+        source_counts[source] = source_counts.get(source, 0) + 1
+    fresh["_meta"]["kline_sources"] = source_counts
     fresh["_meta"]["window_caliber"] = (
         f"52周/3年/60日/YTD 历史窗口均截至 {kline_last_day}（{KLINE_SRC_LABEL}，消除送转/ETF拆分失真）；"
         + (f"现价/涨跌为 {target_date} 盘中快照，不混算收盘。" if is_intraday else f"现价/涨跌为 {target_date} 全日收盘。")

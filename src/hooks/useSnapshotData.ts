@@ -9,6 +9,7 @@ import type {
   SnapshotData,
   SnapshotIndex,
   SnapshotIndexItem,
+  StockTags,
   ThermoItem,
   Trend12mData,
   UpstreamAnnual,
@@ -37,6 +38,7 @@ export interface LoadedData {
   trend: Trend12mData;
   thermo: ThermoItem[];
   annual: UpstreamAnnual;
+  stockTags: StockTags;
 }
 
 export interface SnapshotDataState {
@@ -84,7 +86,7 @@ export function useSnapshotData(): SnapshotDataState {
 
     (async () => {
       try {
-        const [index, delta, meta, ledger, boards, trend, thermo, annual] = await Promise.all([
+        const [index, delta, meta, ledger, boards, trend, thermo, annual, stockTags] = await Promise.all([
           getJson<SnapshotIndex>('snapshots/index.json'),
           getJson<DeltaLatest>('snapshots/delta_latest.json'),
           getJson<MetaContract>('static/meta_contract.json'),
@@ -93,6 +95,7 @@ export function useSnapshotData(): SnapshotDataState {
           getJson<Trend12mData>('static/trend_12m.json'),
           getJson<ThermoItem[]>('static/sector_thermo.json'),
           getJson<UpstreamAnnual>('static/upstream_annual.json'),
+          getJson<StockTags>('static/stock_tags.json'),
         ]);
 
         const snapshots = await Promise.all(
@@ -104,7 +107,7 @@ export function useSnapshotData(): SnapshotDataState {
         });
 
         if (!alive) return;
-        setData({ index, snapshots: snapshotMap, delta, meta, ledger, boards, trend, thermo, annual });
+        setData({ index, snapshots: snapshotMap, delta, meta, ledger, boards, trend, thermo, annual, stockTags });
         setSelectedDate(index.latest);
       } catch (e) {
         if (alive) setError(e instanceof Error ? e.message : '数据加载失败');
