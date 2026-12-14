@@ -225,7 +225,7 @@ export function L2BoardsSection({ boards, ledger, snapshot, l2Visuals, diff, act
                               <div
                                 key={si}
                                 onClick={(e) => handleSvgClick(e, m.h2)}
-                                className="overflow-x-auto rounded-md border border-line bg-white p-2.5 scrollbar-thin [&_svg]:h-auto [&_svg]:w-full [&_svg]:min-w-[640px] [&_svg_.rv_clk]:cursor-pointer"
+                                className="overflow-x-auto rounded-md border border-line bg-white p-2.5 scrollbar-thin [&_svg]:h-auto [&_svg]:w-full [&_svg]:min-w-[760px] [&_svg_.rv_clk]:cursor-pointer"
                                 dangerouslySetInnerHTML={{ __html: svgHtml }}
                               />
                             ))}
