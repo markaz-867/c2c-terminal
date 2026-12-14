@@ -342,6 +342,63 @@ export interface BacktestSummary {
   horizons_by_mode?: Partial<Record<'full_4d' | 'price_only_3d', Record<'T+5' | 'T+20' | 'T+60', BacktestHorizonStats>>>;
 }
 
+export type AlertPoolType = 'breakout' | 'bottoming' | 'catalyst';
+export interface AlertMarketGate {
+  mode: 'defensive' | 'cautious' | 'constructive';
+  label: string;
+  message: string;
+  s0_count: number;
+  total_sectors: number;
+  s0_ratio: number;
+}
+export interface AlertCandidateItem {
+  code: string; name: string; sector: string; track_tier: TrackTier;
+  primary_pool: AlertPoolType; matched_pools: AlertPoolType[]; score: number;
+  regime: Regime; last: number | null; chg_pct: number | null;
+  avg_amount_20d_yi: number | null; stop_price: number | null;
+  invalidation: string; trigger_reasons: string[];
+}
+export interface AlertInvalidatedItem {
+  code: string; name: string; date: string; exit_date: string | null;
+  exit_price: number | null; ret_pct: number | null; days_held: number | null;
+  exit_reason: string;
+}
+export interface AlertTrackingItem {
+  code: string; name: string; sector: string; primary_pool: AlertPoolType;
+  date: string; entry_price: number | null; current_price: number | null;
+  current_ret_pct: number | null; days_held: number | null;
+  current_regime: Regime; invalidation: string;
+}
+export interface AlertHistoryStat {
+  avg_excess_kc50_pct: number | null; win_rate_pct: number | null; n: number;
+  sample_sufficient: boolean; note: string;
+}
+export interface AlertHistoryItem {
+  date: string; event: 'new_alert' | 'invalidated'; code: string; name: string;
+  primary_pool: AlertPoolType; entry_price?: number | null; exit_price?: number | null;
+  last?: number | null; ret_pct?: number | null; invalidation?: string;
+  exit_reason?: string; [key: string]: unknown;
+}
+export interface AlertsLatestData {
+  asof_date: string; is_intraday: boolean; market_gate: AlertMarketGate;
+  new_alerts: AlertCandidateItem[]; invalidated_today: AlertInvalidatedItem[];
+  tracking_watchlist: AlertTrackingItem[];
+  history_stats: { 'T+5': AlertHistoryStat; 'T+20': AlertHistoryStat };
+  recent_history: AlertHistoryItem[]; disclaimer: string;
+}
+export interface AlertPoolRule {
+  label: string; enabled: boolean; tiers: TrackTier[]; min_amount_20d_yi: number;
+  min_cap_yi: number; exclude_losses: boolean; min_score?: number;
+  volume_boost_ratio?: number; max_bias_ma20_z?: number; require_rs_positive?: boolean;
+  max_dd_hi52_pct?: number; max_stop_distance_pct?: number;
+  catalyst_window_days?: number; min_sector_car_pct?: number;
+}
+export interface AlertRulesConfig {
+  _meta: { version: string; updated_at: string; note: string };
+  market_gate: { s0_ratio_defensive: number; s0_ratio_cautious: number; max_per_sector: number; max_total_new_alerts: number; cooldown_days: number };
+  pools: Record<AlertPoolType, AlertPoolRule>;
+}
+
 export type CatalystStatusValue = 'upcoming' | 'overdue_review' | 'ongoing' | 'realized' | 'missed' | 'delayed';
 export interface CatalystStatusItem { status: CatalystStatusValue; due_date: string | null; updated_at: string; note: string }
 export interface CatalystStatusMap {

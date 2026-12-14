@@ -10,7 +10,10 @@ export interface UrlViewState {
 
 function readParams(): URLSearchParams {
   const hash = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : '';
-  return new URLSearchParams(hash);
+  const hashParams = new URLSearchParams(hash);
+  const queryParams = new URLSearchParams(window.location.search);
+  queryParams.forEach((value, key) => { if (!hashParams.has(key)) hashParams.set(key, value); });
+  return hashParams;
 }
 
 export function parseUrlState(): UrlViewState {
@@ -41,7 +44,10 @@ export function syncUrlState(state: UrlViewState): void {
       }
       return;
     }
-    const url = `${window.location.pathname}${window.location.search}${hash ? `#${hash}` : ''}`;
+    const query = new URLSearchParams(window.location.search);
+    query.delete('code');
+    const search = query.toString();
+    const url = `${window.location.pathname}${search ? `?${search}` : ''}${hash ? `#${hash}` : ''}`;
     window.history.replaceState(null, '', url);
   } catch {
     // 某些严格本地沙箱下忽略 history 同步错误

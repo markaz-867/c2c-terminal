@@ -1,14 +1,17 @@
 import { useMemo, useState } from 'react';
-import type { BacktestSummary, DrawerPayload, LiveEquityRow, Regime, SectorRegime, SnapshotData, StockTags } from '../../types/c2c';
+import type { AlertCandidateItem, AlertHistoryItem, AlertRulesConfig, AlertsLatestData, BacktestSummary, DrawerPayload, LiveEquityRow, Regime, SectorRegime, SnapshotData, StockTags } from '../../types/c2c';
 import type { ThemeName } from '../../hooks/useTheme';
 import { CorrelationHeatmap } from '../charts/CorrelationHeatmap';
 import { classifyRegime, REGIME_META, runScreener } from '../../utils/screener';
 import { fmtNum, fmtPct, NA, numClass } from '../../utils/format';
+import { alertGateTone, alertPoolLabel } from '../../utils/alerts';
 
 interface Props {
   snapshot: SnapshotData;
   stockTags: StockTags;
   backtestSummary: BacktestSummary | null;
+  alertsLatest: AlertsLatestData | null;
+  alertRules: AlertRulesConfig | null;
   theme: ThemeName;
   onOpen: (payload: DrawerPayload) => void;
   onNavigate: (where: 'l2' | 'l3', target: string) => void;
@@ -61,8 +64,8 @@ function buildRegimes(rows: LiveEquityRow[], snapshot: SnapshotData): SectorRegi
   });
 }
 
-export function DecisionDeskSection({ snapshot, stockTags, backtestSummary, theme, onOpen, onNavigate }: Props) {
-  const [tab, setTab] = useState<1 | 2 | 3 | 4>(1);
+export function DecisionDeskSection({ snapshot, stockTags, backtestSummary, alertsLatest, alertRules, theme, onOpen, onNavigate }: Props) {
+  const [tab, setTab] = useState<1 | 2 | 3 | 4 | 5>(1);
   const [track, setTrack] = useState<'core' | 'core_adjacent' | 'all'>('core');
   const [includeS0, setIncludeS0] = useState(false);
   const [excludeLosses, setExcludeLosses] = useState(true);
@@ -79,14 +82,37 @@ export function DecisionDeskSection({ snapshot, stockTags, backtestSummary, them
   return <section id="sec-decision" className="section-anchor mb-8">
     <div className="mb-3 flex flex-wrap items-end justify-between gap-2"><div><h2 className="serif text-[17px] font-bold">🎯 决策台 · 3.0 择时与候选池</h2><p className="mt-0.5 text-[11px] text-ink-2">状态机、可检验候选与相关性风险，一屏完成首轮筛选。</p></div><div className="text-[10px] text-ink-3">{snapshot._meta.asof_date} · {rows.length} 只唯一标的</div></div>
     <div className="card mb-3 space-y-2 p-2.5"><div className="flex flex-wrap items-center gap-1.5 text-[10px]"><span className="text-ink-3">主线</span>{[['core', '纯算力主线'], ['core_adjacent', '主线+上游延展'], ['all', '全部标的']].map(([key, label]) => <button key={key} type="button" className={`chip ${track === key ? 'border-accent text-accent' : ''}`} onClick={() => setTrack(key as 'core' | 'core_adjacent' | 'all')}>{label}</button>)}<span className="ml-2 text-ink-3">破位</span><button type="button" className={`chip ${includeS0 ? 'border-accent text-accent' : ''}`} onClick={() => setIncludeS0((v) => !v)}>{includeS0 ? '含 S0 左侧' : '排除 S0 破位'}</button><span className="ml-2 text-ink-3">亏损</span><button type="button" className={`chip ${!excludeLosses ? 'border-accent text-accent' : ''}`} onClick={() => setExcludeLosses((v) => !v)}>{excludeLosses ? '排除负 PE' : '含亏损'}</button></div><div className="flex flex-wrap items-center gap-1.5 text-[10px]"><span className="text-ink-3">候选</span>{([5, 10, 15] as const).map((n) => <button key={n} type="button" className={`chip ${topN === n ? 'border-accent text-accent' : ''}`} onClick={() => setTopN(n)}>{n}</button>)}<label className="ml-2 flex items-center gap-1 text-ink-3">20日均额 <select className="rounded border border-line bg-surface px-1 py-1 text-ink" value={minAmount} onChange={(e) => setMinAmount(Number(e.target.value))}><option value={0}>不限</option><option value={1}>1.0亿</option><option value={3}>3.0亿</option></select></label><label className="flex items-center gap-1 text-ink-3">市值 <select className="rounded border border-line bg-surface px-1 py-1 text-ink" value={minCap} onChange={(e) => setMinCap(Number(e.target.value))}><option value={0}>不限</option><option value={80}>80亿</option><option value={300}>300亿</option></select></label></div></div>
-    <div className="mb-3 flex flex-wrap gap-1 rounded-md border border-line bg-surface-2 p-1">{([[1, '🚦 赛道择时状态机'], [2, '🎯 多因子候选池'], [3, '🧩 风险与相关性矩阵'], [4, '📈 信号复盘留痕']] as const).map(([key, label]) => <button key={key} type="button" className={`flex-1 rounded px-2 py-1.5 text-[11px] ${tab === key ? 'bg-surface font-semibold text-accent shadow-card' : 'text-ink-2'}`} onClick={() => setTab(key)}>{label}</button>)}</div>
+    <div className="mb-3 flex flex-wrap gap-1 rounded-md border border-line bg-surface-2 p-1">{([[1, '🚦 赛道择时状态机'], [2, '🎯 多因子候选池'], [3, '🧩 风险与相关性矩阵'], [4, '📈 信号复盘留痕'], [5, '⚡ 潜力推送与跟踪']] as const).map(([key, label]) => <button key={key} type="button" className={`flex min-w-[145px] flex-1 items-center justify-center gap-1 rounded px-2 py-1.5 text-[11px] ${tab === key ? 'bg-surface font-semibold text-accent shadow-card' : 'text-ink-2'}`} onClick={() => setTab(key)}>{label}{key === 5 && (alertsLatest?.new_alerts.length ?? 0) > 0 && <span className="rounded-full bg-up px-1.5 py-0.5 text-[9px] font-bold text-white">{alertsLatest?.new_alerts.length}</span>}</button>)}</div>
     {tab === 1 && <StateTab rows={rows} regimes={regimes} distribution={distribution} fallback={dataFallback} onNavigate={onNavigate} />}
     {tab === 2 && <CandidateTab result={result} onOpen={onOpen} showExcluded={showExcluded} setShowExcluded={setShowExcluded} />}
     {tab === 3 && <RiskTab result={result} theme={theme} />}
     {tab === 4 && <BacktestTab summary={backtestSummary} />}
+    {tab === 5 && <AlertsTab alerts={alertsLatest} rules={alertRules} snapshot={snapshot} onOpen={onOpen} />}
     <p className="mt-3 border-t border-line pt-3 text-center text-[10px] leading-relaxed text-ink-3">系统输出为量化研究筛选与状态观察，不构成投资建议，仓位与止损由用户自行决策。</p>
   </section>;
 }
+
+function AlertPrice({ value }: { value: number | null | undefined }) { return <span className="num">{value == null ? NA : fmtNum(value, 2)}</span>; }
+
+function AlertCandidateCard({ item, onOpen, snapshot }: { item: AlertCandidateItem; onOpen: Props['onOpen']; snapshot: SnapshotData }) {
+  const row = [...snapshot.stocks, ...snapshot.l3.stocks, ...snapshot.metal.stocks].find((r) => r.code === item.code);
+  return <button type="button" className="card w-full p-3 text-left transition hover:border-accent" onClick={() => row && onOpen({ kind: 'equity', row })}>
+    <div className="flex flex-wrap items-start justify-between gap-2"><div><b>{item.name}</b><span className="code-font ml-2 text-ink-3">{item.code}</span><div className="mt-1 text-[10px] text-ink-3">{item.sector} · {item.track_tier === 'core' ? '主线' : item.track_tier === 'adjacent' ? '关联延展' : '外围'}</div></div><span className={`chip ${item.primary_pool === 'bottoming' ? 'border-amber text-amber' : item.primary_pool === 'catalyst' ? 'border-purple text-purple' : 'border-up text-up'}`}>{alertPoolLabel(item.primary_pool)}</span></div>
+    <div className="mt-3 grid grid-cols-2 gap-2 text-[10px] text-ink-2 sm:grid-cols-4"><span>综合分 <b className="num text-accent">{fmtNum(item.score, 1)}</b></span><span>状态 <b>{item.regime}</b></span><span>现价 <AlertPrice value={item.last} /></span><span className={numClass(item.chg_pct)}>今日 {fmtPct(item.chg_pct, 2)}</span></div>
+    <div className="mt-2 text-[10px] text-ink-2">触发证据：{item.trigger_reasons.join('；') || NA}</div><div className="mt-1 text-[10px] text-down">主止损位：<AlertPrice value={item.stop_price} /> · {item.invalidation}</div>
+  </button>;
+}
+
+function AlertsTab({ alerts, rules, snapshot, onOpen }: { alerts: AlertsLatestData | null; rules: AlertRulesConfig | null; snapshot: SnapshotData; onOpen: Props['onOpen'] }) {
+  if (!alerts) return <div className="card p-5 text-center text-[11px] text-ink-3">潜力推送数据暂不可用，已保持主工作台可用。</div>;
+  const gate = alerts.market_gate;
+  const statCard = (h: 'T+5' | 'T+20') => { const s = alerts.history_stats[h]; return <div className="card p-3"><div className="flex items-center justify-between"><b>{h} 推送</b><span className="num text-ink-3">n={s.n}</span></div><div className="mt-2 grid grid-cols-2 gap-2 text-[10px]"><span>超额 <b className={`num ${numClass(s.avg_excess_kc50_pct)}`}>{fmtPct(s.avg_excess_kc50_pct, 2)}</b></span><span>胜率 <b className="num">{fmtPct(s.win_rate_pct, 1, false)}</b></span></div>{!s.sample_sufficient && <div className="mt-2 rounded bg-amber/10 px-2 py-1 text-[10px] text-amber">样本积累中（n&lt;10），暂不下统计结论</div>}</div>; };
+  return <div className="space-y-3"><div className={`rounded border px-3 py-2 text-[11px] ${alertGateTone(gate.mode)}`}><b>{gate.label}</b><span className="ml-2">{gate.message}</span><span className="float-right num">S0 {gate.s0_count}/{gate.total_sectors} · {fmtPct(gate.s0_ratio * 100, 1, false)}</span></div><div className="grid gap-2 sm:grid-cols-2">{statCard('T+5')}{statCard('T+20')}</div><details className="card p-3"><summary className="cursor-pointer text-[11px] font-semibold">规则透明：三池阈值、限额与双时点</summary><div className="mt-2 grid gap-2 text-[10px] text-ink-2 sm:grid-cols-3">{rules ? (['breakout', 'bottoming', 'catalyst'] as const).map((pool) => { const r = rules.pools[pool]; return <div key={pool} className="rounded border border-line p-2"><b>{r.label}</b><div className="mt-1">20日均额 ≥ {r.min_amount_20d_yi}亿 · 市值 ≥ {r.min_cap_yi}亿</div><div>最低分 {r.min_score ?? NA} · 适用 {r.tiers.join('、')}</div></div>; }) : <span>规则文件暂不可用</span>}<div className="rounded border border-line p-2">单赛道上限 {rules?.market_gate.max_per_sector ?? NA} 只 · 总推送上限 {rules?.market_gate.max_total_new_alerts ?? NA} 只 · 冷却 {rules?.market_gate.cooldown_days ?? NA} 天</div></div><div className="mt-2 text-[10px] text-ink-3">14:30 盘中预警 / 17:00 收盘确认；可通过 public/data/static/alert_rules.json 自主微调。</div></details><section><div className="mb-2 text-[12px] font-semibold">✨ 今日三池新入池候选（{alerts.new_alerts.length}）</div>{alerts.new_alerts.length ? <div className="grid gap-2 md:grid-cols-2">{alerts.new_alerts.map((item) => <AlertCandidateCard key={item.code} item={item} onOpen={onOpen} snapshot={snapshot} />)}</div> : <div className="card p-4 text-center text-[11px] text-ink-3">今日无新增达标标的（严格守门，观望即策略）。</div>}</section><InvalidatedSection alerts={alerts} snapshot={snapshot} onOpen={onOpen} /><HistoryTable items={alerts.recent_history} /></div>;
+}
+
+function InvalidatedSection({ alerts, snapshot, onOpen }: { alerts: AlertsLatestData; snapshot: SnapshotData; onOpen: Props['onOpen'] }) { return <div className="grid gap-3 md:grid-cols-2"><div className="card p-3"><div className="mb-2 text-[12px] font-semibold">🔴 今日触发失效移出</div>{alerts.invalidated_today.length ? alerts.invalidated_today.map((x) => <div key={`${x.code}-${x.date}`} className="border-t border-line py-2 text-[10px]"><b>{x.name} {x.code}</b><div className={`mt-1 ${numClass(x.ret_pct)}`}>区间盈亏 {fmtPct(x.ret_pct, 2)} · 持有 {x.days_held == null ? NA : `${x.days_held}天`}</div><div className="text-ink-2">{x.exit_reason}</div></div>) : <div className="text-[10px] text-ink-3">今日暂无触发失效移出。</div>}</div><div className="card p-3"><div className="mb-2 text-[12px] font-semibold">👁️ 跟踪中观察池</div>{alerts.tracking_watchlist.length ? <div className="overflow-x-auto"><table className="w-full min-w-[540px] text-left text-[10px]"><thead className="bg-surface-2 text-ink-3"><tr><th className="px-2 py-1.5">标的 / 入池日</th><th>入池价</th><th>现价</th><th>浮盈亏</th><th>持有</th><th>状态 / 红线</th></tr></thead><tbody>{alerts.tracking_watchlist.map((x) => { const row = [...snapshot.stocks, ...snapshot.l3.stocks, ...snapshot.metal.stocks].find((r) => r.code === x.code); return <tr key={x.code} className={`border-t border-line ${row ? 'cursor-pointer hover:bg-surface-2' : ''}`} onClick={() => row && onOpen({ kind: 'equity', row })}><td className="px-2 py-1.5"><b>{x.name}</b><div>{x.code} · {x.date}</div></td><td className="num">{fmtNum(x.entry_price, 2)}</td><td className="num">{fmtNum(x.current_price, 2)}</td><td className={numClass(x.current_ret_pct)}>{fmtPct(x.current_ret_pct, 2)}</td><td>{x.days_held == null ? NA : `${x.days_held}天`}</td><td>{x.current_regime} · {x.invalidation}</td></tr>; })}</tbody></table></div> : <div className="text-[10px] text-ink-3">暂无跟踪标的，等待严格门禁后的新入池。</div>}</div></div>; }
+
+function HistoryTable({ items }: { items: AlertHistoryItem[] }) { return <div><div className="mb-2 text-[12px] font-semibold">📜 近期推送与失效留痕</div><div className="overflow-x-auto rounded border border-line"><table className="w-full min-w-[680px] text-left text-[10px]"><thead className="bg-surface-2 text-ink-3"><tr><th className="px-2 py-2">日期</th><th>事件</th><th>标的</th><th>池类别</th><th>价格</th><th>说明</th></tr></thead><tbody>{[...items].sort((a, b) => b.date.localeCompare(a.date)).map((x, i) => <tr key={`${x.code}-${x.date}-${i}`} className="border-t border-line"><td className="px-2 py-2 num">{x.date}</td><td>{x.event === 'new_alert' ? '新入池' : '失效移出'}</td><td>{x.name} <span className="code-font text-ink-3">{x.code}</span></td><td>{alertPoolLabel(x.primary_pool)}</td><td className="num">{fmtNum(x.last ?? x.exit_price ?? x.entry_price, 2)}</td><td className="max-w-[360px] text-ink-2">{x.event === 'new_alert' ? (x.invalidation ?? NA) : (x.exit_reason ?? x.invalidation ?? NA)}</td></tr>)}</tbody></table></div></div>; }
 
 function StateTab({ rows, regimes, distribution, fallback, onNavigate }: { rows: LiveEquityRow[]; regimes: SectorRegime[]; distribution: ReadonlyArray<readonly [Regime, number]>; fallback: boolean; onNavigate: Props['onNavigate'] }) {
   const groups = new Map<string, LiveEquityRow[]>(); rows.forEach((row) => { const key = row.sector ?? row.app ?? '未归属'; groups.set(key, [...(groups.get(key) ?? []), row]); });

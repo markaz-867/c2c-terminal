@@ -16,6 +16,8 @@ import type {
   ThermoItem,
   Trend12mData,
   UpstreamAnnual,
+  AlertsLatestData,
+  AlertRulesConfig,
 } from '../types/c2c';
 import { computeDiff, type DiffResult } from '../utils/diff';
 
@@ -49,6 +51,8 @@ export interface LoadedData {
   backtestSummary: BacktestSummary | null;
   catalystStatus: CatalystStatusMap | null;
   eventStudy: EventStudyCarData | null;
+  alertsLatest: AlertsLatestData | null;
+  alertRules: AlertRulesConfig | null;
 }
 
 export interface SnapshotDataState {
@@ -96,7 +100,7 @@ export function useSnapshotData(): SnapshotDataState {
 
     (async () => {
       try {
-        const [index, delta, meta, ledger, boards, trend, thermo, annual, stockTags, backtestSummary, catalystStatus, eventStudy] = await Promise.all([
+        const [index, delta, meta, ledger, boards, trend, thermo, annual, stockTags, backtestSummary, catalystStatus, eventStudy, alertsLatest, alertRules] = await Promise.all([
           getJson<SnapshotIndex>('snapshots/index.json'),
           getJson<DeltaLatest>('snapshots/delta_latest.json'),
           getJson<MetaContract>('static/meta_contract.json'),
@@ -109,6 +113,8 @@ export function useSnapshotData(): SnapshotDataState {
           getOptionalJson<BacktestSummary>('signals/backtest_summary.json'),
           getOptionalJson<CatalystStatusMap>('static/catalyst_status.json'),
           getOptionalJson<EventStudyCarData>('static/event_study_car.json'),
+          getOptionalJson<AlertsLatestData>('signals/alerts_latest.json'),
+          getOptionalJson<AlertRulesConfig>('static/alert_rules.json'),
         ]);
 
         const snapshots = await Promise.all(
@@ -120,7 +126,7 @@ export function useSnapshotData(): SnapshotDataState {
         });
 
         if (!alive) return;
-        setData({ index, snapshots: snapshotMap, delta, meta, ledger, boards, trend, thermo, annual, stockTags, backtestSummary, catalystStatus, eventStudy });
+        setData({ index, snapshots: snapshotMap, delta, meta, ledger, boards, trend, thermo, annual, stockTags, backtestSummary, catalystStatus, eventStudy, alertsLatest, alertRules });
         setSelectedDate(index.latest);
       } catch (e) {
         if (alive) setError(e instanceof Error ? e.message : '数据加载失败');

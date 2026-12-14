@@ -194,6 +194,8 @@ export default function App() {
             snapshot={activeSnapshot}
             stockTags={data.stockTags}
             backtestSummary={data.backtestSummary}
+            alertsLatest={data.alertsLatest}
+            alertRules={data.alertRules}
             theme={theme}
             onOpen={onOpen}
             onNavigate={navigateTo}
@@ -271,7 +273,7 @@ export default function App() {
           </DeferredSection>
 
           <footer className="border-t border-line py-5 text-center text-[10px] leading-relaxed text-ink-3">
-            C2C 传导台 3.1（择时决策系统）· 数据直读 public/data/ 真实抽取 JSON · [C]/[S]/[L]/[—] 四态隔离 ·
+            C2C 传导台 3.2 · 择时决策系统 · 数据直读 public/data/ 真实抽取 JSON · [C]/[S]/[L]/[—] 四态隔离 ·
             研究监测口径与行情整理，不构成投资建议。
           </footer>
         </main>
