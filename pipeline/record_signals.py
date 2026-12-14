@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import datetime as dt
 import json
 import math
@@ -51,9 +52,9 @@ def sector_of(row: Dict[str, Any]) -> str:
 
 
 def bottoming(row: Dict[str, Any]) -> bool:
-    return ((finite(row.get("up_lo52_pct")) is not None and finite(row.get("up_lo52_pct")) <= 15 and
-             finite(row.get("days_no_new_low")) is not None and finite(row.get("days_no_new_low")) >= 10) or
-            (finite(row.get("vol_ratio_20_60")) is not None and finite(row.get("vol_ratio_20_60")) < .85))
+    return (finite(row.get("up_lo52_pct")) is not None and finite(row.get("up_lo52_pct")) <= 15 and
+            finite(row.get("days_no_new_low")) is not None and finite(row.get("days_no_new_low")) >= 10 and
+            finite(row.get("vol_ratio_20_60")) is not None and finite(row.get("vol_ratio_20_60")) < .85)
 
 
 def classify_regime(row: Dict[str, Any]) -> str:
@@ -92,13 +93,13 @@ def dimension(row: Dict[str, Any], factors: List[Tuple[str, float, bool]], ranks
 
 def score_candidate(row: Dict[str, Any], peers: List[Dict[str, Any]], tag: Dict[str, Any]) -> Tuple[Optional[float], Dict[str, Optional[float]]]:
     higher = {"rs5_kc50_pct": True, "rs20_kc50_pct": True, "up_lo52_pct": True, "pe_ttm": False, "pb": False,
-              "w3_pos_pct": False, "dd_hi52_pct": True, "avg_amount_20d_yi": True, "vol20_ann_pct": False}
+              "w3_pos_pct": False, "dd_hi52_pct": False, "avg_amount_20d_yi": True, "vol20_ann_pct": False}
     ranks = {f: percentile(peers, f, h) for f, h in higher.items()}
     valuation = [("pe_ttm", .15, False), ("pb", .45, False), ("w3_pos_pct", .40, False)] if tag.get("is_cyclical") else [("pe_ttm", .5, False), ("pb", .5, False)]
     subs = {
         "momentum": dimension(row, [("rs5_kc50_pct", 1, True), ("rs20_kc50_pct", 1, True), ("up_lo52_pct", 1, True)], ranks),
         "valuation": dimension(row, valuation, ranks),
-        "price": dimension(row, [("w3_pos_pct", .65, False), ("dd_hi52_pct", .35, True)], ranks),
+        "price": dimension(row, [("w3_pos_pct", .65, False), ("dd_hi52_pct", .35, False)], ranks),
         "riskLiquidity": dimension(row, [("avg_amount_20d_yi", .55, True), ("vol20_ann_pct", .45, False)], ranks),
     }
     weighted = [(v, w) for v, w in ((subs["momentum"], .35), (subs["valuation"], .25), (subs["price"], .20), (subs["riskLiquidity"], .20)) if v is not None]
@@ -107,30 +108,50 @@ def score_candidate(row: Dict[str, Any], peers: List[Dict[str, Any]], tag: Dict[
     return sum(v * w for v, w in weighted) / sum(w for _, w in weighted), subs
 
 
-def compute_top_candidates(snap: Dict[str, Any], stock_tags: Dict[str, Any], top_n: int = 10) -> List[Dict[str, Any]]:
+def build_invalidation(row: Dict[str, Any], regime: str) -> Tuple[str, Optional[float]]:
+    last, atr = finite(row.get("last")), finite(row.get("atr14_pct"))
+    atr_stop = last * (1 - 2 * atr / 100) if last is not None and atr is not None else None
+    def val(x: Any) -> str: return f"{x:.2f}" if x is not None else "缺失"
+    if regime == "S1":
+        ref = finite(row.get("low_10d")) or atr_stop
+        return f"跌破近10日低点（{val(finite(row.get('low_10d')))}）或跌破2×ATR止损位（{val(atr_stop)}）或状态退回 S0（任一触发即失效）", ref
+    if regime == "S2":
+        ma20 = finite(row.get("ma20")); ref = ma20 or atr_stop
+        return f"收盘跌破 MA20（{val(ma20)}）连续2日不收回，或跌破2×ATR止损位（{val(atr_stop)}），或退回 S0（任一触发即失效）", ref
+    if regime == "S3":
+        ma60 = finite(row.get("ma60")); hi = finite(row.get("high_20d")); hi_stop = hi * (1 - 2.5 * atr / 100) if hi is not None and atr is not None else None
+        return f"跌破 MA60（{val(ma60)}）或跌破20日高回撤2.5×ATR（{val(hi_stop)}）（任一触发即失效）", ma60 or hi_stop
+    if regime == "S4":
+        return f"过热警戒态不建议新建仓；偏离回落或跌破 MA20（{val(finite(row.get('ma20')))}）触发止盈", finite(row.get("ma20"))
+    return "S0 左侧下跌趋势仅作观察，未达入场确认条件", None
+
+
+def compute_top_candidates(snap: Dict[str, Any], stock_tags: Dict[str, Any], top_n: int = 10, track_tier: str = "core") -> List[Dict[str, Any]]:
     unique = unique_rows(snap)
+    eligible_tiers = {"core"} if track_tier == "core" else ({"core", "adjacent"} if track_tier == "core_adjacent" else {"core", "adjacent", "peripheral"})
     eligible: List[Dict[str, Any]] = []
     for row in unique:
         tag = stock_tags.get(str(row.get("code")), {"track_tier": "peripheral", "is_cyclical": False})
         regime = row.get("regime") or classify_regime(row)
-        if tag.get("track_tier") != "core": continue
+        if tag.get("track_tier") not in eligible_tiers: continue
         amount, cap, pe = finite(row.get("avg_amount_20d_yi")), finite(row.get("cap_yi")), finite(row.get("pe_ttm"))
         if amount is not None and amount < 1: continue
         if cap is not None and cap < 80: continue
         if pe is not None and pe < 0: continue
         if regime == "S0" and not bottoming(row): continue
+        if regime == "S2" and finite(row.get("last")) is not None and finite(row.get("ma20")) is not None and row["last"] < row["ma20"]: continue
+        if regime == "S3" and finite(row.get("last")) is not None and finite(row.get("ma60")) is not None and row["last"] < row["ma60"]: continue
         eligible.append(row)
     groups: Dict[str, List[Dict[str, Any]]] = {}
-    for row in eligible: groups.setdefault(sector_of(row), []).append(row)
+    for row in unique: groups.setdefault(sector_of(row), []).append(row)
     candidates: List[Dict[str, Any]] = []
     for peers in groups.values():
-        for row in peers:
+        for row in [x for x in eligible if x in peers]:
             tag = stock_tags.get(str(row.get("code")), {"is_cyclical": False})
             score, subs = score_candidate(row, peers, tag)
             if score is None: continue
             regime = row.get("regime") or classify_regime(row)
-            ma60 = finite(row.get("ma60"))
-            invalid = f"价格跌破 MA60{('（%.2f）' % ma60) if ma60 is not None else ''}，且择时状态退回 S0；满足双重条件才视为失效。"
+            invalid, _ = build_invalidation(row, regime)
             candidates.append({"code": str(row["code"]), "name": row.get("name"), "sector": sector_of(row), "score": round(score, 2),
                                "regime": regime, "last": row.get("last"), "avg_amount_20d_yi": row.get("avg_amount_20d_yi"),
                                "vol20_ann_pct": row.get("vol20_ann_pct"), "subscores": subs, "invalidation": invalid})
@@ -152,21 +173,11 @@ def index_close(snap: Dict[str, Any], code: str) -> Optional[float]:
 
 
 def build_record(date: str, snap: Dict[str, Any], tags: Dict[str, Any], recorded_at: Optional[str] = None) -> Dict[str, Any]:
-    sector_map: Dict[str, List[Dict[str, Any]]] = {}
-    for row in unique_rows(snap):
-        if str(row.get("code")) in {"000001", "000688", "399006"}: continue
-        sector_map.setdefault(sector_of(row), []).append(row)
-    regimes = []
-    for name, members in sorted(sector_map.items()):
-        states = [r.get("regime") or classify_regime(r) for r in members]
-        state = sorted(states, key=lambda x: {"S4": 4, "S3": 3, "S2": 2, "S1": 1, "S0": 0}.get(x, 0))[-1] if states else "S0"
-        above = [r.get("above_ma20") is True for r in members]
-        regimes.append({"name": name, "layer": "L2" if name in {"光模块", "存储", "先进封装", "PCB/覆铜板", "半导体设备", "电子特气", "高速铜连接", "上游小金属材料"} else "L3", "regime": state,
-                        "breadth_ma20_pct": round(sum(above) / len(above) * 100, 2) if above else None})
+    regimes = copy.deepcopy((snap.get("_derived", {}) or {}).get("sector_regimes") or [])
     closes = {str(r["code"]): r.get("last") for r in unique_rows(snap) if r.get("code") and r.get("last") is not None}
     return {"date": date, "recorded_at": recorded_at or dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).isoformat(timespec="seconds"),
             "is_intraday": bool(snap.get("_meta", {}).get("is_intraday", False)), "kc50_close": index_close(snap, "000688"),
-            "sector_regimes": regimes, "top_candidates": compute_top_candidates(snap, tags, 10), "universe_closes": closes}
+            "sector_regimes": regimes, "top_candidates": compute_top_candidates(snap, tags, 10), "score_mode": "full_4d" if sum(1 for r in unique_rows(snap) if finite(r.get("pe_ttm")) is not None) >= max(1, len(unique_rows(snap)) * 0.5) else "price_only_3d", "universe_closes": closes}
 
 
 def read_history(path: Path = HISTORY) -> List[Dict[str, Any]]:
@@ -233,9 +244,13 @@ def build_summary(history: List[Dict[str, Any]], dates: List[str], snaps: Dict[s
         for item in current.get("sector_regimes", []):
             old = previous.get(item.get("name")); new = item.get("regime")
             if old and new and old != new: transitions.append({"name": item["name"], "from": old, "to": new, "label": f"{old} -> {new}"})
+    modes = sorted({r.get("score_mode") for r in history if r.get("score_mode")})
+    by_mode = {mode: {f"T+{h}": forward_metrics([r for r in history if r.get("score_mode") == mode], dates, snaps, h) for h in (5, 20, 60)} for mode in modes}
+    excluded = [{"date": d, "reason": "归档快照无 MA/量价指标，不参与 3.0 信号复盘"} for d in dates if sum(1 for r in unique_rows(snaps[d]) if r.get("above_ma20") is not None) < len(unique_rows(snaps[d])) * 0.5]
+    note = "混合 full_4d 与 price_only_3d，优先比较 horizons_by_mode" if len(modes) > 1 else ""
     return {"_meta": {"generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "source": "signals/history.jsonl + real snapshot closes"},
-            "horizons": {f"T+{h}": forward_metrics(history, dates, snaps, h) for h in (5, 20, 60)},
-            "regime_transitions": transitions, "recent_records": [{"date": r.get("date"), "top_candidates": r.get("top_candidates", [])[:10], "sector_regimes": r.get("sector_regimes", [])} for r in history[-30:]]}
+            "excluded_dates": excluded, "horizons": {f"T+{h}": forward_metrics(history, dates, snaps, h) for h in (5, 20, 60)}, "horizons_by_mode": by_mode,
+            "comparability_note": note, "regime_transitions": transitions, "recent_records": [{"date": r.get("date"), "score_mode": r.get("score_mode"), "top_candidates": r.get("top_candidates", [])[:10], "sector_regimes": r.get("sector_regimes", [])} for r in history[-30:]]}
 
 
 def self_test() -> None:
@@ -251,9 +266,14 @@ def self_test() -> None:
                                     "pe_ttm": 10, "pb": 1, "rs5_kc50_pct": 1, "rs20_kc50_pct": 1, "up_lo52_pct": 20,
                                     "w3_pos_pct": 50, "dd_hi52_pct": -10, "vol20_ann_pct": 20, "above_ma20": True, "above_ma60": True,
                                     "ma20_slope_pct": 1, "ma60_slope_pct": 1}]}
+        snaps[dates[0]]["_derived"] = {"sector_regimes": [{"name": "测试", "layer": "L2", "regime": "S2", "raw_regime": "S2", "breadth_ma20_pct": 100, "sample_size": 1}]}
         first = build_record(dates[0], snaps[dates[0]], tags, "x"); append_records([first], local)
         append_records([first], local); assert len(read_history(local)) == 1
         assert compute_top_candidates(snaps[dates[0]], tags, 1)[0]["rank"] == 1
+        assert first["sector_regimes"] == snaps[dates[0]]["_derived"]["sector_regimes"]
+        assert "近10日" in build_invalidation({"low_10d": 9.0, "last": 10.0, "atr14_pct": 2.0}, "S1")[0]
+        missing_ma = dict(snaps[dates[0]]); missing_ma["stocks"] = [dict(missing_ma["stocks"][0], above_ma20=None)]
+        assert sum(1 for r in unique_rows(missing_ma) if r.get("above_ma20") is not None) < len(unique_rows(missing_ma)) * 0.5
         assert forward_metrics(read_history(local), dates, snaps, 5)["n"] == 1
         assert forward_metrics(read_history(local), dates, snaps, 5)["sample_sufficient"] is False
     print("record_signals self-test: PASS")
@@ -267,6 +287,7 @@ def main() -> int:
     if not dates: return 0
     if args.backfill_snapshots: targets = dates
     else: targets = [dates[-1]]
+    targets = [d for d in targets if sum(1 for r in unique_rows(snaps[d]) if r.get("above_ma20") is not None) >= len(unique_rows(snaps[d])) * 0.5]
     append_records([build_record(d, snaps[d], tags) for d in targets])
     history = read_history(); SUMMARY.parent.mkdir(parents=True, exist_ok=True); SUMMARY.write_text(json.dumps(build_summary(history, dates, snaps), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"record_signals: {len(targets)} snapshot(s), history={len(history)}")

@@ -24,7 +24,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List
 
-from record_signals import classify_regime, compute_top_candidates, sector_of, unique_rows
+from record_signals import compute_top_candidates
 
 ROOT = Path(__file__).resolve().parent.parent
 SNAPSHOT_DIR = ROOT / "public" / "data" / "snapshots"
@@ -76,21 +76,8 @@ def compute_sector_summary(snap: Dict[str, Any]) -> List[Dict[str, Any]]:
 
 
 def sector_regimes(snap: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """Use snapshot derived regimes when present; otherwise calculate from current rows."""
-    derived = snap.get("_derived", {}) or {}
-    if derived.get("sector_regimes"):
-        return derived["sector_regimes"]
-    buckets: Dict[str, List[Dict[str, Any]]] = {}
-    for row in unique_rows(snap):
-        if str(row.get("code")) not in {"000001", "000688", "399006"}:
-            buckets.setdefault(sector_of(row), []).append(row)
-    out = []
-    for name, members in sorted(buckets.items()):
-        states = [r.get("regime") or classify_regime(r) for r in members]
-        state = max(states, key=lambda x: {"S0": 0, "S1": 1, "S2": 2, "S3": 3, "S4": 4}.get(x, 0)) if states else "S0"
-        breadth = [r.get("above_ma20") is True for r in members]
-        out.append({"name": name, "regime": state, "breadth_ma20_pct": round(sum(breadth) / len(breadth) * 100, 2) if breadth else None})
-    return out
+    """唯一状态源：直接透传快照 _derived.sector_regimes。"""
+    return list((snap.get("_derived", {}) or {}).get("sector_regimes") or [])
 
 
 def previous_snapshot(index: Dict[str, Any], latest_date: str) -> Dict[str, Any]:
@@ -145,7 +132,8 @@ def build_card(site_url: str) -> Dict[str, Any]:
     state_line = " · ".join(f"{state}({distribution[state]})" for state in sorted(distribution, reverse=True)) or "—"
     tags = load_json(STATIC_DIR / "stock_tags.json")
     candidates = compute_top_candidates(snap, tags, 3)
-    candidate_lines = [f"· **{x.get('name')}** `{x.get('code')}` ｜ {x.get('sector')} ｜ 分数 **{fmt_num(x.get('score'))}** ｜ {x.get('regime')} ｜ 20日均额 {fmt_num(x.get('avg_amount_20d_yi'))}亿\n  失效：{x.get('invalidation', '—')}" for x in candidates]
+    score_mode = "full_4d" if sum(1 for r in snap.get("stocks", []) if r.get("pe_ttm") is not None) >= max(1, len(snap.get("stocks", [])) * 0.5) else "price_only_3d"
+    candidate_lines = [f"· **{x.get('name')}** `{x.get('code')}` ｜ {x.get('sector')} ｜ 分数 **{fmt_num(x.get('score'))}** ｜ {x.get('regime')} ｜ {score_mode}\n  失效：{x.get('invalidation', '—')}" for x in candidates]
 
     elements: List[Dict[str, Any]] = [
         {
@@ -252,6 +240,7 @@ def main() -> int:
         payload = build_card("")
         text_blob = json.dumps(payload, ensure_ascii=False)
         assert payload.get("msg_type") == "interactive" and "C2C" in text_blob
+        assert payload["card"]["elements"][2]["text"]["content"]
         for needle in ("上证", "创业板", "科创", "择时状态总览", "多因子候选 Top 3", "不构成投资建议"):
             assert needle in text_blob, needle
         print("notify_feishu self-test: PASS")

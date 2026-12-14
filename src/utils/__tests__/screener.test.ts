@@ -28,7 +28,7 @@ describe('screener', () => {
     expect(classifyRegime({ bias_ma20_z: 2, w3_pos_pct: 50, above_ma20: true, above_ma60: true, ma20_slope_pct: 1, ma60_slope_pct: 1, rs5_kc50_pct: 1, up_lo52_pct: 20, days_no_new_low: 0, vol_ratio_20_60: 1 })).toBe('S4');
     expect(classifyRegime({ bias_ma20_z: 0, w3_pos_pct: 50, above_ma20: true, above_ma60: true, ma20_slope_pct: 1, ma60_slope_pct: 1, rs5_kc50_pct: 1, up_lo52_pct: 20, days_no_new_low: 0, vol_ratio_20_60: 1 })).toBe('S3');
     expect(classifyRegime({ bias_ma20_z: 0, w3_pos_pct: 50, above_ma20: true, above_ma60: false, ma20_slope_pct: 1, ma60_slope_pct: -1, rs5_kc50_pct: 1, up_lo52_pct: 20, days_no_new_low: 0, vol_ratio_20_60: 1 })).toBe('S2');
-    expect(classifyRegime({ bias_ma20_z: 0, w3_pos_pct: 50, above_ma20: false, above_ma60: false, ma20_slope_pct: -1, ma60_slope_pct: -1, rs5_kc50_pct: -1, up_lo52_pct: 10, days_no_new_low: 10, vol_ratio_20_60: 1 })).toBe('S1');
+    expect(classifyRegime({ bias_ma20_z: 0, w3_pos_pct: 50, above_ma20: false, above_ma60: false, ma20_slope_pct: -1, ma60_slope_pct: -1, rs5_kc50_pct: -1, up_lo52_pct: 10, days_no_new_low: 10, vol_ratio_20_60: 0.7 })).toBe('S1');
     expect(classifyRegime({ bias_ma20_z: 0, w3_pos_pct: 50, above_ma20: false, above_ma60: false, ma20_slope_pct: -1, ma60_slope_pct: -1, rs5_kc50_pct: -1, up_lo52_pct: 20, days_no_new_low: 0, vol_ratio_20_60: 1 })).toBe('S0');
   });
 

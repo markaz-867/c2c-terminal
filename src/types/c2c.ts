@@ -8,7 +8,7 @@ export type DataState = 'C' | 'S' | 'L' | 'NA';
 export type EvidenceGrade = 'F' | 'I' | 'O';
 export type Direction = 'up' | 'down' | 'flat';
 export type Regime = 'S0' | 'S1' | 'S2' | 'S3' | 'S4';
-export type TrackTier = 'core' | 'peripheral';
+export type TrackTier = 'core' | 'adjacent' | 'peripheral';
 
 export interface SnapshotIndexItem {
   date: string;
@@ -83,6 +83,8 @@ export interface LiveEquityRow {
   rs5_kc50_pct?: number | null;
   rs20_kc50_pct?: number | null;
   ret20_series?: number[] | null;
+  low_10d?: number | null;
+  high_20d?: number | null;
   regime?: Regime | null;
   track_tier?: TrackTier;
   is_cyclical?: boolean;
@@ -115,7 +117,7 @@ export interface ScreenerConfig {
   excludeLosses: boolean;
   includeS0: boolean;
   topN: 5 | 10 | 15;
-  trackTier: 'all' | TrackTier;
+  trackTier: 'all' | 'core_adjacent' | TrackTier;
 }
 
 export interface ScreenerSubscores {

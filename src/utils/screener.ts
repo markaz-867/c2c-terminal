@@ -58,7 +58,7 @@ export function classifyRegime(row: Pick<LiveEquityRow, 'bias_ma20_z' | 'w3_pos_
   if ((row.bias_ma20_z != null && row.bias_ma20_z >= 2) || (row.w3_pos_pct != null && row.w3_pos_pct >= 90)) return 'S4';
   if (row.above_ma60 === true && row.ma60_slope_pct != null && row.ma60_slope_pct >= 0) return 'S3';
   if (row.above_ma20 === true && row.ma20_slope_pct != null && row.ma20_slope_pct >= 0 && row.rs5_kc50_pct != null && row.rs5_kc50_pct > 0) return 'S2';
-  if ((row.up_lo52_pct != null && row.up_lo52_pct <= 15 && row.days_no_new_low != null && row.days_no_new_low >= 10) || (row.vol_ratio_20_60 != null && row.vol_ratio_20_60 < 0.85)) return 'S1';
+  if (row.up_lo52_pct != null && row.up_lo52_pct <= 15 && row.days_no_new_low != null && row.days_no_new_low >= 10 && row.vol_ratio_20_60 != null && row.vol_ratio_20_60 < 0.85) return 'S1';
   return 'S0';
 }
 
@@ -80,8 +80,8 @@ function tagOf(row: LiveEquityRow, tags: StockTags): StockTag {
 
 function isBottoming(row: LiveEquityRow): boolean {
   return Boolean(
-    (row.up_lo52_pct != null && row.up_lo52_pct <= 15 && row.days_no_new_low != null && row.days_no_new_low >= 10)
-      || (row.vol_ratio_20_60 != null && row.vol_ratio_20_60 < 0.85),
+    row.up_lo52_pct != null && row.up_lo52_pct <= 15 && row.days_no_new_low != null && row.days_no_new_low >= 10
+      && row.vol_ratio_20_60 != null && row.vol_ratio_20_60 < 0.85,
   );
 }
 
@@ -114,7 +114,7 @@ export function scoreCandidate(row: LiveEquityRow, peers: LiveEquityRow[], tag: 
   const rankFields: Array<{ field: NumericField; higher: boolean }> = [
     { field: 'rs5_kc50_pct', higher: true }, { field: 'rs20_kc50_pct', higher: true }, { field: 'up_lo52_pct', higher: true },
     { field: 'pe_ttm', higher: false }, { field: 'pb', higher: false }, { field: 'w3_pos_pct', higher: false },
-    { field: 'dd_hi52_pct', higher: true }, { field: 'avg_amount_20d_yi', higher: true }, { field: 'vol20_ann_pct', higher: false },
+    { field: 'dd_hi52_pct', higher: false }, { field: 'avg_amount_20d_yi', higher: true }, { field: 'vol20_ann_pct', higher: false },
   ];
   const ranks = new Map<NumericField, Map<string, number>>();
   rankFields.forEach(({ field, higher }) => ranks.set(field, percentileRanks(peers, field, higher)));
@@ -128,7 +128,7 @@ export function scoreCandidate(row: LiveEquityRow, peers: LiveEquityRow[], tag: 
     ], ranks),
     valuation: dimensionScore(row, valuationFactors, ranks),
     price: dimensionScore(row, [
-      { field: 'w3_pos_pct', weight: 0.65, higher: false }, { field: 'dd_hi52_pct', weight: 0.35, higher: true },
+      { field: 'w3_pos_pct', weight: 0.65, higher: false }, { field: 'dd_hi52_pct', weight: 0.35, higher: false },
     ], ranks),
     riskLiquidity: dimensionScore(row, [
       { field: 'avg_amount_20d_yi', weight: 0.55, higher: true }, { field: 'vol20_ann_pct', weight: 0.45, higher: false },
@@ -152,8 +152,13 @@ function entryCondition(row: LiveEquityRow): string {
 }
 
 function invalidation(row: LiveEquityRow): string {
-  const level = row.ma60 != null ? `MA60（${row.ma60.toFixed(2)}）` : 'MA60';
-  return `价格跌破 ${level}，且择时状态退回 S0；满足双重条件才视为失效。`;
+  const value = (x: number | null | undefined) => x == null ? '缺失' : x.toFixed(2);
+  const atr = row.last != null && row.atr14_pct != null ? row.last * (1 - 2 * row.atr14_pct / 100) : null;
+  if (row.regime === 'S1') return `跌破近10日低点（${value(row.low_10d)}）或跌破2×ATR止损位（${value(atr)}）或状态退回 S0（任一触发即失效）`;
+  if (row.regime === 'S2') return `收盘跌破 MA20（${value(row.ma20)}）连续2日不收回，或跌破2×ATR止损位（${value(atr)}），或退回 S0（任一触发即失效）`;
+  if (row.regime === 'S3') return `跌破 MA60（${value(row.ma60)}）或跌破20日高回撤2.5×ATR（${value(row.high_20d != null && row.atr14_pct != null ? row.high_20d * (1 - 2.5 * row.atr14_pct / 100) : null)}）（任一触发即失效）`;
+  if (row.regime === 'S4') return `过热警戒态不建议新建仓；偏离回落或跌破 MA20（${value(row.ma20)}）触发止盈`;
+  return 'S0 左侧下跌趋势仅作观察，未达入场确认条件';
 }
 
 export function pearsonCorrelation(left: number[], right: number[]): number | null {
@@ -186,15 +191,24 @@ export function runScreener(rows: LiveEquityRow[], tags: StockTags, config: Part
   unique.forEach((row) => {
     const tag = tagOf(row, tags);
     const reasons: string[] = [];
-    if (options.trackTier !== 'all' && tag.track_tier !== options.trackTier) reasons.push(`层级为 ${tag.track_tier === 'core' ? '主线' : '外围'}`);
+    const allowedTiers = options.trackTier === 'all' ? new Set(['core', 'adjacent', 'peripheral']) : options.trackTier === 'core_adjacent' ? new Set(['core', 'adjacent']) : new Set([options.trackTier]);
+    if (!allowedTiers.has(tag.track_tier)) reasons.push(`层级为 ${tag.track_tier === 'core' ? '主线' : tag.track_tier === 'adjacent' ? '关联延展' : '外围'}`);
     if (row.avg_amount_20d_yi != null && row.avg_amount_20d_yi < options.minAmountYi) reasons.push(`20日均成交额 ${row.avg_amount_20d_yi.toFixed(2)}亿低于 ${options.minAmountYi.toFixed(2)}亿`);
     if (row.cap_yi != null && row.cap_yi < options.minCapYi) reasons.push(`总市值 ${row.cap_yi.toFixed(2)}亿低于 ${options.minCapYi.toFixed(2)}亿`);
     if (options.excludeLosses && row.pe_ttm != null && row.pe_ttm < 0) reasons.push('PE(TTM) 为负，亏损股过滤');
     if (!options.includeS0 && row.regime === 'S0' && !isBottoming(row)) reasons.push('S0 持续破位且未满足 S1 筑底条件');
+    if ((row.regime === 'S2' && row.last != null && row.ma20 != null && row.last < row.ma20) || (row.regime === 'S3' && row.last != null && row.ma60 != null && row.last < row.ma60)) {
+      reasons.push('当前现价已破对应状态关键均线，不入榜');
+    }
     if (reasons.length) excluded.push({ row, reasons });
     else eligible.push(row);
   });
 
+  const allGroups = new Map<string, LiveEquityRow[]>();
+  unique.forEach((row) => {
+    const key = sectorOf(row);
+    allGroups.set(key, [...(allGroups.get(key) ?? []), row]);
+  });
   const groups = new Map<string, LiveEquityRow[]>();
   eligible.forEach((row) => {
     const key = sectorOf(row);
@@ -203,7 +217,8 @@ export function runScreener(rows: LiveEquityRow[], tags: StockTags, config: Part
   const candidates: ScreenerCandidate[] = [];
   groups.forEach((peers) => peers.forEach((row) => {
     const tag = tagOf(row, tags);
-    const subscores = scoreCandidate(row, peers, tag);
+    const sectorPeers = allGroups.get(sectorOf(row)) ?? [];
+    const subscores = scoreCandidate(row, sectorPeers.length >= 3 ? sectorPeers : unique, tag);
     const score = totalScore(subscores);
     if (score == null) return;
     candidates.push({

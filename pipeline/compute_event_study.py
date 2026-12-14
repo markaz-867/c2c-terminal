@@ -7,6 +7,7 @@ import concurrent.futures
 import datetime as dt
 import json
 import math
+import random
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -66,12 +67,31 @@ def stats(values: List[float]) -> Dict[str, Any]:
     median = None if not clean else (
         clean[n // 2] if n % 2 else (clean[n // 2 - 1] + clean[n // 2]) / 2.0
     )
+    avg = sum(clean) / n if n else None
+    sd = math.sqrt(sum((v - avg) ** 2 for v in clean) / (n - 1)) if n >= 2 else None
+    t_stat = avg / (sd / math.sqrt(n)) if avg is not None and sd not in (None, 0) and n >= 2 else None
+    # 标准库近似双侧 p 值；n 小时仍透明标注近似，不引入第三方依赖。
+    p_value = (math.erfc(abs(t_stat) / math.sqrt(2.0)) if t_stat is not None else None)
+    bootstrap: List[float] = []
+    if clean:
+        rng = random.Random(42)
+        for _ in range(1000):
+            sample = [clean[rng.randrange(n)] for _ in range(n)]
+            bootstrap.append(sum(sample) / n)
+        bootstrap.sort()
+    low = bootstrap[int(0.025 * len(bootstrap))] if bootstrap else None
+    high = bootstrap[int(0.975 * len(bootstrap)) - 1] if bootstrap else None
     return {
         "mean_car_pct": round(sum(clean) / n, 2) if n else None,
         "median_car_pct": round(median, 2) if median is not None else None,
         "win_rate_pct": round(sum(v > 0 for v in clean) / n * 100.0, 1) if n else None,
         "n": n,
         "sample_sufficient": n >= 10,
+        "t_stat": round(t_stat, 4) if t_stat is not None else None,
+        "p_value": round(p_value, 4) if p_value is not None else None,
+        "ci95_low": round(low, 4) if low is not None else None,
+        "ci95_high": round(high, 4) if high is not None else None,
+        "significant_05": bool(n >= 10 and p_value is not None and p_value < 0.05 and low is not None and high is not None and low > 0 or n >= 10 and p_value is not None and p_value < 0.05 and low is not None and high is not None and high < 0),
         "note": "" if n >= 10 else "样本积累中（n<10），暂不下统计结论",
     }
 
@@ -210,7 +230,9 @@ def run_event_study(
             "all_events": {"0_1": [], "0_5": [], "0_20": []},
             "capex_up": {"0_1": [], "0_5": [], "0_20": []},
             "nvda_only": {"0_1": [], "0_5": [], "0_20": []},
+            "season_clustered": {"0_1": [], "0_5": [], "0_20": []},
         }
+        seasonal: Dict[str, Dict[str, List[float]]] = {}
         for event in events:
             pos = align_date(str(event.get("a_share_t0_date")), dates)
             if pos is None:
@@ -220,11 +242,16 @@ def run_event_study(
                 keys.append("capex_up")
             if event.get("company") == "NVDA":
                 keys.append("nvda_only")
+            season = str(event.get("season") or event.get("us_release_date", "")[:7])
+            seasonal.setdefault(season, {"0_1": [], "0_5": [], "0_20": []})
             for group in keys:
                 for h, key in ((1, "0_1"), (5, "0_5"), (20, "0_20")):
                     val = car_for_event(values, bench_values, pos, h)
                     if val is not None:
                         groups[group][key].append(val)
+                        if group == "all_events": seasonal[season][key].append(val)
+        for key in ("0_1", "0_5", "0_20"):
+            groups["season_clustered"][key] = [sum(vals) / len(vals) for vals in (x[key] for x in seasonal.values()) if vals]
         matrices[sector] = {
             group: {f"window_{key}": stats(vals) for key, vals in windows.items()}
             for group, windows in groups.items()
@@ -332,6 +359,10 @@ def self_test() -> None:
     assert one is not None and round(one, 4) == round(((104.0 / 102.0) - (102.0 / 101.0)) * 100.0, 4)
     assert stats([1.0, 3.0, 2.0])["median_car_pct"] == 2.0
     assert stats([1.0])["sample_sufficient"] is False
+    first = stats([1.0, 2.0, 3.0]); second = stats([1.0, 2.0, 3.0])
+    assert first["t_stat"] == second["t_stat"] and first["ci95_low"] == second["ci95_low"] and "p_value" in first
+    clustered = {"2024Q1": [1.0, 3.0], "2024Q2": [5.0]}
+    assert [sum(v) / len(v) for v in clustered.values()] == [2.0, 5.0]
     assert eastmoney_secid("000688", is_index=True) == "1.000688"
     assert exchange_prefix("000688", is_index=True) == "sh000688"
     print("compute_event_study self-test: PASS")
@@ -378,6 +409,9 @@ def main() -> int:
             "source": "腾讯/东财前复权日K等权赛道篮子 vs 科创50(000688)，零编造",
             "benchmark": "000688 科创50",
             "event_count": len(events),
+            "effective_seasons": len({str(e.get("season")) for e in events if e.get("season")}),
+            "signal_distribution": {s: sum(1 for e in events if e.get("capex_signal") == s) for s in ("up", "inline", "down")},
+            "bias_disclosure": "篮子采用 2026 年现存成分回看 2024–2026，存在成分时点与幸存者偏差；同周财报存在 20 日窗口重叠，统计推断请优先参考『按财报季独立窗口』口径",
             "sector_coverage": sector_coverage,
         },
         "events": events,

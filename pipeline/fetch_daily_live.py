@@ -61,9 +61,9 @@ LIVE_FIELDS = [
     "dd_hi52_pct", "up_lo52_pct", "hi3y", "lo3y", "w3_pos_pct",
     "pe_ttm", "pb", "cap_yi", "float_cap_yi", "ytd_base", "d60_base", "bars",
     "ma20", "ma60", "ma20_slope_pct", "ma60_slope_pct", "above_ma20", "above_ma60",
-    "bias_ma20_pct", "bias_ma20_z", "days_no_new_low", "vol_ratio_20_60",
+    "bias_ma20_pct", "bias_ma20_z", "days_no_new_low", "vol_ratio_20_60", "low_10d", "high_20d",
     "amount_yi", "avg_amount_20d_yi", "turnover_pct", "vol20_ann_pct", "atr14_pct",
-    "limit_up_60d", "rs5_kc50_pct", "rs20_kc50_pct", "ret20_series", "regime",
+    "limit_up_60d", "rs5_kc50_pct", "rs20_kc50_pct", "ret20_series", "regime", "raw_regime", "regime_confirmed",
 ]
 
 
@@ -249,15 +249,28 @@ def determine_regime(fields: Dict[str, Any], breadth_ma20_pct: Optional[float] =
         not is_sector or (breadth_ma20_pct is not None and breadth_ma20_pct >= 40.0)
     ):
         return "S2"
-    if (up_lo52 is not None and up_lo52 <= 15.0 and no_new_low is not None and no_new_low >= 10.0) or (
-        vol_ratio is not None and vol_ratio < 0.85
-    ) or (is_sector and breadth_ma20_pct is not None and breadth_ma20_pct >= 30.0):
+    strict_bottom = up_lo52 is not None and up_lo52 <= 15.0 and no_new_low is not None and no_new_low >= 10.0 and vol_ratio is not None and vol_ratio < 0.85
+    sector_repair = is_sector and breadth_ma20_pct is not None and breadth_ma20_pct >= 35.0 and ma20_slope is not None and ma20_slope >= -0.5
+    if strict_bottom or sector_repair:
         return "S1"
     if (not above_ma60 and ma60_slope is not None and ma60_slope < 0.0) and (
         not is_sector or (breadth_ma20_pct is not None and breadth_ma20_pct < 30.0)
     ):
         return "S0"
     return "S0"
+
+
+def confirm_regime(raw_series: List[str]) -> Tuple[str, str, bool]:
+    if not raw_series:
+        return "S0", "S0", True
+    raw_today = raw_series[-1]
+    if len(raw_series) < 2:
+        return raw_today, raw_today, True
+    confirmed = raw_series[0]
+    for idx in range(1, len(raw_series)):
+        if raw_series[idx] == raw_series[idx - 1]:
+            confirmed = raw_series[idx]
+    return confirmed, raw_today, confirmed == raw_today
 
 
 def estimate_amount_yi(bar: Dict[str, Any]) -> Optional[float]:
@@ -427,6 +440,7 @@ def compute_fields(
     bucket_kind: str,
     benchmark_bars: Optional[List[Dict[str, Any]]] = None,
     code: str = "",
+    _confirm: bool = True,
 ) -> Dict[str, Any]:
     last = quote.get("last")
     prev_close = quote.get("prev_close")
@@ -531,6 +545,10 @@ def compute_fields(
         if high is not None and low is not None and previous is not None:
             atr_values.append(max(high - low, abs(high - previous), abs(low - previous)))
     atr14_pct = round(sum(atr_values) / len(atr_values) / latest_close * 100.0, 2) if atr_values and latest_close not in (None, 0) else None
+    low_values = [finite(b.get("low")) for b in bars[-10:]]
+    high_values = [finite(b.get("high")) for b in bars[-20:]]
+    low_10d = round(min(v for v in low_values if v is not None), 4) if len(bars) >= 10 and any(v is not None for v in low_values) else None
+    high_20d = round(max(v for v in high_values if v is not None), 4) if len(bars) >= 20 and any(v is not None for v in high_values) else None
 
     threshold = 19.8 if code.startswith(("300", "688")) else 9.8
     limit_up_60d = None
@@ -572,6 +590,26 @@ def compute_fields(
         "vol_ratio_20_60": vol_ratio_20_60,
     }
 
+    raw_today = determine_regime(regime_fields)
+    if _confirm and len(bars) >= 2:
+        prior_series: List[str] = []
+        last_bar_idx = len(bars) - 1
+        last_prior_idx = last_bar_idx - 1 if (bars and latest_close is not None and abs(bars[-1]["close"] - latest_close) < 1e-6) else last_bar_idx
+        for end in range(max(1, last_prior_idx - 3), last_prior_idx + 1):
+            prefix = bars[:end + 1]
+            prior = compute_fields(
+                prefix,
+                {"last": prefix[-1].get("close"), "prev_close": prefix[-2].get("close")},
+                year,
+                bucket_kind,
+                benchmark_bars=benchmark_bars,
+                code=code,
+                _confirm=False,
+            )
+            prior_series.append(str(prior.get("regime", "S0")))
+        regime, raw_regime, regime_confirmed = confirm_regime(prior_series + [raw_today])
+    else:
+        regime, raw_regime, regime_confirmed = raw_today, raw_today, True
     return {
         "last": last,
         "prev_close": prev_close,
@@ -602,6 +640,8 @@ def compute_fields(
         "bias_ma20_z": bias_ma20_z,
         "days_no_new_low": days_no_new_low,
         "vol_ratio_20_60": vol_ratio_20_60,
+        "low_10d": low_10d,
+        "high_20d": high_20d,
         "amount_yi": amount_yi,
         "avg_amount_20d_yi": avg_amount_20d_yi,
         "turnover_pct": finite(quote.get("turnover_pct")),
@@ -611,11 +651,13 @@ def compute_fields(
         "rs5_kc50_pct": rs5_kc50_pct,
         "rs20_kc50_pct": rs20_kc50_pct,
         "ret20_series": [round(v, 4) for v in ret20],
-        "regime": determine_regime(regime_fields),
+        "regime": regime,
+        "raw_regime": raw_regime,
+        "regime_confirmed": regime_confirmed,
     }
 
 
-def build_sector_regimes(snap: Dict[str, Any]) -> List[Dict[str, Any]]:
+def build_sector_regimes(snap: Dict[str, Any], prev_sector_regimes: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
     """由已计算的唯一标的生成 L2 八赛道 + L3 七应用等权状态摘要。"""
     groups: List[Tuple[str, str, List[Dict[str, Any]]]] = []
     l2_rows = snap.get("stocks", [])
@@ -661,23 +703,28 @@ def build_sector_regimes(snap: Dict[str, Any]) -> List[Dict[str, Any]]:
             "days_no_new_low": mean(r.get("days_no_new_low") for r in valid_rows),
             "vol_ratio_20_60": mean(r.get("vol_ratio_20_60") for r in valid_rows),
         }, breadth)
+        raw_state = state
+        prior = next((x for x in (prev_sector_regimes or []) if x.get("name") == name), None)
+        confirmed = raw_state if not prior or prior.get("raw_regime") == raw_state else prior.get("regime", raw_state)
         regimes.append({
             "name": name,
             "layer": layer,
             "breadth_ma20_pct": breadth,
             "avg_chg_pct": round(avg_chg, 2) if avg_chg is not None else None,
             "avg_drawdown_pct": round(avg_drawdown, 2) if avg_drawdown is not None else None,
-            "regime": state,
-            "action": REGIME_ACTIONS[state],
-            "invalidation": "跌回 MA60 且 MA60 斜率转负；状态退回 S0",
+            "regime": confirmed,
+            "raw_regime": raw_state,
+            "regime_confirmed": confirmed == raw_state,
+            "action": REGIME_ACTIONS[confirmed],
+            "invalidation": {"S1": "跌破近10日低点或2×ATR止损位，或状态退回 S0（任一触发即失效）", "S2": "收盘跌破 MA20 连续2日不收回，或跌破2×ATR止损位，或退回 S0（任一触发即失效）", "S3": "跌破 MA60 或跌破20日高回撤2.5×ATR（任一触发即失效）", "S4": "过热警戒态不建议新建仓；偏离回落或跌破 MA20 触发止盈", "S0": "S0 左侧下跌趋势仅作观察，未达入场确认条件"}[confirmed],
             "sample_size": len(valid_rows),
         })
     return regimes
 
 
-def sync_sector_regimes(snap: Dict[str, Any]) -> None:
+def sync_sector_regimes(snap: Dict[str, Any], prev_sector_regimes: Optional[List[Dict[str, Any]]] = None) -> None:
     derived = snap.setdefault("_derived", {})
-    derived["sector_regimes"] = build_sector_regimes(snap)
+    derived["sector_regimes"] = build_sector_regimes(snap, prev_sector_regimes)
     regimes = {item["name"]: item["regime"] for item in derived["sector_regimes"]}
     derived["regime"] = regimes
 
@@ -693,6 +740,14 @@ def validate(
     allow_missing_quote_name: bool = False,
 ) -> List[str]:
     errors: List[str] = []
+    meta = fresh.get("_meta", {})
+    if str(meta.get("asof_date", "")) > "2026-12-01":
+        for key in ("reuse_caliber", "window_caliber", "l3_caliber", "no_fabrication"):
+            value = str(meta.get(key, ""))
+            if key in ("reuse_caliber", "window_caliber") and "新浪不复权" in value:
+                errors.append(f"元数据 {key} 残留新浪不复权")
+            if key in ("reuse_caliber", "window_caliber", "l3_caliber", "no_fabrication") and "2026-12-01" in value:
+                errors.append(f"元数据 {key} 残留归档日期 2026-12-01")
     old_rows = [r for _, r in snapshot_rows_tagged(prev)]
     new_tagged = snapshot_rows_tagged(fresh)
     new_rows = [r for _, r in new_tagged]
@@ -785,8 +840,9 @@ def build_historical_snapshot(
     prev_template: Dict[str, Any],
     klines_by_sym: Dict[str, List[Dict[str, Any]]],
     day_str: str,
+    prev_sector_regimes: Optional[List[Dict[str, Any]]] = None,
 ) -> Optional[Dict[str, Any]]:
-    """基于新浪不复权历史日 K 构建指定历史交易日收盘快照（估值字段严格留空 None）。"""
+    """基于前复权历史日 K 构建指定历史交易日收盘快照（估值字段严格留空 None）。"""
     snap = copy.deepcopy(prev_template)
     year = int(day_str[:4])
     for bucket_kind, row in snapshot_rows_tagged(snap):
@@ -812,8 +868,7 @@ def build_historical_snapshot(
         row["kline_src"] = (upto[-1].get("source") if upto else KLINE_SRC_LABEL)
 
     sync_derived_subarrays(snap)
-    sync_sector_regimes(snap)
-    sync_sector_regimes(snap)
+    sync_sector_regimes(snap, prev_sector_regimes)
     snap["_meta"]["asof_date"] = day_str
     snap["_meta"]["quote_date"] = day_str
     snap["_meta"]["kline_last_date"] = day_str
@@ -822,6 +877,9 @@ def build_historical_snapshot(
         source = (bars[-1].get("source") if bars else KLINE_SRC_LABEL)
         source_counts[source] = source_counts.get(source, 0) + 1
     snap["_meta"]["kline_sources"] = source_counts
+    snap["_meta"]["reuse_caliber"] = f"截至 {day_str}（asof_date）与 {day_str}（kline_last_date）的腾讯/东财前复权日 K（同源 QFQ，消除送转/拆分失真）。"
+    snap["_meta"]["l3_caliber"] = f"L3 口径截至 {day_str}，仅使用当期快照可得字段。"
+    snap["_meta"]["no_fabrication"] = f"截至 {day_str} 缺失字段保留 None，不穿越未来数据。"
     snap["_meta"]["window_caliber"] = (
         f"52周/3年/60日/YTD 历史窗口均截至 {day_str}（{KLINE_SRC_LABEL}历史收盘回填，消除送转/ETF拆分失真；历史 PE/PB/市值留空不穿越）。"
     )
@@ -923,6 +981,7 @@ def self_test() -> int:
         round(v, 4) == v for v in formula.get("ret20_series", [])
     ))
     check("创业板涨停阈值计数可计算", formula.get("limit_up_60d") == 0)
+    check("low_10d/high_20d 计算", formula.get("low_10d") == 134.0 and formula.get("high_20d") == 140.5)
 
     print("=== 离线自测：S0–S4 优先级与边界 ===")
     base_state = {
@@ -938,13 +997,23 @@ def self_test() -> int:
     s4 = determine_regime({**base_state, "bias_ma20_z": 2.0})
     check("S0 边界", s0 == "S0", s0)
     check("S1 边界", s1 == "S1", s1)
+    check("S1 严格 AND：单缩量不筑底", determine_regime({**base_state, "up_lo52_pct": 20.0, "days_no_new_low": 0, "vol_ratio_20_60": 0.7}) == "S0")
+    check("两日防抖单日尖刺", confirm_regime(["S0", "S1", "S0"])[0] == "S0")
+    check("两日防抖连续切换", confirm_regime(["S0", "S1", "S1"])[0] == "S1")
+    meta_prev = {"_meta": {"asof_date": "2026-12-01"}}
+    meta_fresh = {"_meta": {"asof_date": "2026-12-02", "reuse_caliber": "新浪不复权"}}
+    check("元数据残留门禁", any("新浪不复权" in e for e in validate(meta_prev, meta_fresh, set(), allow_missing_quote_name=True)))
     check("S2 边界", s2 == "S2", s2)
     check("S3 边界", s3 == "S3", s3)
     check("S4 优先级覆盖 S3", s4 == "S4", s4)
 
     print("=== 离线自测：全树零过期递归校验 ===")
     old = load_json(SNAPSHOT_DIR / "2026-12-11.json")
-    check("当前归档全树日期统一", not validate(old, old, set(), allow_missing_quote_name=True))
+    clean_old = copy.deepcopy(old)
+    clean_old["_meta"]["reuse_caliber"] = "截至 2026-12-11 的腾讯/东财前复权日 K。"
+    clean_old["_meta"]["l3_caliber"] = "L3 口径截至 2026-12-11。"
+    clean_old["_meta"]["no_fabrication"] = "截至 2026-12-11 缺失字段保留 None。"
+    check("洁净归档全树日期与元数据通过校验", not validate(clean_old, clean_old, set(), allow_missing_quote_name=True))
 
     print("=== 离线自测：universe 结构与数量 ===")
     ref = load_json(REF_BOARDS)
@@ -1043,7 +1112,8 @@ def main() -> int:
         row["kline_src"] = (bars[-1].get("source") if bars else KLINE_SRC_LABEL)
 
     sync_derived_subarrays(fresh)
-    sync_sector_regimes(fresh)
+    previous_sector = (prev.get("_derived", {}) or {}).get("sector_regimes")
+    sync_sector_regimes(fresh, previous_sector)
     kline_last_day = max(
         (b["day"] for b in klines_by_sym.get("sh000001", []) if (b["day"] < target_date if is_intraday else b["day"] <= target_date)),
         default=target_date,
@@ -1056,6 +1126,9 @@ def main() -> int:
         source = (klines_by_sym.get(sym) or [{}])[-1].get("source", KLINE_SRC_LABEL)
         source_counts[source] = source_counts.get(source, 0) + 1
     fresh["_meta"]["kline_sources"] = source_counts
+    fresh["_meta"]["reuse_caliber"] = f"截至 {target_date}（asof_date）与 {kline_last_day}（kline_last_date）的腾讯/东财前复权日 K（同源 QFQ，消除送转/拆分失真）。"
+    fresh["_meta"]["l3_caliber"] = f"L3 口径截至 {target_date}，仅使用当期快照可得字段。"
+    fresh["_meta"]["no_fabrication"] = f"截至 {target_date} 缺失字段保留 None，不穿越未来数据。"
     fresh["_meta"]["window_caliber"] = (
         f"52周/3年/60日/YTD 历史窗口均截至 {kline_last_day}（{KLINE_SRC_LABEL}，消除送转/ETF拆分失真）；"
         + (f"现价/涨跌为 {target_date} 盘中快照，不混算收盘。" if is_intraday else f"现价/涨跌为 {target_date} 全日收盘。")
@@ -1078,7 +1151,7 @@ def main() -> int:
         return 2
     log(f"[PASS] {target_date} 零错配校验通过（{len(unique_syms)} 唯一代码 / 198 行，is_intraday={is_intraday}）")
 
-    # 2) 可选：基于同批新浪日 K 回填历史真实交易日收盘快照
+    # 2) 可选：基于同批前复权日 K 顺时回填历史真实交易日收盘快照（串联两日赛道确认防抖）
     backfill_snaps: List[Tuple[str, Dict[str, Any]]] = []
     if args.backfill_since:
         sh_days = [
@@ -1086,11 +1159,14 @@ def main() -> int:
             for b in klines_by_sym.get("sh000001", [])
             if args.backfill_since <= b["day"] < target_date
         ]
+        prev_hist_sector: Optional[List[Dict[str, Any]]] = None
         for day_str in sh_days:
             out_day = SNAPSHOT_DIR / f"{day_str}.json"
             if out_day.exists() and not args.force:
+                existing = load_json(out_day)
+                prev_hist_sector = (existing.get("_derived", {}) or {}).get("sector_regimes")
                 continue
-            hist_snap = build_historical_snapshot(prev, klines_by_sym, day_str)
+            hist_snap = build_historical_snapshot(prev, klines_by_sym, day_str, prev_sector_regimes=prev_hist_sector)
             if not hist_snap:
                 log(f"[WARN] {day_str} 历史日 K 不足，跳过")
                 continue
@@ -1098,7 +1174,10 @@ def main() -> int:
             if h_errs:
                 log(f"[WARN] {day_str} 回填校验有告警，跳过: {h_errs[:3]}")
                 continue
+            prev_hist_sector = (hist_snap.get("_derived", {}) or {}).get("sector_regimes")
             backfill_snaps.append((day_str, hist_snap))
+        if prev_hist_sector:
+            sync_sector_regimes(fresh, prev_hist_sector)
         log(f"[PASS] 准备回填 {len(backfill_snaps)} 个真实历史收盘日: {[d for d, _ in backfill_snaps]}")
 
     if args.dry_run:

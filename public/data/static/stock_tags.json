@@ -10,22 +10,22 @@
     "role_note": "位于高带宽存储及相关材料、设备或封装配套环节，服务存储带宽扩展。"
   },
   "000060": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": true,
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
   "000426": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": true,
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
   "000603": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": true,
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
   "000657": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": true,
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
@@ -35,12 +35,12 @@
     "role_note": "作为市场基准指数，用于观察整体市场与科创 50 相对表现。"
   },
   "000960": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": true,
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
   "000962": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": true,
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
@@ -60,7 +60,7 @@
     "role_note": "位于电子布与覆铜板材料环节，服务高频高速通信材料。"
   },
   "002155": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": true,
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
@@ -70,7 +70,7 @@
     "role_note": "位于高带宽存储及相关材料、设备或封装配套环节，服务存储带宽扩展。"
   },
   "002167": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": true,
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
@@ -95,12 +95,12 @@
     "role_note": "面向数字营销与广告技术应用，服务内容投放与营销效率。"
   },
   "002368": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": false,
     "role_note": "面向工业软件与政企数字化，提供行业信息系统或智能化工具。"
   },
   "002378": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": true,
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
@@ -110,12 +110,12 @@
     "role_note": "位于高带宽存储及相关材料、设备或封装配套环节，服务存储带宽扩展。"
   },
   "002410": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": false,
     "role_note": "面向工业软件与政企数字化，提供行业信息系统或智能化工具。"
   },
   "002428": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": true,
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
@@ -150,7 +150,7 @@
     "role_note": "面向游戏、影视与数字内容生产发行，属于泛 AI 外围应用。"
   },
   "002738": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": true,
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
@@ -160,7 +160,7 @@
     "role_note": "面向医疗 IT 或医药研发服务，属于泛 AI 外围应用。"
   },
   "159583": {
-    "track_tier": "core",
+    "track_tier": "peripheral",
     "is_cyclical": false,
     "role_note": "作为宽基、行业或主题 ETF，提供对应研究篮子的被动化观察工具。主题聚焦半导体、通信或算力相关资产。"
   },
@@ -180,7 +180,7 @@
     "role_note": "面向办公软件应用，是 L3 办公主线的单标的映射。"
   },
   "159851": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": false,
     "role_note": "面向金融 IT、行情数据与投研工具，服务金融机构和投资者信息处理。"
   },
@@ -195,7 +195,7 @@
     "role_note": "面向游戏、影视与数字内容生产发行，属于泛 AI 外围应用。"
   },
   "159890": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": false,
     "role_note": "面向工业软件与政企数字化，提供行业信息系统或智能化工具。"
   },
@@ -215,12 +215,12 @@
     "role_note": "作为宽基、行业或主题 ETF，提供对应研究篮子的被动化观察工具。映射创业板指。"
   },
   "159998": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": false,
     "role_note": "面向金融 IT、行情数据与投研工具，服务金融机构和投资者信息处理。"
   },
   "300033": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": false,
     "role_note": "面向金融 IT、行情数据与投研工具，服务金融机构和投资者信息处理。"
   },
@@ -235,7 +235,7 @@
     "role_note": "面向数字营销与广告技术应用，服务内容投放与营销效率。"
   },
   "300059": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": false,
     "role_note": "面向金融 IT、行情数据与投研工具，服务金融机构和投资者信息处理。"
   },
@@ -295,7 +295,7 @@
     "role_note": "面向医疗 IT 或医药研发服务，属于泛 AI 外围应用。"
   },
   "300454": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": false,
     "role_note": "面向工业软件与政企数字化，提供行业信息系统或智能化工具。"
   },
@@ -310,7 +310,7 @@
     "role_note": "位于高带宽存储及相关材料、设备或封装配套环节，服务存储带宽扩展。"
   },
   "300489": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": true,
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
@@ -330,12 +330,12 @@
     "role_note": "位于半导体光刻胶材料环节，服务晶圆制造图形转移。"
   },
   "300666": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": true,
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
   "300706": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": true,
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
@@ -345,12 +345,12 @@
     "role_note": "面向数字营销与广告技术应用，服务内容投放与营销效率。"
   },
   "300803": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": false,
     "role_note": "面向金融 IT、行情数据与投研工具，服务金融机构和投资者信息处理。"
   },
   "300842": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": true,
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
@@ -410,17 +410,17 @@
     "role_note": "面向医疗 IT 或医药研发服务，属于泛 AI 外围应用。"
   },
   "512400": {
-    "track_tier": "peripheral",
+    "track_tier": "adjacent",
     "is_cyclical": false,
     "role_note": "作为宽基、行业或主题 ETF，提供对应研究篮子的被动化观察工具。映射小金属资源综合。"
   },
   "512480": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": false,
     "role_note": "作为宽基、行业或主题 ETF，提供对应研究篮子的被动化观察工具。主题聚焦半导体、通信或算力相关资产。"
   },
   "512760": {
-    "track_tier": "core",
+    "track_tier": "peripheral",
     "is_cyclical": false,
     "role_note": "作为宽基、行业或主题 ETF，提供对应研究篮子的被动化观察工具。主题聚焦半导体、通信或算力相关资产。"
   },
@@ -445,7 +445,7 @@
     "role_note": "面向数字营销与广告技术应用，服务内容投放与营销效率。"
   },
   "515880": {
-    "track_tier": "core",
+    "track_tier": "peripheral",
     "is_cyclical": false,
     "role_note": "作为宽基、行业或主题 ETF，提供对应研究篮子的被动化观察工具。主题聚焦半导体、通信或算力相关资产。"
   },
@@ -455,32 +455,32 @@
     "role_note": "面向游戏、影视与数字内容生产发行，属于泛 AI 外围应用。"
   },
   "516150": {
-    "track_tier": "peripheral",
+    "track_tier": "adjacent",
     "is_cyclical": false,
     "role_note": "作为宽基、行业或主题 ETF，提供对应研究篮子的被动化观察工具。映射稀土/铈链。"
   },
   "516510": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": false,
     "role_note": "面向工业软件与政企数字化，提供行业信息系统或智能化工具。"
   },
   "516800": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": false,
     "role_note": "面向工业软件与政企数字化，提供行业信息系统或智能化工具。"
   },
   "516860": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": false,
     "role_note": "面向金融 IT、行情数据与投研工具，服务金融机构和投资者信息处理。"
   },
   "562500": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": false,
     "role_note": "面向工业软件与政企数字化，提供行业信息系统或智能化工具。"
   },
   "562800": {
-    "track_tier": "peripheral",
+    "track_tier": "adjacent",
     "is_cyclical": false,
     "role_note": "作为宽基、行业或主题 ETF，提供对应研究篮子的被动化观察工具。映射稀有/稀散金属综合。"
   },
@@ -490,7 +490,7 @@
     "role_note": "作为宽基、行业或主题 ETF，提供对应研究篮子的被动化观察工具。映射科创50。"
   },
   "588200": {
-    "track_tier": "core",
+    "track_tier": "peripheral",
     "is_cyclical": false,
     "role_note": "作为宽基、行业或主题 ETF，提供对应研究篮子的被动化观察工具。主题聚焦半导体、通信或算力相关资产。"
   },
@@ -500,7 +500,7 @@
     "role_note": "面向 AI 办公与通用软件应用，提供企业知识处理或生产力工具。"
   },
   "600111": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": true,
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
@@ -510,12 +510,12 @@
     "role_note": "位于电子布与覆铜板材料环节，服务高频高速通信材料。"
   },
   "600206": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": true,
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
   "600301": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": true,
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
@@ -525,17 +525,17 @@
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
   "600392": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": true,
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
   "600497": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": true,
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
   "600549": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": true,
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
@@ -545,7 +545,7 @@
     "role_note": "面向数字营销与广告技术应用，服务内容投放与营销效率。"
   },
   "600570": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": false,
     "role_note": "面向金融 IT、行情数据与投研工具，服务金融机构和投资者信息处理。"
   },
@@ -565,7 +565,7 @@
     "role_note": "位于先进封装与测试环节，承担芯片封装集成与良率提升。"
   },
   "600703": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": true,
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
@@ -575,12 +575,12 @@
     "role_note": "面向医疗 IT 或医药研发服务，属于泛 AI 外围应用。"
   },
   "600845": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": false,
     "role_note": "面向工业软件与政企数字化，提供行业信息系统或智能化工具。"
   },
   "601020": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": true,
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
@@ -590,17 +590,17 @@
     "role_note": "面向 AI 办公与通用软件应用，提供企业知识处理或生产力工具。"
   },
   "601519": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": false,
     "role_note": "面向金融 IT、行情数据与投研工具，服务金融机构和投资者信息处理。"
   },
   "601600": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": true,
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
   "601958": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": true,
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
@@ -640,7 +640,7 @@
     "role_note": "位于半导体光刻胶材料环节，服务晶圆制造图形转移。"
   },
   "603383": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": false,
     "role_note": "面向金融 IT、行情数据与投研工具，服务金融机构和投资者信息处理。"
   },
@@ -660,7 +660,7 @@
     "role_note": "位于半导体光刻胶材料环节，服务晶圆制造图形转移。"
   },
   "603663": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": true,
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
@@ -675,7 +675,7 @@
     "role_note": "位于高带宽存储及相关材料、设备或封装配套环节，服务存储带宽扩展。"
   },
   "603993": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": true,
     "role_note": "位于上游小金属资源或精炼材料环节，为半导体材料链提供基础原料。"
   },
@@ -740,7 +740,7 @@
     "role_note": "位于高速光互联器件与模块环节，服务数据中心互联需求。"
   },
   "688318": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": false,
     "role_note": "面向金融 IT、行情数据与投研工具，服务金融机构和投资者信息处理。"
   },
@@ -775,7 +775,7 @@
     "role_note": "位于电子特气供应环节，为晶圆制造提供工艺气体。"
   },
   "688777": {
-    "track_tier": "core",
+    "track_tier": "adjacent",
     "is_cyclical": false,
     "role_note": "面向工业软件与政企数字化，提供行业信息系统或智能化工具。"
   },
