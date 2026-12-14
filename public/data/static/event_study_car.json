@@ -1,9 +1,16 @@
 {
   "_meta": {
-    "generated_at": "2026-12-12T05:50:23+00:00",
+    "generated_at": "2026-12-14T03:47:44+00:00",
     "source": "腾讯/东财前复权日K等权赛道篮子 vs 科创50(000688)，零编造",
     "benchmark": "000688 科创50",
-    "event_count": 40,
+    "event_count": 55,
+    "effective_seasons": 11,
+    "signal_distribution": {
+      "up": 50,
+      "inline": 5,
+      "down": 0
+    },
+    "bias_disclosure": "篮子采用 2026 年现存成分回看 2024–2026，存在成分时点与幸存者偏差；同周财报存在 20 日窗口重叠，统计推断请优先参考『按财报季独立窗口』口径",
     "sector_coverage": {
       "光模块": {
         "fetched": 8,
@@ -61,7 +68,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2024-04-26",
       "capex_signal": "up",
-      "summary": "云业务与 AI 需求保持强劲，资本开支维持扩张。"
+      "summary": "云业务与 AI 需求保持强劲，资本开支维持扩张。",
+      "season": "2024Q1"
     },
     {
       "id": "msft_2024q2",
@@ -72,7 +80,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2024-07-31",
       "capex_signal": "up",
-      "summary": "Azure AI 需求增长，数据中心投入继续上行。"
+      "summary": "Azure AI 需求增长，数据中心投入继续上行。",
+      "season": "2024Q2"
     },
     {
       "id": "msft_2024q3",
@@ -83,7 +92,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2024-10-31",
       "capex_signal": "up",
-      "summary": "云增速与 AI 基建投入指引偏积极。"
+      "summary": "云增速与 AI 基建投入指引偏积极。",
+      "season": "2024Q3"
     },
     {
       "id": "msft_2024q4",
@@ -94,7 +104,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2025-01-30",
       "capex_signal": "inline",
-      "summary": "Azure 增长稳健，AI 资本开支按计划推进。"
+      "summary": "Azure 增长稳健，AI 资本开支按计划推进。",
+      "season": "2024Q4"
     },
     {
       "id": "msft_2025q1",
@@ -105,7 +116,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2025-05-06",
       "capex_signal": "up",
-      "summary": "云与 Copilot 商业化进展，基础设施投资保持高位。"
+      "summary": "云与 Copilot 商业化进展，基础设施投资保持高位。",
+      "season": "2025Q1"
     },
     {
       "id": "msft_2025q2",
@@ -116,7 +128,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2025-07-31",
       "capex_signal": "up",
-      "summary": "Azure 与 AI 服务需求强，数据中心扩建延续。"
+      "summary": "Azure 与 AI 服务需求强，数据中心扩建延续。",
+      "season": "2025Q2"
     },
     {
       "id": "msft_2025q3",
@@ -127,7 +140,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2025-10-30",
       "capex_signal": "up",
-      "summary": "AI 云需求和订单可见度较高，投入维持扩张。"
+      "summary": "AI 云需求和订单可见度较高，投入维持扩张。",
+      "season": "2025Q3"
     },
     {
       "id": "msft_2026q1",
@@ -138,7 +152,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2026-01-29",
       "capex_signal": "inline",
-      "summary": "AI 基础设施支出与原有计划基本一致。"
+      "summary": "AI 基础设施支出与原有计划基本一致。",
+      "season": "2025Q4"
     },
     {
       "id": "goog_2024q1",
@@ -149,7 +164,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2024-04-26",
       "capex_signal": "up",
-      "summary": "云业务与生成式 AI 需求改善，全年投入上调。"
+      "summary": "云业务与生成式 AI 需求改善，全年投入上调。",
+      "season": "2024Q1"
     },
     {
       "id": "goog_2024q2",
@@ -160,7 +176,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2024-07-24",
       "capex_signal": "up",
-      "summary": "AI 训练与推理基础设施投入明显增加。"
+      "summary": "AI 训练与推理基础设施投入明显增加。",
+      "season": "2024Q2"
     },
     {
       "id": "goog_2024q3",
@@ -171,7 +188,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2024-10-30",
       "capex_signal": "up",
-      "summary": "云与 AI 算力需求强，资本开支维持高位。"
+      "summary": "云与 AI 算力需求强，资本开支维持高位。",
+      "season": "2024Q3"
     },
     {
       "id": "goog_2024q4",
@@ -182,7 +200,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2025-02-05",
       "capex_signal": "up",
-      "summary": "披露较高年度资本开支计划，聚焦服务器与数据中心。"
+      "summary": "披露较高年度资本开支计划，聚焦服务器与数据中心。",
+      "season": "2024Q4"
     },
     {
       "id": "goog_2025q1",
@@ -193,7 +212,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2025-04-25",
       "capex_signal": "inline",
-      "summary": "AI 资本开支按计划推进，云业务保持增长。"
+      "summary": "AI 资本开支按计划推进，云业务保持增长。",
+      "season": "2025Q1"
     },
     {
       "id": "goog_2025q2",
@@ -204,7 +224,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2025-07-24",
       "capex_signal": "up",
-      "summary": "上调全年资本开支预期，AI 基础设施需求强劲。"
+      "summary": "上调全年资本开支预期，AI 基础设施需求强劲。",
+      "season": "2025Q2"
     },
     {
       "id": "goog_2025q3",
@@ -215,7 +236,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2025-10-30",
       "capex_signal": "up",
-      "summary": "云订单与 AI 投入维持强势，产能建设继续。"
+      "summary": "云订单与 AI 投入维持强势，产能建设继续。",
+      "season": "2025Q3"
     },
     {
       "id": "goog_2026q1",
@@ -226,7 +248,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2026-02-05",
       "capex_signal": "up",
-      "summary": "AI 算力需求与年度数据中心投入指引偏积极。"
+      "summary": "AI 算力需求与年度数据中心投入指引偏积极。",
+      "season": "2025Q4"
     },
     {
       "id": "amzn_2024q1",
@@ -237,7 +260,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2024-05-06",
       "capex_signal": "up",
-      "summary": "AWS AI 训练与推理需求增长，基础设施投入加速。"
+      "summary": "AWS AI 训练与推理需求增长，基础设施投入加速。",
+      "season": "2024Q1"
     },
     {
       "id": "amzn_2024q2",
@@ -248,7 +272,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2024-08-02",
       "capex_signal": "up",
-      "summary": "AWS 需求回暖，预计全年资本开支明显高于上年。"
+      "summary": "AWS 需求回暖，预计全年资本开支明显高于上年。",
+      "season": "2024Q2"
     },
     {
       "id": "amzn_2024q3",
@@ -259,7 +284,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2024-11-01",
       "capex_signal": "up",
-      "summary": "云端 AI 工作负载推动服务器与数据中心投入。"
+      "summary": "云端 AI 工作负载推动服务器与数据中心投入。",
+      "season": "2024Q3"
     },
     {
       "id": "amzn_2024q4",
@@ -270,7 +296,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2025-02-07",
       "capex_signal": "up",
-      "summary": "给出大幅增加年度资本开支计划，重点建设 AI 基础设施。"
+      "summary": "给出大幅增加年度资本开支计划，重点建设 AI 基础设施。",
+      "season": "2024Q4"
     },
     {
       "id": "amzn_2025q1",
@@ -281,7 +308,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2025-05-06",
       "capex_signal": "up",
-      "summary": "AWS AI 需求强劲，资本开支继续向生成式 AI 倾斜。"
+      "summary": "AWS AI 需求强劲，资本开支继续向生成式 AI 倾斜。",
+      "season": "2025Q1"
     },
     {
       "id": "amzn_2025q2",
@@ -292,7 +320,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2025-08-01",
       "capex_signal": "up",
-      "summary": "AI 云基础设施投入保持扩张，需求可见度较高。"
+      "summary": "AI 云基础设施投入保持扩张，需求可见度较高。",
+      "season": "2025Q2"
     },
     {
       "id": "amzn_2025q3",
@@ -303,7 +332,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2025-10-31",
       "capex_signal": "up",
-      "summary": "云服务与 AI 投资计划继续上修。"
+      "summary": "云服务与 AI 投资计划继续上修。",
+      "season": "2025Q3"
     },
     {
       "id": "amzn_2026q1",
@@ -314,7 +344,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2026-02-06",
       "capex_signal": "inline",
-      "summary": "AI 相关资本开支按既定扩张节奏推进。"
+      "summary": "AI 相关资本开支按既定扩张节奏推进。",
+      "season": "2025Q4"
     },
     {
       "id": "meta_2024q1",
@@ -325,7 +356,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2024-04-25",
       "capex_signal": "up",
-      "summary": "AI 推荐系统与训练基础设施投入指引上调。"
+      "summary": "AI 推荐系统与训练基础设施投入指引上调。",
+      "season": "2024Q1"
     },
     {
       "id": "meta_2024q2",
@@ -336,7 +368,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2024-08-01",
       "capex_signal": "up",
-      "summary": "全年资本开支区间上调，重点投入 AI 与数据中心。"
+      "summary": "全年资本开支区间上调，重点投入 AI 与数据中心。",
+      "season": "2024Q2"
     },
     {
       "id": "meta_2024q3",
@@ -347,7 +380,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2024-10-31",
       "capex_signal": "up",
-      "summary": "预计下一年度 AI 基础设施支出显著增加。"
+      "summary": "预计下一年度 AI 基础设施支出显著增加。",
+      "season": "2024Q3"
     },
     {
       "id": "meta_2024q4",
@@ -358,7 +392,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2025-01-30",
       "capex_signal": "up",
-      "summary": "给出大规模 AI 基础设施资本开支计划。"
+      "summary": "给出大规模 AI 基础设施资本开支计划。",
+      "season": "2024Q4"
     },
     {
       "id": "meta_2025q1",
@@ -369,7 +404,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2025-05-06",
       "capex_signal": "up",
-      "summary": "AI 训练与推理需求继续推动投入扩张。"
+      "summary": "AI 训练与推理需求继续推动投入扩张。",
+      "season": "2025Q1"
     },
     {
       "id": "meta_2025q2",
@@ -380,7 +416,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2025-07-31",
       "capex_signal": "up",
-      "summary": "AI 基础设施投资处于高位，年度计划保持积极。"
+      "summary": "AI 基础设施投资处于高位，年度计划保持积极。",
+      "season": "2025Q2"
     },
     {
       "id": "meta_2025q3",
@@ -391,7 +428,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2025-10-30",
       "capex_signal": "up",
-      "summary": "AI 服务器与数据中心扩建节奏保持强劲。"
+      "summary": "AI 服务器与数据中心扩建节奏保持强劲。",
+      "season": "2025Q3"
     },
     {
       "id": "meta_2026q1",
@@ -402,7 +440,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2026-01-29",
       "capex_signal": "inline",
-      "summary": "资本开支按既定 AI 基建计划执行。"
+      "summary": "资本开支按既定 AI 基建计划执行。",
+      "season": "2025Q4"
     },
     {
       "id": "nvda_2024q1",
@@ -413,7 +452,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2024-05-23",
       "capex_signal": "up",
-      "summary": "数据中心营收大幅增长，Blackwell 前代产品需求强劲。"
+      "summary": "数据中心营收大幅增长，Blackwell 前代产品需求强劲。",
+      "season": "2024Q1"
     },
     {
       "id": "nvda_2024q2",
@@ -424,7 +464,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2024-08-29",
       "capex_signal": "up",
-      "summary": "Blackwell 发布与数据中心算力需求维持积极。"
+      "summary": "Blackwell 发布与数据中心算力需求维持积极。",
+      "season": "2024Q2"
     },
     {
       "id": "nvda_2024q3",
@@ -435,7 +476,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2024-11-21",
       "capex_signal": "up",
-      "summary": "Blackwell 进入规模交付，数据中心增长延续。"
+      "summary": "Blackwell 进入规模交付，数据中心增长延续。",
+      "season": "2024Q3"
     },
     {
       "id": "nvda_2024q4",
@@ -446,7 +488,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2025-02-27",
       "capex_signal": "up",
-      "summary": "数据中心营收超预期，Blackwell 产能爬坡指引积极。"
+      "summary": "数据中心营收超预期，Blackwell 产能爬坡指引积极。",
+      "season": "2024Q4"
     },
     {
       "id": "nvda_2025q1",
@@ -457,7 +500,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2025-05-29",
       "capex_signal": "up",
-      "summary": "Blackwell 需求与下一代平台路线维持强势。"
+      "summary": "Blackwell 需求与下一代平台路线维持强势。",
+      "season": "2025Q1"
     },
     {
       "id": "nvda_2025q2",
@@ -468,7 +512,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2025-08-28",
       "capex_signal": "up",
-      "summary": "数据中心收入与 AI 加速卡需求继续超预期。"
+      "summary": "数据中心收入与 AI 加速卡需求继续超预期。",
+      "season": "2025Q2"
     },
     {
       "id": "nvda_2025q3",
@@ -479,7 +524,8 @@
       "release_session": "after_close",
       "a_share_t0_date": "2025-11-20",
       "capex_signal": "up",
-      "summary": "Blackwell/Rubin 需求与供应链扩产预期保持积极。"
+      "summary": "Blackwell/Rubin 需求与供应链扩产预期保持积极。",
+      "season": "2025Q3"
     },
     {
       "id": "nvda_2026q1",
@@ -490,950 +536,2077 @@
       "release_session": "after_close",
       "a_share_t0_date": "2026-02-26",
       "capex_signal": "up",
-      "summary": "新平台放量与数据中心客户需求指引保持强劲。"
+      "summary": "新平台放量与数据中心客户需求指引保持强劲。",
+      "season": "2025Q4"
+    },
+    {
+      "id": "msft_2026q1_04_29",
+      "company": "MSFT",
+      "company_cn": "微软",
+      "quarter": "FY26Q3",
+      "season": "2026Q1",
+      "us_release_date": "2026-04-29",
+      "release_session": "after_close",
+      "a_share_t0_date": "2026-04-30",
+      "capex_signal": "up",
+      "summary": "官方披露的 AI 基础设施与资本开支事件，纳入独立财报季窗口。"
+    },
+    {
+      "id": "goog_2026q1_04_29",
+      "company": "GOOG",
+      "company_cn": "谷歌",
+      "quarter": "FY26Q1",
+      "season": "2026Q1",
+      "us_release_date": "2026-04-29",
+      "release_session": "after_close",
+      "a_share_t0_date": "2026-04-30",
+      "capex_signal": "up",
+      "summary": "官方披露的 AI 基础设施与资本开支事件，纳入独立财报季窗口。"
+    },
+    {
+      "id": "meta_2026q1_04_29",
+      "company": "META",
+      "company_cn": "Meta",
+      "quarter": "FY26Q1",
+      "season": "2026Q1",
+      "us_release_date": "2026-04-29",
+      "release_session": "after_close",
+      "a_share_t0_date": "2026-04-30",
+      "capex_signal": "up",
+      "summary": "官方披露的 AI 基础设施与资本开支事件，纳入独立财报季窗口。"
+    },
+    {
+      "id": "amzn_2026q1_04_30",
+      "company": "AMZN",
+      "company_cn": "亚马逊",
+      "quarter": "FY26Q1",
+      "season": "2026Q1",
+      "us_release_date": "2026-04-30",
+      "release_session": "after_close",
+      "a_share_t0_date": "2026-05-06",
+      "capex_signal": "up",
+      "summary": "官方披露的 AI 基础设施与资本开支事件，纳入独立财报季窗口。"
+    },
+    {
+      "id": "nvda_2026q1_05_20",
+      "company": "NVDA",
+      "company_cn": "英伟达",
+      "quarter": "FY27Q1",
+      "season": "2026Q1",
+      "us_release_date": "2026-05-20",
+      "release_session": "after_close",
+      "a_share_t0_date": "2026-05-21",
+      "capex_signal": "up",
+      "summary": "官方披露的 AI 基础设施与资本开支事件，纳入独立财报季窗口。"
+    },
+    {
+      "id": "goog_2026q2_07_22",
+      "company": "GOOG",
+      "company_cn": "谷歌",
+      "quarter": "FY26Q2",
+      "season": "2026Q2",
+      "us_release_date": "2026-07-22",
+      "release_session": "after_close",
+      "a_share_t0_date": "2026-07-23",
+      "capex_signal": "up",
+      "summary": "官方披露的 AI 基础设施与资本开支事件，纳入独立财报季窗口。"
+    },
+    {
+      "id": "msft_2026q2_07_29",
+      "company": "MSFT",
+      "company_cn": "微软",
+      "quarter": "FY26Q4",
+      "season": "2026Q2",
+      "us_release_date": "2026-07-29",
+      "release_session": "after_close",
+      "a_share_t0_date": "2026-07-30",
+      "capex_signal": "up",
+      "summary": "官方披露的 AI 基础设施与资本开支事件，纳入独立财报季窗口。"
+    },
+    {
+      "id": "meta_2026q2_07_29",
+      "company": "META",
+      "company_cn": "Meta",
+      "quarter": "FY26Q2",
+      "season": "2026Q2",
+      "us_release_date": "2026-07-29",
+      "release_session": "after_close",
+      "a_share_t0_date": "2026-07-30",
+      "capex_signal": "up",
+      "summary": "官方披露的 AI 基础设施与资本开支事件，纳入独立财报季窗口。"
+    },
+    {
+      "id": "amzn_2026q2_07_30",
+      "company": "AMZN",
+      "company_cn": "亚马逊",
+      "quarter": "FY26Q2",
+      "season": "2026Q2",
+      "us_release_date": "2026-07-30",
+      "release_session": "after_close",
+      "a_share_t0_date": "2026-07-31",
+      "capex_signal": "up",
+      "summary": "官方披露的 AI 基础设施与资本开支事件，纳入独立财报季窗口。"
+    },
+    {
+      "id": "nvda_2026q2_08_26",
+      "company": "NVDA",
+      "company_cn": "英伟达",
+      "quarter": "FY27Q2",
+      "season": "2026Q2",
+      "us_release_date": "2026-08-26",
+      "release_session": "after_close",
+      "a_share_t0_date": "2026-08-27",
+      "capex_signal": "up",
+      "summary": "官方披露的 AI 基础设施与资本开支事件，纳入独立财报季窗口。"
+    },
+    {
+      "id": "meta_2026q3_10_21",
+      "company": "META",
+      "company_cn": "Meta",
+      "quarter": "FY26Q3",
+      "season": "2026Q3",
+      "us_release_date": "2026-10-21",
+      "release_session": "after_close",
+      "a_share_t0_date": "2026-10-22",
+      "capex_signal": "up",
+      "summary": "官方披露的 AI 基础设施与资本开支事件，纳入独立财报季窗口。"
+    },
+    {
+      "id": "msft_2026q3_10_28",
+      "company": "MSFT",
+      "company_cn": "微软",
+      "quarter": "FY27Q1",
+      "season": "2026Q3",
+      "us_release_date": "2026-10-28",
+      "release_session": "after_close",
+      "a_share_t0_date": "2026-10-29",
+      "capex_signal": "up",
+      "summary": "官方披露的 AI 基础设施与资本开支事件，纳入独立财报季窗口。"
+    },
+    {
+      "id": "goog_2026q3_10_28",
+      "company": "GOOG",
+      "company_cn": "谷歌",
+      "quarter": "FY26Q3",
+      "season": "2026Q3",
+      "us_release_date": "2026-10-28",
+      "release_session": "after_close",
+      "a_share_t0_date": "2026-10-29",
+      "capex_signal": "up",
+      "summary": "官方披露的 AI 基础设施与资本开支事件，纳入独立财报季窗口。"
+    },
+    {
+      "id": "amzn_2026q3_10_29",
+      "company": "AMZN",
+      "company_cn": "亚马逊",
+      "quarter": "FY26Q3",
+      "season": "2026Q3",
+      "us_release_date": "2026-10-29",
+      "release_session": "after_close",
+      "a_share_t0_date": "2026-10-30",
+      "capex_signal": "up",
+      "summary": "官方披露的 AI 基础设施与资本开支事件，纳入独立财报季窗口。"
+    },
+    {
+      "id": "nvda_2026q3_11_17",
+      "company": "NVDA",
+      "company_cn": "英伟达",
+      "quarter": "FY27Q3",
+      "season": "2026Q3",
+      "us_release_date": "2026-11-17",
+      "release_session": "after_close",
+      "a_share_t0_date": "2026-11-18",
+      "capex_signal": "up",
+      "summary": "官方披露的 AI 基础设施与资本开支事件，纳入独立财报季窗口。"
     }
   ],
   "matrices": {
     "光模块": {
       "all_events": {
         "window_0_1": {
-          "mean_car_pct": -0.47,
-          "median_car_pct": -0.74,
-          "win_rate_pct": 45.0,
-          "n": 40,
+          "mean_car_pct": -0.37,
+          "median_car_pct": -1.16,
+          "win_rate_pct": 41.8,
+          "n": 55,
           "sample_sufficient": true,
+          "t_stat": -1.0073,
+          "p_value": 0.3138,
+          "ci95_low": -1.0786,
+          "ci95_high": 0.3032,
+          "significant_05": false,
           "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": 1.0,
+          "mean_car_pct": 1.14,
           "median_car_pct": -0.01,
-          "win_rate_pct": 45.0,
-          "n": 40,
+          "win_rate_pct": 49.1,
+          "n": 55,
           "sample_sufficient": true,
+          "t_stat": 1.0562,
+          "p_value": 0.2909,
+          "ci95_low": -1.0176,
+          "ci95_high": 3.0387,
+          "significant_05": false,
           "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": 6.56,
-          "median_car_pct": 6.51,
-          "win_rate_pct": 57.5,
-          "n": 40,
+          "mean_car_pct": 7.62,
+          "median_car_pct": 8.15,
+          "win_rate_pct": 61.1,
+          "n": 54,
           "sample_sufficient": true,
+          "t_stat": 3.5465,
+          "p_value": 0.0004,
+          "ci95_low": 3.3753,
+          "ci95_high": 11.4985,
+          "significant_05": true,
           "note": ""
         }
       },
       "capex_up": {
         "window_0_1": {
-          "mean_car_pct": -0.94,
-          "median_car_pct": -1.16,
-          "win_rate_pct": 40.0,
-          "n": 35,
+          "mean_car_pct": -0.69,
+          "median_car_pct": -1.39,
+          "win_rate_pct": 38.0,
+          "n": 50,
           "sample_sufficient": true,
+          "t_stat": -1.9667,
+          "p_value": 0.0492,
+          "ci95_low": -1.3469,
+          "ci95_high": 0.013,
+          "significant_05": false,
           "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": 0.73,
-          "median_car_pct": -0.3,
-          "win_rate_pct": 37.1,
-          "n": 35,
+          "mean_car_pct": 0.97,
+          "median_car_pct": -0.13,
+          "win_rate_pct": 44.0,
+          "n": 50,
           "sample_sufficient": true,
+          "t_stat": 0.8176,
+          "p_value": 0.4136,
+          "ci95_low": -1.5276,
+          "ci95_high": 3.3207,
+          "significant_05": false,
           "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": 5.39,
-          "median_car_pct": 4.64,
-          "win_rate_pct": 54.3,
-          "n": 35,
+          "mean_car_pct": 6.89,
+          "median_car_pct": 7.14,
+          "win_rate_pct": 59.2,
+          "n": 49,
           "sample_sufficient": true,
+          "t_stat": 2.9974,
+          "p_value": 0.0027,
+          "ci95_low": 2.7331,
+          "ci95_high": 11.145,
+          "significant_05": true,
           "note": ""
         }
       },
       "nvda_only": {
         "window_0_1": {
-          "mean_car_pct": -1.27,
-          "median_car_pct": -1.27,
-          "win_rate_pct": 25.0,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "mean_car_pct": -0.83,
+          "median_car_pct": -0.83,
+          "win_rate_pct": 27.3,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": -1.2748,
+          "p_value": 0.2024,
+          "ci95_low": -1.9287,
+          "ci95_high": 0.4928,
+          "significant_05": false,
+          "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": 1.36,
-          "median_car_pct": 1.17,
-          "win_rate_pct": 50.0,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "mean_car_pct": 1.98,
+          "median_car_pct": 2.58,
+          "win_rate_pct": 54.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 1.1402,
+          "p_value": 0.2542,
+          "ci95_low": -0.9828,
+          "ci95_high": 5.4592,
+          "significant_05": false,
+          "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": 10.84,
-          "median_car_pct": 6.51,
-          "win_rate_pct": 87.5,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "mean_car_pct": 11.64,
+          "median_car_pct": 6.88,
+          "win_rate_pct": 90.0,
+          "n": 10,
+          "sample_sufficient": true,
+          "t_stat": 3.2339,
+          "p_value": 0.0012,
+          "ci95_low": 5.3417,
+          "ci95_high": 18.5901,
+          "significant_05": true,
+          "note": ""
+        }
+      },
+      "season_clustered": {
+        "window_0_1": {
+          "mean_car_pct": -0.37,
+          "median_car_pct": -0.32,
+          "win_rate_pct": 36.4,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": -0.7984,
+          "p_value": 0.4246,
+          "ci95_low": -1.1562,
+          "ci95_high": 0.5681,
+          "significant_05": false,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": 1.14,
+          "median_car_pct": 1.36,
+          "win_rate_pct": 63.6,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.592,
+          "p_value": 0.5538,
+          "ci95_low": -2.2894,
+          "ci95_high": 4.7611,
+          "significant_05": false,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": 7.11,
+          "median_car_pct": 10.74,
+          "win_rate_pct": 54.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 1.5092,
+          "p_value": 0.1312,
+          "ci95_low": -1.3761,
+          "ci95_high": 16.115,
+          "significant_05": false,
+          "note": ""
         }
       }
     },
     "先进封装": {
       "all_events": {
         "window_0_1": {
-          "mean_car_pct": 0.06,
-          "median_car_pct": -0.59,
-          "win_rate_pct": 40.0,
-          "n": 40,
+          "mean_car_pct": 0.11,
+          "median_car_pct": -0.58,
+          "win_rate_pct": 43.6,
+          "n": 55,
           "sample_sufficient": true,
+          "t_stat": 0.4983,
+          "p_value": 0.6183,
+          "ci95_low": -0.3411,
+          "ci95_high": 0.5279,
+          "significant_05": false,
           "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": 0.16,
-          "median_car_pct": 0.21,
-          "win_rate_pct": 57.5,
-          "n": 40,
+          "mean_car_pct": 0.75,
+          "median_car_pct": 0.4,
+          "win_rate_pct": 56.4,
+          "n": 55,
           "sample_sufficient": true,
+          "t_stat": 1.3348,
+          "p_value": 0.1819,
+          "ci95_low": -0.3062,
+          "ci95_high": 1.7892,
+          "significant_05": false,
           "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": -1.28,
-          "median_car_pct": -1.89,
-          "win_rate_pct": 40.0,
-          "n": 40,
+          "mean_car_pct": 1.89,
+          "median_car_pct": -1.33,
+          "win_rate_pct": 48.1,
+          "n": 54,
           "sample_sufficient": true,
+          "t_stat": 1.2099,
+          "p_value": 0.2263,
+          "ci95_low": -1.0703,
+          "ci95_high": 4.94,
+          "significant_05": false,
           "note": ""
         }
       },
       "capex_up": {
         "window_0_1": {
-          "mean_car_pct": -0.2,
+          "mean_car_pct": -0.06,
           "median_car_pct": -0.6,
-          "win_rate_pct": 34.3,
-          "n": 35,
+          "win_rate_pct": 40.0,
+          "n": 50,
           "sample_sufficient": true,
+          "t_stat": -0.2591,
+          "p_value": 0.7956,
+          "ci95_low": -0.5133,
+          "ci95_high": 0.392,
+          "significant_05": false,
           "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": 0.12,
-          "median_car_pct": 0.01,
-          "win_rate_pct": 57.1,
-          "n": 35,
+          "mean_car_pct": 0.78,
+          "median_car_pct": 0.21,
+          "win_rate_pct": 56.0,
+          "n": 50,
           "sample_sufficient": true,
+          "t_stat": 1.29,
+          "p_value": 0.1971,
+          "ci95_low": -0.3638,
+          "ci95_high": 2.0458,
+          "significant_05": false,
           "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": -1.93,
-          "median_car_pct": -2.0,
-          "win_rate_pct": 37.1,
-          "n": 35,
+          "mean_car_pct": 1.75,
+          "median_car_pct": -1.41,
+          "win_rate_pct": 46.9,
+          "n": 49,
           "sample_sufficient": true,
+          "t_stat": 1.0241,
+          "p_value": 0.3058,
+          "ci95_low": -1.2605,
+          "ci95_high": 5.0365,
+          "significant_05": false,
           "note": ""
         }
       },
       "nvda_only": {
         "window_0_1": {
-          "mean_car_pct": 0.18,
-          "median_car_pct": -0.41,
-          "win_rate_pct": 25.0,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "mean_car_pct": 0.42,
+          "median_car_pct": -0.38,
+          "win_rate_pct": 36.4,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.7451,
+          "p_value": 0.4562,
+          "ci95_low": -0.5112,
+          "ci95_high": 1.6182,
+          "significant_05": false,
+          "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": 0.67,
-          "median_car_pct": 0.55,
-          "win_rate_pct": 62.5,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "mean_car_pct": 1.36,
+          "median_car_pct": 0.46,
+          "win_rate_pct": 54.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.7068,
+          "p_value": 0.4797,
+          "ci95_low": -1.4634,
+          "ci95_high": 5.4422,
+          "significant_05": false,
+          "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": 0.6,
-          "median_car_pct": 0.57,
-          "win_rate_pct": 75.0,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "mean_car_pct": 3.45,
+          "median_car_pct": 1.14,
+          "win_rate_pct": 80.0,
+          "n": 10,
+          "sample_sufficient": true,
+          "t_stat": 1.1507,
+          "p_value": 0.2498,
+          "ci95_low": -1.3281,
+          "ci95_high": 9.5624,
+          "significant_05": false,
+          "note": ""
+        }
+      },
+      "season_clustered": {
+        "window_0_1": {
+          "mean_car_pct": 0.11,
+          "median_car_pct": 0.19,
+          "win_rate_pct": 54.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.5581,
+          "p_value": 0.5768,
+          "ci95_low": -0.2307,
+          "ci95_high": 0.5255,
+          "significant_05": false,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": 0.75,
+          "median_car_pct": 0.48,
+          "win_rate_pct": 63.6,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.8112,
+          "p_value": 0.4172,
+          "ci95_low": -0.7457,
+          "ci95_high": 2.5365,
+          "significant_05": false,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": 1.65,
+          "median_car_pct": -1.21,
+          "win_rate_pct": 36.4,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.4827,
+          "p_value": 0.6293,
+          "ci95_low": -3.3461,
+          "ci95_high": 8.9842,
+          "significant_05": false,
+          "note": ""
         }
       }
     },
     "光刻胶": {
       "all_events": {
         "window_0_1": {
-          "mean_car_pct": 0.38,
-          "median_car_pct": 0.22,
-          "win_rate_pct": 55.0,
-          "n": 40,
+          "mean_car_pct": 0.18,
+          "median_car_pct": -0.03,
+          "win_rate_pct": 45.5,
+          "n": 55,
           "sample_sufficient": true,
+          "t_stat": 1.0249,
+          "p_value": 0.3054,
+          "ci95_low": -0.1687,
+          "ci95_high": 0.4876,
+          "significant_05": false,
           "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": 0.44,
-          "median_car_pct": 0.44,
-          "win_rate_pct": 52.5,
-          "n": 40,
+          "mean_car_pct": 0.55,
+          "median_car_pct": 0.48,
+          "win_rate_pct": 52.7,
+          "n": 55,
           "sample_sufficient": true,
+          "t_stat": 1.1782,
+          "p_value": 0.2387,
+          "ci95_low": -0.3521,
+          "ci95_high": 1.366,
+          "significant_05": false,
           "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": 1.11,
+          "mean_car_pct": 1.09,
           "median_car_pct": 1.56,
-          "win_rate_pct": 62.5,
-          "n": 40,
+          "win_rate_pct": 59.3,
+          "n": 54,
           "sample_sufficient": true,
+          "t_stat": 1.3685,
+          "p_value": 0.1712,
+          "ci95_low": -0.4406,
+          "ci95_high": 2.5131,
+          "significant_05": false,
           "note": ""
         }
       },
       "capex_up": {
         "window_0_1": {
-          "mean_car_pct": 0.33,
-          "median_car_pct": -0.01,
-          "win_rate_pct": 48.6,
-          "n": 35,
+          "mean_car_pct": 0.13,
+          "median_car_pct": -0.06,
+          "win_rate_pct": 40.0,
+          "n": 50,
           "sample_sufficient": true,
+          "t_stat": 0.6632,
+          "p_value": 0.5072,
+          "ci95_low": -0.247,
+          "ci95_high": 0.5007,
+          "significant_05": false,
           "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": 0.24,
-          "median_car_pct": -0.66,
-          "win_rate_pct": 45.7,
-          "n": 35,
+          "mean_car_pct": 0.42,
+          "median_car_pct": -0.37,
+          "win_rate_pct": 48.0,
+          "n": 50,
           "sample_sufficient": true,
+          "t_stat": 0.8279,
+          "p_value": 0.4077,
+          "ci95_low": -0.5237,
+          "ci95_high": 1.3973,
+          "significant_05": false,
           "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": 0.7,
+          "mean_car_pct": 0.8,
           "median_car_pct": 0.99,
-          "win_rate_pct": 60.0,
-          "n": 35,
+          "win_rate_pct": 57.1,
+          "n": 49,
           "sample_sufficient": true,
+          "t_stat": 0.9345,
+          "p_value": 0.35,
+          "ci95_low": -0.7307,
+          "ci95_high": 2.463,
+          "significant_05": false,
           "note": ""
         }
       },
       "nvda_only": {
         "window_0_1": {
-          "mean_car_pct": 0.12,
-          "median_car_pct": -0.04,
-          "win_rate_pct": 37.5,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "mean_car_pct": 0.04,
+          "median_car_pct": -0.07,
+          "win_rate_pct": 27.3,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.1183,
+          "p_value": 0.9059,
+          "ci95_low": -0.5706,
+          "ci95_high": 0.7301,
+          "significant_05": false,
+          "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": 1.36,
-          "median_car_pct": 0.54,
-          "win_rate_pct": 62.5,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "mean_car_pct": 0.06,
+          "median_car_pct": -0.66,
+          "win_rate_pct": 45.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.0546,
+          "p_value": 0.9564,
+          "ci95_low": -1.8031,
+          "ci95_high": 2.3786,
+          "significant_05": false,
+          "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": 4.53,
-          "median_car_pct": 3.68,
-          "win_rate_pct": 87.5,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "mean_car_pct": 4.24,
+          "median_car_pct": 3.56,
+          "win_rate_pct": 90.0,
+          "n": 10,
+          "sample_sufficient": true,
+          "t_stat": 3.493,
+          "p_value": 0.0005,
+          "ci95_low": 2.1707,
+          "ci95_high": 6.6029,
+          "significant_05": true,
+          "note": ""
+        }
+      },
+      "season_clustered": {
+        "window_0_1": {
+          "mean_car_pct": 0.18,
+          "median_car_pct": 0.2,
+          "win_rate_pct": 63.6,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.712,
+          "p_value": 0.4765,
+          "ci95_low": -0.2766,
+          "ci95_high": 0.639,
+          "significant_05": false,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": 0.55,
+          "median_car_pct": 0.53,
+          "win_rate_pct": 72.7,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.7859,
+          "p_value": 0.4319,
+          "ci95_low": -0.6211,
+          "ci95_high": 1.8766,
+          "significant_05": false,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": 1.03,
+          "median_car_pct": 0.32,
+          "win_rate_pct": 54.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.7319,
+          "p_value": 0.4642,
+          "ci95_low": -1.3453,
+          "ci95_high": 3.8897,
+          "significant_05": false,
+          "note": ""
         }
       }
     },
     "国产AI芯片": {
       "all_events": {
         "window_0_1": {
-          "mean_car_pct": 0.18,
-          "median_car_pct": 0.29,
-          "win_rate_pct": 52.5,
-          "n": 40,
+          "mean_car_pct": 0.11,
+          "median_car_pct": -0.0,
+          "win_rate_pct": 49.1,
+          "n": 55,
           "sample_sufficient": true,
+          "t_stat": 0.6108,
+          "p_value": 0.5413,
+          "ci95_low": -0.2629,
+          "ci95_high": 0.4365,
+          "significant_05": false,
           "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": -0.0,
-          "median_car_pct": -0.03,
-          "win_rate_pct": 50.0,
-          "n": 40,
+          "mean_car_pct": -0.21,
+          "median_car_pct": -0.12,
+          "win_rate_pct": 47.3,
+          "n": 55,
           "sample_sufficient": true,
+          "t_stat": -0.5286,
+          "p_value": 0.5971,
+          "ci95_low": -0.9758,
+          "ci95_high": 0.4906,
+          "significant_05": false,
           "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": 2.69,
-          "median_car_pct": 2.92,
-          "win_rate_pct": 62.5,
-          "n": 40,
+          "mean_car_pct": 0.73,
+          "median_car_pct": 0.41,
+          "win_rate_pct": 50.0,
+          "n": 54,
           "sample_sufficient": true,
+          "t_stat": 0.8625,
+          "p_value": 0.3884,
+          "ci95_low": -0.8964,
+          "ci95_high": 2.2795,
+          "significant_05": false,
           "note": ""
         }
       },
       "capex_up": {
         "window_0_1": {
-          "mean_car_pct": 0.05,
-          "median_car_pct": -0.1,
-          "win_rate_pct": 45.7,
-          "n": 35,
+          "mean_car_pct": 0.01,
+          "median_car_pct": -0.05,
+          "win_rate_pct": 44.0,
+          "n": 50,
           "sample_sufficient": true,
+          "t_stat": 0.0722,
+          "p_value": 0.9425,
+          "ci95_low": -0.3818,
+          "ci95_high": 0.3923,
+          "significant_05": false,
           "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": -0.08,
-          "median_car_pct": -0.12,
-          "win_rate_pct": 48.6,
-          "n": 35,
+          "mean_car_pct": -0.28,
+          "median_car_pct": -0.28,
+          "win_rate_pct": 46.0,
+          "n": 50,
           "sample_sufficient": true,
+          "t_stat": -0.6911,
+          "p_value": 0.4895,
+          "ci95_low": -1.0934,
+          "ci95_high": 0.5188,
+          "significant_05": false,
           "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": 2.97,
-          "median_car_pct": 3.45,
-          "win_rate_pct": 65.7,
-          "n": 35,
+          "mean_car_pct": 0.73,
+          "median_car_pct": 0.98,
+          "win_rate_pct": 51.0,
+          "n": 49,
           "sample_sufficient": true,
+          "t_stat": 0.7939,
+          "p_value": 0.4272,
+          "ci95_low": -0.8489,
+          "ci95_high": 2.4258,
+          "significant_05": false,
           "note": ""
         }
       },
       "nvda_only": {
         "window_0_1": {
-          "mean_car_pct": -0.37,
-          "median_car_pct": -0.53,
-          "win_rate_pct": 37.5,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "mean_car_pct": -0.55,
+          "median_car_pct": -0.28,
+          "win_rate_pct": 45.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": -1.0224,
+          "p_value": 0.3066,
+          "ci95_low": -1.5067,
+          "ci95_high": 0.4157,
+          "significant_05": false,
+          "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": -0.11,
-          "median_car_pct": 0.78,
-          "win_rate_pct": 62.5,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "mean_car_pct": 0.05,
+          "median_car_pct": 0.05,
+          "win_rate_pct": 54.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.056,
+          "p_value": 0.9553,
+          "ci95_low": -1.6746,
+          "ci95_high": 1.7257,
+          "significant_05": false,
+          "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": 2.12,
+          "mean_car_pct": 1.71,
           "median_car_pct": 1.67,
           "win_rate_pct": 50.0,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "n": 10,
+          "sample_sufficient": true,
+          "t_stat": 1.1872,
+          "p_value": 0.2352,
+          "ci95_low": -0.7769,
+          "ci95_high": 4.2714,
+          "significant_05": false,
+          "note": ""
+        }
+      },
+      "season_clustered": {
+        "window_0_1": {
+          "mean_car_pct": 0.11,
+          "median_car_pct": 0.06,
+          "win_rate_pct": 54.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.5923,
+          "p_value": 0.5536,
+          "ci95_low": -0.2148,
+          "ci95_high": 0.471,
+          "significant_05": false,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": -0.21,
+          "median_car_pct": -0.01,
+          "win_rate_pct": 45.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": -0.3437,
+          "p_value": 0.7311,
+          "ci95_low": -1.2756,
+          "ci95_high": 0.8608,
+          "significant_05": false,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": 0.7,
+          "median_car_pct": 0.61,
+          "win_rate_pct": 54.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.4176,
+          "p_value": 0.6763,
+          "ci95_low": -2.2357,
+          "ci95_high": 3.8179,
+          "significant_05": false,
+          "note": ""
         }
       }
     },
     "HBM": {
       "all_events": {
         "window_0_1": {
-          "mean_car_pct": -0.16,
+          "mean_car_pct": 0.01,
           "median_car_pct": -0.45,
-          "win_rate_pct": 35.0,
-          "n": 40,
+          "win_rate_pct": 41.8,
+          "n": 55,
           "sample_sufficient": true,
+          "t_stat": 0.0402,
+          "p_value": 0.9679,
+          "ci95_low": -0.477,
+          "ci95_high": 0.4596,
+          "significant_05": false,
           "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": -0.65,
-          "median_car_pct": -0.94,
-          "win_rate_pct": 30.0,
-          "n": 40,
+          "mean_car_pct": 0.1,
+          "median_car_pct": -0.91,
+          "win_rate_pct": 36.4,
+          "n": 55,
           "sample_sufficient": true,
+          "t_stat": 0.2086,
+          "p_value": 0.8348,
+          "ci95_low": -0.8749,
+          "ci95_high": 0.9999,
+          "significant_05": false,
           "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": -0.59,
-          "median_car_pct": -2.56,
-          "win_rate_pct": 37.5,
-          "n": 40,
+          "mean_car_pct": 2.53,
+          "median_car_pct": -0.95,
+          "win_rate_pct": 44.4,
+          "n": 54,
           "sample_sufficient": true,
+          "t_stat": 1.524,
+          "p_value": 0.1275,
+          "ci95_low": -0.5355,
+          "ci95_high": 5.6727,
+          "significant_05": false,
           "note": ""
         }
       },
       "capex_up": {
         "window_0_1": {
-          "mean_car_pct": -0.43,
-          "median_car_pct": -0.84,
-          "win_rate_pct": 28.6,
-          "n": 35,
+          "mean_car_pct": -0.16,
+          "median_car_pct": -0.53,
+          "win_rate_pct": 38.0,
+          "n": 50,
           "sample_sufficient": true,
+          "t_stat": -0.6341,
+          "p_value": 0.526,
+          "ci95_low": -0.6672,
+          "ci95_high": 0.3678,
+          "significant_05": false,
           "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": -0.62,
-          "median_car_pct": -0.93,
-          "win_rate_pct": 28.6,
-          "n": 35,
+          "mean_car_pct": 0.2,
+          "median_car_pct": -0.81,
+          "win_rate_pct": 36.0,
+          "n": 50,
           "sample_sufficient": true,
+          "t_stat": 0.3818,
+          "p_value": 0.7026,
+          "ci95_low": -0.831,
+          "ci95_high": 1.2535,
+          "significant_05": false,
           "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": -1.29,
-          "median_car_pct": -2.72,
-          "win_rate_pct": 34.3,
-          "n": 35,
+          "mean_car_pct": 2.35,
+          "median_car_pct": -1.72,
+          "win_rate_pct": 42.9,
+          "n": 49,
           "sample_sufficient": true,
+          "t_stat": 1.3134,
+          "p_value": 0.1891,
+          "ci95_low": -0.797,
+          "ci95_high": 5.8412,
+          "significant_05": false,
           "note": ""
         }
       },
       "nvda_only": {
         "window_0_1": {
-          "mean_car_pct": -0.21,
-          "median_car_pct": -1.2,
-          "win_rate_pct": 37.5,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "mean_car_pct": 0.18,
+          "median_car_pct": -1.15,
+          "win_rate_pct": 45.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.2395,
+          "p_value": 0.8107,
+          "ci95_low": -1.0709,
+          "ci95_high": 1.6623,
+          "significant_05": false,
+          "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": 0.67,
-          "median_car_pct": 0.43,
-          "win_rate_pct": 50.0,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "mean_car_pct": 0.55,
+          "median_car_pct": -0.12,
+          "win_rate_pct": 45.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.4432,
+          "p_value": 0.6576,
+          "ci95_low": -1.4881,
+          "ci95_high": 3.0028,
+          "significant_05": false,
+          "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": 4.6,
+          "mean_car_pct": 6.69,
           "median_car_pct": 3.1,
-          "win_rate_pct": 75.0,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "win_rate_pct": 70.0,
+          "n": 10,
+          "sample_sufficient": true,
+          "t_stat": 1.9957,
+          "p_value": 0.046,
+          "ci95_low": 1.0602,
+          "ci95_high": 13.6231,
+          "significant_05": true,
+          "note": ""
+        }
+      },
+      "season_clustered": {
+        "window_0_1": {
+          "mean_car_pct": 0.01,
+          "median_car_pct": -0.2,
+          "win_rate_pct": 36.4,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.0327,
+          "p_value": 0.9739,
+          "ci95_low": -0.4755,
+          "ci95_high": 0.637,
+          "significant_05": false,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": 0.1,
+          "median_car_pct": -0.16,
+          "win_rate_pct": 45.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.1168,
+          "p_value": 0.9071,
+          "ci95_low": -1.3146,
+          "ci95_high": 1.8695,
+          "significant_05": false,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": 2.27,
+          "median_car_pct": -1.04,
+          "win_rate_pct": 36.4,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.6476,
+          "p_value": 0.5172,
+          "ci95_low": -2.9989,
+          "ci95_high": 9.961,
+          "significant_05": false,
+          "note": ""
         }
       }
     },
     "电子特气": {
       "all_events": {
         "window_0_1": {
-          "mean_car_pct": 0.1,
+          "mean_car_pct": -0.32,
           "median_car_pct": -0.08,
-          "win_rate_pct": 47.5,
-          "n": 40,
+          "win_rate_pct": 47.3,
+          "n": 55,
           "sample_sufficient": true,
+          "t_stat": -1.3264,
+          "p_value": 0.1847,
+          "ci95_low": -0.8215,
+          "ci95_high": 0.0967,
+          "significant_05": false,
           "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": -0.01,
-          "median_car_pct": -0.56,
-          "win_rate_pct": 47.5,
-          "n": 40,
+          "mean_car_pct": 0.04,
+          "median_car_pct": -0.49,
+          "win_rate_pct": 47.3,
+          "n": 55,
           "sample_sufficient": true,
+          "t_stat": 0.0539,
+          "p_value": 0.957,
+          "ci95_low": -1.2759,
+          "ci95_high": 1.1366,
+          "significant_05": false,
           "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": 0.02,
+          "mean_car_pct": 0.84,
           "median_car_pct": -0.28,
-          "win_rate_pct": 47.5,
-          "n": 40,
+          "win_rate_pct": 46.3,
+          "n": 54,
           "sample_sufficient": true,
+          "t_stat": 0.7761,
+          "p_value": 0.4377,
+          "ci95_low": -1.1271,
+          "ci95_high": 2.9775,
+          "significant_05": false,
           "note": ""
         }
       },
       "capex_up": {
         "window_0_1": {
-          "mean_car_pct": 0.25,
-          "median_car_pct": 0.05,
-          "win_rate_pct": 51.4,
-          "n": 35,
+          "mean_car_pct": -0.27,
+          "median_car_pct": -0.02,
+          "win_rate_pct": 50.0,
+          "n": 50,
           "sample_sufficient": true,
+          "t_stat": -1.0103,
+          "p_value": 0.3123,
+          "ci95_low": -0.7948,
+          "ci95_high": 0.2384,
+          "significant_05": false,
           "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": 0.09,
-          "median_car_pct": 0.41,
-          "win_rate_pct": 51.4,
-          "n": 35,
+          "mean_car_pct": 0.11,
+          "median_car_pct": -0.04,
+          "win_rate_pct": 50.0,
+          "n": 50,
           "sample_sufficient": true,
+          "t_stat": 0.1512,
+          "p_value": 0.8798,
+          "ci95_low": -1.2596,
+          "ci95_high": 1.6426,
+          "significant_05": false,
           "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": -0.77,
-          "median_car_pct": -0.28,
+          "mean_car_pct": 0.36,
+          "median_car_pct": -0.36,
           "win_rate_pct": 42.9,
-          "n": 35,
+          "n": 49,
           "sample_sufficient": true,
+          "t_stat": 0.3204,
+          "p_value": 0.7486,
+          "ci95_low": -1.5892,
+          "ci95_high": 2.6892,
+          "significant_05": false,
           "note": ""
         }
       },
       "nvda_only": {
         "window_0_1": {
-          "mean_car_pct": 0.16,
-          "median_car_pct": 0.02,
-          "win_rate_pct": 50.0,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "mean_car_pct": 0.06,
+          "median_car_pct": 0.09,
+          "win_rate_pct": 54.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.2405,
+          "p_value": 0.81,
+          "ci95_low": -0.378,
+          "ci95_high": 0.5479,
+          "significant_05": false,
+          "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": 1.0,
-          "median_car_pct": 0.82,
-          "win_rate_pct": 62.5,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "mean_car_pct": -0.44,
+          "median_car_pct": -0.63,
+          "win_rate_pct": 45.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": -0.4256,
+          "p_value": 0.6704,
+          "ci95_low": -2.3182,
+          "ci95_high": 1.4153,
+          "significant_05": false,
+          "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": 2.93,
+          "mean_car_pct": 5.66,
           "median_car_pct": 2.76,
-          "win_rate_pct": 75.0,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "win_rate_pct": 70.0,
+          "n": 10,
+          "sample_sufficient": true,
+          "t_stat": 1.5268,
+          "p_value": 0.1268,
+          "ci95_low": 0.5403,
+          "ci95_high": 13.3674,
+          "significant_05": false,
+          "note": ""
+        }
+      },
+      "season_clustered": {
+        "window_0_1": {
+          "mean_car_pct": -0.32,
+          "median_car_pct": -0.34,
+          "win_rate_pct": 36.4,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": -0.7919,
+          "p_value": 0.4284,
+          "ci95_low": -1.094,
+          "ci95_high": 0.3599,
+          "significant_05": false,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": 0.04,
+          "median_car_pct": -0.17,
+          "win_rate_pct": 45.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.0302,
+          "p_value": 0.9759,
+          "ci95_low": -1.9975,
+          "ci95_high": 2.3188,
+          "significant_05": false,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": 0.7,
+          "median_car_pct": -0.15,
+          "win_rate_pct": 45.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.4188,
+          "p_value": 0.6753,
+          "ci95_low": -2.0185,
+          "ci95_high": 4.1404,
+          "significant_05": false,
+          "note": ""
         }
       }
     },
     "电子布": {
       "all_events": {
         "window_0_1": {
-          "mean_car_pct": 0.02,
+          "mean_car_pct": 0.29,
           "median_car_pct": 0.1,
-          "win_rate_pct": 57.5,
-          "n": 40,
+          "win_rate_pct": 58.2,
+          "n": 55,
           "sample_sufficient": true,
+          "t_stat": 0.868,
+          "p_value": 0.3854,
+          "ci95_low": -0.3765,
+          "ci95_high": 0.9216,
+          "significant_05": false,
           "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": 1.28,
-          "median_car_pct": 0.41,
-          "win_rate_pct": 55.0,
-          "n": 40,
+          "mean_car_pct": 2.36,
+          "median_car_pct": 0.91,
+          "win_rate_pct": 58.2,
+          "n": 55,
           "sample_sufficient": true,
+          "t_stat": 2.578,
+          "p_value": 0.0099,
+          "ci95_low": 0.6557,
+          "ci95_high": 4.0151,
+          "significant_05": true,
           "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": 6.75,
-          "median_car_pct": 3.65,
-          "win_rate_pct": 80.0,
-          "n": 40,
+          "mean_car_pct": 7.22,
+          "median_car_pct": 7.6,
+          "win_rate_pct": 77.8,
+          "n": 54,
           "sample_sufficient": true,
+          "t_stat": 4.1529,
+          "p_value": 0.0,
+          "ci95_low": 3.843,
+          "ci95_high": 10.3337,
+          "significant_05": true,
           "note": ""
         }
       },
       "capex_up": {
         "window_0_1": {
-          "mean_car_pct": -0.18,
+          "mean_car_pct": 0.18,
           "median_car_pct": 0.1,
-          "win_rate_pct": 57.1,
-          "n": 35,
+          "win_rate_pct": 58.0,
+          "n": 50,
           "sample_sufficient": true,
+          "t_stat": 0.4884,
+          "p_value": 0.6253,
+          "ci95_low": -0.5125,
+          "ci95_high": 0.8685,
+          "significant_05": false,
           "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": 0.45,
-          "median_car_pct": 0.11,
-          "win_rate_pct": 51.4,
-          "n": 35,
+          "mean_car_pct": 1.89,
+          "median_car_pct": 0.73,
+          "win_rate_pct": 56.0,
+          "n": 50,
           "sample_sufficient": true,
+          "t_stat": 2.0673,
+          "p_value": 0.0387,
+          "ci95_low": 0.2185,
+          "ci95_high": 3.7602,
+          "significant_05": true,
           "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": 4.63,
-          "median_car_pct": 3.23,
-          "win_rate_pct": 77.1,
-          "n": 35,
+          "mean_car_pct": 5.76,
+          "median_car_pct": 4.43,
+          "win_rate_pct": 75.5,
+          "n": 49,
           "sample_sufficient": true,
+          "t_stat": 3.4133,
+          "p_value": 0.0006,
+          "ci95_low": 2.7822,
+          "ci95_high": 8.9676,
+          "significant_05": true,
           "note": ""
         }
       },
       "nvda_only": {
         "window_0_1": {
-          "mean_car_pct": -0.47,
-          "median_car_pct": 0.16,
-          "win_rate_pct": 62.5,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "mean_car_pct": 0.42,
+          "median_car_pct": 0.31,
+          "win_rate_pct": 63.6,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.4091,
+          "p_value": 0.6825,
+          "ci95_low": -1.1504,
+          "ci95_high": 2.5359,
+          "significant_05": false,
+          "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": 0.36,
-          "median_car_pct": 1.55,
-          "win_rate_pct": 62.5,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "mean_car_pct": 2.2,
+          "median_car_pct": 1.03,
+          "win_rate_pct": 63.6,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.979,
+          "p_value": 0.3276,
+          "ci95_low": -1.1664,
+          "ci95_high": 6.8155,
+          "significant_05": false,
+          "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": -0.08,
-          "median_car_pct": 4.92,
-          "win_rate_pct": 62.5,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "mean_car_pct": 5.28,
+          "median_car_pct": 7.6,
+          "win_rate_pct": 70.0,
+          "n": 10,
+          "sample_sufficient": true,
+          "t_stat": 0.9558,
+          "p_value": 0.3392,
+          "ci95_low": -4.1644,
+          "ci95_high": 16.419,
+          "significant_05": false,
+          "note": ""
+        }
+      },
+      "season_clustered": {
+        "window_0_1": {
+          "mean_car_pct": 0.29,
+          "median_car_pct": 0.02,
+          "win_rate_pct": 54.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.5076,
+          "p_value": 0.6117,
+          "ci95_low": -0.5139,
+          "ci95_high": 1.5303,
+          "significant_05": false,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": 2.36,
+          "median_car_pct": 1.55,
+          "win_rate_pct": 54.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 1.4974,
+          "p_value": 0.1343,
+          "ci95_low": -0.2136,
+          "ci95_high": 5.6297,
+          "significant_05": false,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": 6.85,
+          "median_car_pct": 4.39,
+          "win_rate_pct": 90.9,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 2.1264,
+          "p_value": 0.0335,
+          "ci95_low": 1.6678,
+          "ci95_high": 13.1557,
+          "significant_05": true,
+          "note": ""
         }
       }
     },
     "上游小金属材料": {
       "all_events": {
         "window_0_1": {
-          "mean_car_pct": 0.21,
-          "median_car_pct": -0.12,
-          "win_rate_pct": 45.0,
-          "n": 40,
+          "mean_car_pct": 0.2,
+          "median_car_pct": -0.08,
+          "win_rate_pct": 47.3,
+          "n": 55,
           "sample_sufficient": true,
+          "t_stat": 0.7152,
+          "p_value": 0.4745,
+          "ci95_low": -0.3481,
+          "ci95_high": 0.6987,
+          "significant_05": false,
           "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": 0.85,
+          "mean_car_pct": 1.37,
           "median_car_pct": 0.76,
-          "win_rate_pct": 60.0,
-          "n": 40,
+          "win_rate_pct": 58.2,
+          "n": 55,
           "sample_sufficient": true,
+          "t_stat": 2.5049,
+          "p_value": 0.0122,
+          "ci95_low": 0.3476,
+          "ci95_high": 2.3214,
+          "significant_05": true,
           "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": 2.27,
-          "median_car_pct": 3.15,
-          "win_rate_pct": 67.5,
-          "n": 40,
+          "mean_car_pct": 2.92,
+          "median_car_pct": 2.85,
+          "win_rate_pct": 66.7,
+          "n": 54,
           "sample_sufficient": true,
+          "t_stat": 2.8102,
+          "p_value": 0.005,
+          "ci95_low": 0.9667,
+          "ci95_high": 4.8253,
+          "significant_05": true,
           "note": ""
         }
       },
       "capex_up": {
         "window_0_1": {
-          "mean_car_pct": 0.56,
-          "median_car_pct": -0.06,
-          "win_rate_pct": 48.6,
-          "n": 35,
+          "mean_car_pct": 0.45,
+          "median_car_pct": -0.02,
+          "win_rate_pct": 50.0,
+          "n": 50,
           "sample_sufficient": true,
+          "t_stat": 1.693,
+          "p_value": 0.0904,
+          "ci95_low": -0.0692,
+          "ci95_high": 0.9656,
+          "significant_05": false,
           "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": 1.35,
+          "mean_car_pct": 1.77,
           "median_car_pct": 0.76,
-          "win_rate_pct": 62.9,
-          "n": 35,
+          "win_rate_pct": 60.0,
+          "n": 50,
           "sample_sufficient": true,
+          "t_stat": 3.2095,
+          "p_value": 0.0013,
+          "ci95_low": 0.7275,
+          "ci95_high": 2.9213,
+          "significant_05": true,
           "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": 1.84,
-          "median_car_pct": 2.2,
-          "win_rate_pct": 65.7,
-          "n": 35,
+          "mean_car_pct": 2.68,
+          "median_car_pct": 2.68,
+          "win_rate_pct": 65.3,
+          "n": 49,
           "sample_sufficient": true,
+          "t_stat": 2.3833,
+          "p_value": 0.0172,
+          "ci95_low": 0.7142,
+          "ci95_high": 4.8646,
+          "significant_05": true,
           "note": ""
         }
       },
       "nvda_only": {
         "window_0_1": {
-          "mean_car_pct": 1.17,
-          "median_car_pct": 1.25,
-          "win_rate_pct": 62.5,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "mean_car_pct": 1.01,
+          "median_car_pct": 1.4,
+          "win_rate_pct": 63.6,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 1.3475,
+          "p_value": 0.1778,
+          "ci95_low": -0.3025,
+          "ci95_high": 2.4351,
+          "significant_05": false,
+          "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": 2.87,
-          "median_car_pct": 3.31,
-          "win_rate_pct": 75.0,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "mean_car_pct": 1.93,
+          "median_car_pct": 2.46,
+          "win_rate_pct": 63.6,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 1.6644,
+          "p_value": 0.096,
+          "ci95_low": -0.1011,
+          "ci95_high": 4.0839,
+          "significant_05": false,
+          "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": 0.84,
+          "mean_car_pct": 2.51,
           "median_car_pct": -2.37,
-          "win_rate_pct": 37.5,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "win_rate_pct": 40.0,
+          "n": 10,
+          "sample_sufficient": true,
+          "t_stat": 0.8708,
+          "p_value": 0.3839,
+          "ci95_low": -2.3322,
+          "ci95_high": 8.4548,
+          "significant_05": false,
+          "note": ""
+        }
+      },
+      "season_clustered": {
+        "window_0_1": {
+          "mean_car_pct": 0.2,
+          "median_car_pct": 0.22,
+          "win_rate_pct": 63.6,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.7887,
+          "p_value": 0.4303,
+          "ci95_low": -0.2091,
+          "ci95_high": 0.7345,
+          "significant_05": false,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": 1.37,
+          "median_car_pct": 0.35,
+          "win_rate_pct": 54.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 1.7499,
+          "p_value": 0.0801,
+          "ci95_low": 0.1817,
+          "ci95_high": 3.0903,
+          "significant_05": false,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": 2.71,
+          "median_car_pct": 4.01,
+          "win_rate_pct": 72.7,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 1.452,
+          "p_value": 0.1465,
+          "ci95_low": -0.5957,
+          "ci95_high": 6.1159,
+          "significant_05": false,
+          "note": ""
         }
       }
     },
     "L3·AI 办公与通用软件": {
       "all_events": {
         "window_0_1": {
-          "mean_car_pct": 0.83,
-          "median_car_pct": 0.14,
-          "win_rate_pct": 57.5,
-          "n": 40,
+          "mean_car_pct": 1.03,
+          "median_car_pct": 0.21,
+          "win_rate_pct": 58.2,
+          "n": 55,
           "sample_sufficient": true,
+          "t_stat": 2.2154,
+          "p_value": 0.0267,
+          "ci95_low": 0.1418,
+          "ci95_high": 1.8654,
+          "significant_05": true,
           "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": 0.54,
-          "median_car_pct": -0.15,
-          "win_rate_pct": 47.5,
-          "n": 40,
+          "mean_car_pct": 0.92,
+          "median_car_pct": -0.09,
+          "win_rate_pct": 49.1,
+          "n": 55,
           "sample_sufficient": true,
+          "t_stat": 1.4425,
+          "p_value": 0.1492,
+          "ci95_low": -0.3188,
+          "ci95_high": 2.0499,
+          "significant_05": false,
           "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": -3.3,
-          "median_car_pct": -3.15,
-          "win_rate_pct": 27.5,
-          "n": 40,
+          "mean_car_pct": -3.94,
+          "median_car_pct": -4.87,
+          "win_rate_pct": 24.1,
+          "n": 54,
           "sample_sufficient": true,
+          "t_stat": -2.9244,
+          "p_value": 0.0035,
+          "ci95_low": -6.5205,
+          "ci95_high": -1.5535,
+          "significant_05": true,
           "note": ""
         }
       },
       "capex_up": {
         "window_0_1": {
-          "mean_car_pct": 1.03,
-          "median_car_pct": 0.15,
+          "mean_car_pct": 1.18,
+          "median_car_pct": 0.21,
           "win_rate_pct": 60.0,
-          "n": 35,
+          "n": 50,
           "sample_sufficient": true,
+          "t_stat": 2.3824,
+          "p_value": 0.0172,
+          "ci95_low": 0.222,
+          "ci95_high": 2.1386,
+          "significant_05": true,
           "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": 0.66,
-          "median_car_pct": -0.09,
-          "win_rate_pct": 48.6,
-          "n": 35,
+          "mean_car_pct": 1.04,
+          "median_car_pct": 0.0,
+          "win_rate_pct": 50.0,
+          "n": 50,
           "sample_sufficient": true,
+          "t_stat": 1.5195,
+          "p_value": 0.1286,
+          "ci95_low": -0.3089,
+          "ci95_high": 2.4446,
+          "significant_05": false,
           "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": -2.63,
-          "median_car_pct": -2.78,
-          "win_rate_pct": 28.6,
-          "n": 35,
+          "mean_car_pct": -3.52,
+          "median_car_pct": -4.27,
+          "win_rate_pct": 24.5,
+          "n": 49,
           "sample_sufficient": true,
+          "t_stat": -2.436,
+          "p_value": 0.0149,
+          "ci95_low": -6.0576,
+          "ci95_high": -0.7791,
+          "significant_05": true,
           "note": ""
         }
       },
       "nvda_only": {
         "window_0_1": {
-          "mean_car_pct": 0.91,
-          "median_car_pct": 1.59,
-          "win_rate_pct": 62.5,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "mean_car_pct": 0.52,
+          "median_car_pct": 1.48,
+          "win_rate_pct": 54.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.7286,
+          "p_value": 0.4662,
+          "ci95_low": -0.7513,
+          "ci95_high": 1.8578,
+          "significant_05": false,
+          "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": 1.16,
-          "median_car_pct": 1.77,
-          "win_rate_pct": 62.5,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "mean_car_pct": 0.82,
+          "median_car_pct": 0.79,
+          "win_rate_pct": 54.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.5886,
+          "p_value": 0.5562,
+          "ci95_low": -1.5685,
+          "ci95_high": 3.4814,
+          "significant_05": false,
+          "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": -2.12,
+          "mean_car_pct": -3.2,
           "median_car_pct": -2.63,
-          "win_rate_pct": 25.0,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "win_rate_pct": 30.0,
+          "n": 10,
+          "sample_sufficient": true,
+          "t_stat": -1.2224,
+          "p_value": 0.2216,
+          "ci95_low": -7.7268,
+          "ci95_high": 1.8727,
+          "significant_05": false,
+          "note": ""
+        }
+      },
+      "season_clustered": {
+        "window_0_1": {
+          "mean_car_pct": 1.03,
+          "median_car_pct": 0.31,
+          "win_rate_pct": 54.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 1.3268,
+          "p_value": 0.1846,
+          "ci95_low": -0.1729,
+          "ci95_high": 2.6597,
+          "significant_05": false,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": 0.92,
+          "median_car_pct": 0.55,
+          "win_rate_pct": 63.6,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.8134,
+          "p_value": 0.416,
+          "ci95_low": -0.8847,
+          "ci95_high": 3.1434,
+          "significant_05": false,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": -4.01,
+          "median_car_pct": -6.71,
+          "win_rate_pct": 36.4,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": -1.6022,
+          "p_value": 0.1091,
+          "ci95_low": -8.2856,
+          "ci95_high": 0.8253,
+          "significant_05": false,
+          "note": ""
         }
       }
     },
     "L3·金融 IT 与投研": {
       "all_events": {
         "window_0_1": {
-          "mean_car_pct": 0.55,
-          "median_car_pct": 0.3,
-          "win_rate_pct": 55.0,
-          "n": 40,
+          "mean_car_pct": 0.34,
+          "median_car_pct": 0.22,
+          "win_rate_pct": 50.9,
+          "n": 55,
           "sample_sufficient": true,
+          "t_stat": 1.0118,
+          "p_value": 0.3116,
+          "ci95_low": -0.3163,
+          "ci95_high": 0.936,
+          "significant_05": false,
           "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": 2.11,
-          "median_car_pct": 0.34,
-          "win_rate_pct": 55.0,
-          "n": 40,
+          "mean_car_pct": 1.26,
+          "median_car_pct": -0.3,
+          "win_rate_pct": 47.3,
+          "n": 55,
           "sample_sufficient": true,
+          "t_stat": 1.5691,
+          "p_value": 0.1166,
+          "ci95_low": -0.2576,
+          "ci95_high": 2.7155,
+          "significant_05": false,
           "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": 1.18,
-          "median_car_pct": -0.3,
-          "win_rate_pct": 47.5,
-          "n": 40,
+          "mean_car_pct": -0.81,
+          "median_car_pct": -0.95,
+          "win_rate_pct": 38.9,
+          "n": 54,
           "sample_sufficient": true,
+          "t_stat": -0.5823,
+          "p_value": 0.5603,
+          "ci95_low": -3.309,
+          "ci95_high": 1.8816,
+          "significant_05": false,
           "note": ""
         }
       },
       "capex_up": {
         "window_0_1": {
-          "mean_car_pct": 0.81,
-          "median_car_pct": 0.58,
-          "win_rate_pct": 60.0,
-          "n": 35,
+          "mean_car_pct": 0.49,
+          "median_car_pct": 0.3,
+          "win_rate_pct": 54.0,
+          "n": 50,
           "sample_sufficient": true,
+          "t_stat": 1.3904,
+          "p_value": 0.1644,
+          "ci95_low": -0.1819,
+          "ci95_high": 1.1844,
+          "significant_05": false,
           "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": 2.23,
-          "median_car_pct": 0.23,
-          "win_rate_pct": 51.4,
-          "n": 35,
+          "mean_car_pct": 1.26,
+          "median_car_pct": -0.82,
+          "win_rate_pct": 44.0,
+          "n": 50,
           "sample_sufficient": true,
+          "t_stat": 1.4519,
+          "p_value": 0.1465,
+          "ci95_low": -0.3993,
+          "ci95_high": 2.9618,
+          "significant_05": false,
           "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": 2.02,
-          "median_car_pct": 1.11,
-          "win_rate_pct": 51.4,
-          "n": 35,
+          "mean_car_pct": -0.42,
+          "median_car_pct": -0.53,
+          "win_rate_pct": 40.8,
+          "n": 49,
           "sample_sufficient": true,
+          "t_stat": -0.274,
+          "p_value": 0.7841,
+          "ci95_low": -2.944,
+          "ci95_high": 2.7274,
+          "significant_05": false,
           "note": ""
         }
       },
       "nvda_only": {
         "window_0_1": {
-          "mean_car_pct": 0.44,
-          "median_car_pct": 0.3,
-          "win_rate_pct": 62.5,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "mean_car_pct": -0.18,
+          "median_car_pct": 0.27,
+          "win_rate_pct": 54.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": -0.3016,
+          "p_value": 0.763,
+          "ci95_low": -1.2706,
+          "ci95_high": 0.9162,
+          "significant_05": false,
+          "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": 0.28,
+          "mean_car_pct": -0.47,
           "median_car_pct": 0.34,
-          "win_rate_pct": 62.5,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "win_rate_pct": 54.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": -0.4597,
+          "p_value": 0.6458,
+          "ci95_low": -2.3157,
+          "ci95_high": 1.3874,
+          "significant_05": false,
+          "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": 6.64,
-          "median_car_pct": 1.41,
-          "win_rate_pct": 62.5,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "mean_car_pct": 2.92,
+          "median_car_pct": -0.73,
+          "win_rate_pct": 50.0,
+          "n": 10,
+          "sample_sufficient": true,
+          "t_stat": 0.4572,
+          "p_value": 0.6475,
+          "ci95_low": -7.0904,
+          "ci95_high": 15.9208,
+          "significant_05": false,
+          "note": ""
+        }
+      },
+      "season_clustered": {
+        "window_0_1": {
+          "mean_car_pct": 0.34,
+          "median_car_pct": 0.48,
+          "win_rate_pct": 63.6,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.8943,
+          "p_value": 0.3712,
+          "ci95_low": -0.3562,
+          "ci95_high": 1.055,
+          "significant_05": false,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": 1.26,
+          "median_car_pct": 0.3,
+          "win_rate_pct": 54.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.8672,
+          "p_value": 0.3858,
+          "ci95_low": -0.937,
+          "ci95_high": 4.395,
+          "significant_05": false,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": -0.92,
+          "median_car_pct": -0.78,
+          "win_rate_pct": 36.4,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": -0.4355,
+          "p_value": 0.6632,
+          "ci95_low": -4.536,
+          "ci95_high": 3.224,
+          "significant_05": false,
+          "note": ""
         }
       }
     },
     "L3·工业软件与政企": {
       "all_events": {
         "window_0_1": {
-          "mean_car_pct": 0.33,
+          "mean_car_pct": 0.42,
           "median_car_pct": -0.32,
-          "win_rate_pct": 45.0,
-          "n": 40,
+          "win_rate_pct": 47.3,
+          "n": 55,
           "sample_sufficient": true,
+          "t_stat": 1.1934,
+          "p_value": 0.2327,
+          "ci95_low": -0.2448,
+          "ci95_high": 1.049,
+          "significant_05": false,
           "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": 1.15,
-          "median_car_pct": 0.1,
-          "win_rate_pct": 52.5,
-          "n": 40,
+          "mean_car_pct": 0.62,
+          "median_car_pct": -0.21,
+          "win_rate_pct": 47.3,
+          "n": 55,
           "sample_sufficient": true,
+          "t_stat": 0.9451,
+          "p_value": 0.3446,
+          "ci95_low": -0.6262,
+          "ci95_high": 1.7935,
+          "significant_05": false,
           "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": -2.05,
-          "median_car_pct": -2.03,
-          "win_rate_pct": 32.5,
-          "n": 40,
+          "mean_car_pct": -3.41,
+          "median_car_pct": -2.62,
+          "win_rate_pct": 27.8,
+          "n": 54,
           "sample_sufficient": true,
+          "t_stat": -3.2367,
+          "p_value": 0.0012,
+          "ci95_low": -5.3607,
+          "ci95_high": -1.484,
+          "significant_05": true,
           "note": ""
         }
       },
       "capex_up": {
         "window_0_1": {
-          "mean_car_pct": 0.59,
-          "median_car_pct": -0.04,
-          "win_rate_pct": 48.6,
-          "n": 35,
+          "mean_car_pct": 0.61,
+          "median_car_pct": 0.11,
+          "win_rate_pct": 50.0,
+          "n": 50,
           "sample_sufficient": true,
+          "t_stat": 1.6778,
+          "p_value": 0.0934,
+          "ci95_low": -0.0741,
+          "ci95_high": 1.3102,
+          "significant_05": false,
           "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": 1.12,
-          "median_car_pct": 0.09,
-          "win_rate_pct": 51.4,
-          "n": 35,
+          "mean_car_pct": 0.54,
+          "median_car_pct": -0.25,
+          "win_rate_pct": 46.0,
+          "n": 50,
           "sample_sufficient": true,
+          "t_stat": 0.7918,
+          "p_value": 0.4285,
+          "ci95_low": -0.7566,
+          "ci95_high": 1.9247,
+          "significant_05": false,
           "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": -1.93,
-          "median_car_pct": -2.02,
-          "win_rate_pct": 34.3,
-          "n": 35,
+          "mean_car_pct": -3.46,
+          "median_car_pct": -2.53,
+          "win_rate_pct": 28.6,
+          "n": 49,
           "sample_sufficient": true,
+          "t_stat": -3.1034,
+          "p_value": 0.0019,
+          "ci95_low": -5.4233,
+          "ci95_high": -1.327,
+          "significant_05": true,
           "note": ""
         }
       },
       "nvda_only": {
         "window_0_1": {
-          "mean_car_pct": 0.29,
-          "median_car_pct": 0.48,
-          "win_rate_pct": 62.5,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "mean_car_pct": 0.08,
+          "median_car_pct": 0.27,
+          "win_rate_pct": 54.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.1394,
+          "p_value": 0.8891,
+          "ci95_low": -0.9622,
+          "ci95_high": 1.1618,
+          "significant_05": false,
+          "note": ""
         },
         "window_0_5": {
-          "mean_car_pct": 0.43,
-          "median_car_pct": -0.15,
-          "win_rate_pct": 37.5,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "mean_car_pct": 0.1,
+          "median_car_pct": -0.21,
+          "win_rate_pct": 36.4,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.0943,
+          "p_value": 0.9249,
+          "ci95_low": -1.6893,
+          "ci95_high": 2.1187,
+          "significant_05": false,
+          "note": ""
         },
         "window_0_20": {
-          "mean_car_pct": -2.73,
+          "mean_car_pct": -3.07,
           "median_car_pct": -2.34,
-          "win_rate_pct": 37.5,
-          "n": 8,
-          "sample_sufficient": false,
-          "note": "样本积累中（n<10），暂不下统计结论"
+          "win_rate_pct": 40.0,
+          "n": 10,
+          "sample_sufficient": true,
+          "t_stat": -1.6505,
+          "p_value": 0.0988,
+          "ci95_low": -6.4493,
+          "ci95_high": 0.3045,
+          "significant_05": false,
+          "note": ""
+        }
+      },
+      "season_clustered": {
+        "window_0_1": {
+          "mean_car_pct": 0.42,
+          "median_car_pct": 0.13,
+          "win_rate_pct": 54.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.7191,
+          "p_value": 0.472,
+          "ci95_low": -0.509,
+          "ci95_high": 1.6519,
+          "significant_05": false,
+          "note": ""
+        },
+        "window_0_5": {
+          "mean_car_pct": 0.62,
+          "median_car_pct": 0.08,
+          "win_rate_pct": 54.5,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": 0.4712,
+          "p_value": 0.6375,
+          "ci95_low": -1.4986,
+          "ci95_high": 3.2202,
+          "significant_05": false,
+          "note": ""
+        },
+        "window_0_20": {
+          "mean_car_pct": -3.63,
+          "median_car_pct": -2.07,
+          "win_rate_pct": 36.4,
+          "n": 11,
+          "sample_sufficient": true,
+          "t_stat": -1.6782,
+          "p_value": 0.0933,
+          "ci95_low": -7.5095,
+          "ci95_high": 0.3424,
+          "significant_05": false,
+          "note": ""
         }
       }
     }
   },
   "divergence_summary": {
-    "asof_date": "2026-12-11",
-    "kc50_d60_pct": -14.1,
-    "kc50_dd_hi52_pct": -40.23,
+    "asof_date": "2026-12-14",
+    "kc50_d60_pct": -15.1,
+    "kc50_dd_hi52_pct": -40.93,
     "note": "对比各赛道 60 日均涨跌与科创 50 贝塔及中位 PE(TTM)，仅呈现客观量价拆解，不虚构基本面归因比例。",
     "items": [
       {
         "sector": "光模块",
         "layer": "L2",
         "sample_size": 8,
-        "avg_d60_pct": -49.52,
-        "kc50_d60_pct": -14.1,
-        "excess_d60_vs_kc50_pct": -35.42,
-        "avg_dd_hi52_pct": -64.59,
+        "avg_d60_pct": -48.99,
+        "kc50_d60_pct": -15.1,
+        "excess_d60_vs_kc50_pct": -33.89,
+        "avg_dd_hi52_pct": -64.23,
         "avg_rs20_kc50_pct": -7.0,
-        "median_pe_ttm": 52.38,
-        "regime": "S1",
-        "breadth_ma20_pct": 50.0,
+        "median_pe_ttm": 52.59,
+        "regime": "S0",
+        "breadth_ma20_pct": 62.5,
         "divergence_label": "显著跑输科创50（超额回撤深度背离）"
       },
       {
         "sector": "电子布",
         "layer": "L2",
         "sample_size": 5,
-        "avg_d60_pct": -36.08,
-        "kc50_d60_pct": -14.1,
-        "excess_d60_vs_kc50_pct": -21.98,
-        "avg_dd_hi52_pct": -65.53,
+        "avg_d60_pct": -37.42,
+        "kc50_d60_pct": -15.1,
+        "excess_d60_vs_kc50_pct": -22.32,
+        "avg_dd_hi52_pct": -66.27,
         "avg_rs20_kc50_pct": -3.27,
-        "median_pe_ttm": 57.64,
-        "regime": "S1",
-        "breadth_ma20_pct": 100.0,
+        "median_pe_ttm": 54.15,
+        "regime": "S0",
+        "breadth_ma20_pct": 60.0,
         "divergence_label": "显著跑输科创50（超额回撤深度背离）"
       },
       {
         "sector": "HBM",
         "layer": "L2",
         "sample_size": 8,
-        "avg_d60_pct": -29.99,
-        "kc50_d60_pct": -14.1,
-        "excess_d60_vs_kc50_pct": -15.89,
-        "avg_dd_hi52_pct": -60.56,
+        "avg_d60_pct": -31.13,
+        "kc50_d60_pct": -15.1,
+        "excess_d60_vs_kc50_pct": -16.03,
+        "avg_dd_hi52_pct": -61.18,
         "avg_rs20_kc50_pct": -1.3,
-        "median_pe_ttm": 36.48,
+        "median_pe_ttm": 36.0,
         "regime": "S1",
-        "breadth_ma20_pct": 87.5,
+        "breadth_ma20_pct": 62.5,
         "divergence_label": "显著跑输科创50（超额回撤深度背离）"
       },
       {
         "sector": "上游小金属材料",
         "layer": "L2",
         "sample_size": 33,
-        "avg_d60_pct": -27.51,
-        "kc50_d60_pct": -14.1,
-        "excess_d60_vs_kc50_pct": -13.41,
-        "avg_dd_hi52_pct": -56.98,
+        "avg_d60_pct": -27.54,
+        "kc50_d60_pct": -15.1,
+        "excess_d60_vs_kc50_pct": -12.44,
+        "avg_dd_hi52_pct": -57.0,
         "avg_rs20_kc50_pct": -9.0,
-        "median_pe_ttm": 24.59,
-        "regime": "S1",
+        "median_pe_ttm": 24.61,
+        "regime": "S0",
         "breadth_ma20_pct": 65.3,
         "divergence_label": "显著跑输科创50（超额回撤深度背离）"
       },
@@ -1441,26 +2614,26 @@
         "sector": "先进封装",
         "layer": "L2",
         "sample_size": 8,
-        "avg_d60_pct": -26.96,
-        "kc50_d60_pct": -14.1,
-        "excess_d60_vs_kc50_pct": -12.86,
-        "avg_dd_hi52_pct": -55.88,
+        "avg_d60_pct": -27.33,
+        "kc50_d60_pct": -15.1,
+        "excess_d60_vs_kc50_pct": -12.23,
+        "avg_dd_hi52_pct": -56.08,
         "avg_rs20_kc50_pct": -6.57,
-        "median_pe_ttm": 45.02,
+        "median_pe_ttm": 44.79,
         "regime": "S1",
-        "breadth_ma20_pct": 50.0,
+        "breadth_ma20_pct": 37.5,
         "divergence_label": "显著跑输科创50（超额回撤深度背离）"
       },
       {
         "sector": "电子特气",
         "layer": "L2",
         "sample_size": 8,
-        "avg_d60_pct": -26.58,
-        "kc50_d60_pct": -14.1,
-        "excess_d60_vs_kc50_pct": -12.48,
-        "avg_dd_hi52_pct": -62.3,
+        "avg_d60_pct": -26.9,
+        "kc50_d60_pct": -15.1,
+        "excess_d60_vs_kc50_pct": -11.8,
+        "avg_dd_hi52_pct": -62.46,
         "avg_rs20_kc50_pct": -8.78,
-        "median_pe_ttm": 82.85,
+        "median_pe_ttm": 81.39,
         "regime": "S0",
         "breadth_ma20_pct": 25.0,
         "divergence_label": "显著跑输科创50（超额回撤深度背离）"
@@ -1469,12 +2642,12 @@
         "sector": "光刻胶",
         "layer": "L2",
         "sample_size": 8,
-        "avg_d60_pct": -16.82,
-        "kc50_d60_pct": -14.1,
-        "excess_d60_vs_kc50_pct": -2.72,
-        "avg_dd_hi52_pct": -52.06,
+        "avg_d60_pct": -17.94,
+        "kc50_d60_pct": -15.1,
+        "excess_d60_vs_kc50_pct": -2.84,
+        "avg_dd_hi52_pct": -52.68,
         "avg_rs20_kc50_pct": -2.79,
-        "median_pe_ttm": 61.67,
+        "median_pe_ttm": 60.27,
         "regime": "S1",
         "breadth_ma20_pct": 50.0,
         "divergence_label": "随大盘回调并小幅跑输"
@@ -1483,12 +2656,12 @@
         "sector": "国产AI芯片",
         "layer": "L2",
         "sample_size": 8,
-        "avg_d60_pct": -9.32,
-        "kc50_d60_pct": -14.1,
-        "excess_d60_vs_kc50_pct": 4.78,
-        "avg_dd_hi52_pct": -42.51,
+        "avg_d60_pct": -10.3,
+        "kc50_d60_pct": -15.1,
+        "excess_d60_vs_kc50_pct": 4.8,
+        "avg_dd_hi52_pct": -43.05,
         "avg_rs20_kc50_pct": -8.73,
-        "median_pe_ttm": 119.7,
+        "median_pe_ttm": 120.16,
         "regime": "S1",
         "breadth_ma20_pct": 37.5,
         "divergence_label": "绝对下跌但相对科创50抗跌"
@@ -1497,27 +2670,27 @@
         "sector": "医疗 IT 与医药研发",
         "layer": "L3",
         "sample_size": 7,
-        "avg_d60_pct": -13.75,
-        "kc50_d60_pct": -14.1,
-        "excess_d60_vs_kc50_pct": 0.35,
-        "avg_dd_hi52_pct": -47.64,
+        "avg_d60_pct": -13.99,
+        "kc50_d60_pct": -15.1,
+        "excess_d60_vs_kc50_pct": 1.11,
+        "avg_dd_hi52_pct": -47.69,
         "avg_rs20_kc50_pct": -14.5,
-        "median_pe_ttm": 43.36,
-        "regime": "S1",
-        "breadth_ma20_pct": 42.9,
+        "median_pe_ttm": 42.76,
+        "regime": "S0",
+        "breadth_ma20_pct": 28.6,
         "divergence_label": "绝对下跌但相对科创50抗跌"
       },
       {
         "sector": "AI 办公与通用软件",
         "layer": "L3",
         "sample_size": 8,
-        "avg_d60_pct": -12.87,
-        "kc50_d60_pct": -14.1,
-        "excess_d60_vs_kc50_pct": 1.23,
-        "avg_dd_hi52_pct": -53.04,
+        "avg_d60_pct": -13.46,
+        "kc50_d60_pct": -15.1,
+        "excess_d60_vs_kc50_pct": 1.64,
+        "avg_dd_hi52_pct": -53.35,
         "avg_rs20_kc50_pct": -12.27,
-        "median_pe_ttm": 64.11,
-        "regime": "S1",
+        "median_pe_ttm": 63.5,
+        "regime": "S0",
         "breadth_ma20_pct": 37.5,
         "divergence_label": "绝对下跌但相对科创50抗跌"
       },
@@ -1525,13 +2698,13 @@
         "sector": "金融 IT 与投研",
         "layer": "L3",
         "sample_size": 7,
-        "avg_d60_pct": -11.27,
-        "kc50_d60_pct": -14.1,
-        "excess_d60_vs_kc50_pct": 2.83,
-        "avg_dd_hi52_pct": -42.89,
+        "avg_d60_pct": -11.85,
+        "kc50_d60_pct": -15.1,
+        "excess_d60_vs_kc50_pct": 3.25,
+        "avg_dd_hi52_pct": -43.22,
         "avg_rs20_kc50_pct": -5.73,
-        "median_pe_ttm": 35.12,
-        "regime": "S1",
+        "median_pe_ttm": 34.7,
+        "regime": "S0",
         "breadth_ma20_pct": 42.9,
         "divergence_label": "绝对下跌但相对科创50抗跌"
       },
@@ -1539,13 +2712,13 @@
         "sector": "工业软件与政企",
         "layer": "L3",
         "sample_size": 7,
-        "avg_d60_pct": -7.98,
-        "kc50_d60_pct": -14.1,
-        "excess_d60_vs_kc50_pct": 6.12,
-        "avg_dd_hi52_pct": -46.09,
+        "avg_d60_pct": -10.02,
+        "kc50_d60_pct": -15.1,
+        "excess_d60_vs_kc50_pct": 5.08,
+        "avg_dd_hi52_pct": -47.28,
         "avg_rs20_kc50_pct": -3.93,
-        "median_pe_ttm": 56.76,
-        "regime": "S1",
+        "median_pe_ttm": 55.36,
+        "regime": "S0",
         "breadth_ma20_pct": 71.4,
         "divergence_label": "绝对下跌但相对科创50抗跌"
       },
@@ -1553,12 +2726,12 @@
         "sector": "金山办公 688111",
         "layer": "L3",
         "sample_size": 1,
-        "avg_d60_pct": -7.78,
-        "kc50_d60_pct": -14.1,
-        "excess_d60_vs_kc50_pct": 6.32,
-        "avg_dd_hi52_pct": -49.24,
+        "avg_d60_pct": -7.93,
+        "kc50_d60_pct": -15.1,
+        "excess_d60_vs_kc50_pct": 7.17,
+        "avg_dd_hi52_pct": -49.33,
         "avg_rs20_kc50_pct": -8.66,
-        "median_pe_ttm": 29.57,
+        "median_pe_ttm": 29.52,
         "regime": "S0",
         "breadth_ma20_pct": 0.0,
         "divergence_label": "绝对下跌但相对科创50抗跌"
@@ -1567,13 +2740,13 @@
         "sector": "游戏影视数字内容",
         "layer": "L3",
         "sample_size": 7,
-        "avg_d60_pct": -6.99,
-        "kc50_d60_pct": -14.1,
-        "excess_d60_vs_kc50_pct": 7.11,
-        "avg_dd_hi52_pct": -47.92,
+        "avg_d60_pct": -6.16,
+        "kc50_d60_pct": -15.1,
+        "excess_d60_vs_kc50_pct": 8.94,
+        "avg_dd_hi52_pct": -47.45,
         "avg_rs20_kc50_pct": -14.64,
-        "median_pe_ttm": 14.66,
-        "regime": "S1",
+        "median_pe_ttm": 14.96,
+        "regime": "S0",
         "breadth_ma20_pct": 71.4,
         "divergence_label": "绝对下跌但相对科创50抗跌"
       },
@@ -1581,14 +2754,14 @@
         "sector": "数字营销与 AI 广告",
         "layer": "L3",
         "sample_size": 7,
-        "avg_d60_pct": -4.28,
-        "kc50_d60_pct": -14.1,
-        "excess_d60_vs_kc50_pct": 9.82,
-        "avg_dd_hi52_pct": -49.57,
+        "avg_d60_pct": -4.69,
+        "kc50_d60_pct": -15.1,
+        "excess_d60_vs_kc50_pct": 10.41,
+        "avg_dd_hi52_pct": -49.76,
         "avg_rs20_kc50_pct": -13.9,
-        "median_pe_ttm": 156.43,
-        "regime": "S1",
-        "breadth_ma20_pct": 71.4,
+        "median_pe_ttm": 155.59,
+        "regime": "S0",
+        "breadth_ma20_pct": 57.1,
         "divergence_label": "绝对下跌但相对科创50抗跌"
       }
     ]

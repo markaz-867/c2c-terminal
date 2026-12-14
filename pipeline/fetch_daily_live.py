@@ -273,14 +273,15 @@ def confirm_regime(raw_series: List[str]) -> Tuple[str, str, bool]:
     return confirmed, raw_today, confirmed == raw_today
 
 
-def estimate_amount_yi(bar: Dict[str, Any]) -> Optional[float]:
+def estimate_amount_yi(bar: Dict[str, Any], code: str = "") -> Optional[float]:
     close = finite(bar.get("close"))
-    volume_hand = finite(bar.get("volume_hand"))
-    if close is None or volume_hand is None:
+    volume_raw = finite(bar.get("volume_hand"))
+    if close is None or volume_raw is None:
         return None
-    # A 股成交量单位为手：close × 手数 × 100 股 / 1e8 = 亿元。
-    amount = close * volume_hand * 100.0 / 1e8
-    return amount if math.isfinite(amount) else None
+    # 腾讯日K成交量：主板/创业板为手（×100股），科创板（688/689）直接为股（×1股）
+    multiplier = 1.0 if code.startswith(("688", "689")) else 100.0
+    amount = close * volume_raw * multiplier / 1e8
+    return round(amount, 4) if math.isfinite(amount) else None
 
 
 def parse_tencent_kline_payload(raw: bytes, sym: str) -> List[Dict[str, Any]]:
@@ -523,11 +524,14 @@ def compute_fields(
     historical_amounts: List[Optional[float]] = []
     for bar in bars[-20:]:
         amount = finite(bar.get("amount_yi"))
-        historical_amounts.append(amount if amount is not None and amount >= 0 else estimate_amount_yi(bar))
-    avg_amount_20d_yi = mean(historical_amounts)
+        historical_amounts.append(amount if amount is not None and amount >= 0 else estimate_amount_yi(bar, code))
+    avg_amt_raw = mean(historical_amounts)
+    avg_amount_20d_yi = round(avg_amt_raw, 4) if avg_amt_raw is not None else None
     amount_yi = finite(quote.get("amount_yi"))
     if amount_yi is None and bars:
-        amount_yi = estimate_amount_yi(bars[-1])
+        amount_yi = estimate_amount_yi(bars[-1], code)
+    elif amount_yi is not None:
+        amount_yi = round(amount_yi, 4)
 
     returns = [
         (close_nums[i] / close_nums[i - 1] - 1.0)
@@ -748,6 +752,12 @@ def validate(
                 errors.append(f"元数据 {key} 残留新浪不复权")
             if key in ("reuse_caliber", "window_caliber", "l3_caliber", "no_fabrication") and "2026-12-01" in value:
                 errors.append(f"元数据 {key} 残留归档日期 2026-12-01")
+    for bucket_kind, row in snapshot_rows_tagged(fresh):
+        if bucket_kind == "stock":
+            a1 = finite(row.get("amount_yi"))
+            a20 = finite(row.get("avg_amount_20d_yi"))
+            if a1 is not None and a20 is not None and a1 > 0.2 and (a20 / a1 > 25.0 or a1 / max(a20, 1e-9) > 25.0):
+                errors.append(f"{row.get('code')} 成交额量纲异常: amount_yi={a1}, avg_amount_20d_yi={a20}")
     old_rows = [r for _, r in snapshot_rows_tagged(prev)]
     new_tagged = snapshot_rows_tagged(fresh)
     new_rows = [r for _, r in new_tagged]

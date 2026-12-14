@@ -41,7 +41,7 @@ export function CommandHeader({
             <span className="hidden sm:inline">C2C 传导台</span>
             <span className="sm:hidden">C2C</span>
           </span>
-          <span className="chip chip-c hidden sm:inline-flex">3.0 · 决策台</span>
+          <span className="chip chip-c hidden sm:inline-flex">3.1 · 决策台</span>
         </div>
 
         <button
