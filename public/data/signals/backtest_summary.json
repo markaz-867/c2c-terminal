@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generated_at": "2026-12-14T03:55:08+00:00",
+    "generated_at": "2026-12-14T06:38:55+00:00",
     "source": "signals/history.jsonl + real snapshot closes"
   },
   "excluded_dates": [
@@ -11,9 +11,9 @@
   ],
   "horizons": {
     "T+5": {
-      "avg_ret_pct": -5.2003,
-      "excess_kc50_pct": -4.8047,
-      "excess_pool_pct": -3.2671,
+      "avg_ret_pct": -5.1604,
+      "excess_kc50_pct": -4.7868,
+      "excess_pool_pct": -3.2766,
       "win_rate_kc50_pct": 0.0,
       "n": 4,
       "sample_sufficient": false,
@@ -70,9 +70,9 @@
     },
     "price_only_3d": {
       "T+5": {
-        "avg_ret_pct": -5.2003,
-        "excess_kc50_pct": -4.8047,
-        "excess_pool_pct": -3.2671,
+        "avg_ret_pct": -5.1604,
+        "excess_kc50_pct": -4.7868,
+        "excess_pool_pct": -3.2766,
         "win_rate_kc50_pct": 0.0,
         "n": 4,
         "sample_sufficient": false,

@@ -19,16 +19,16 @@
       "matched_pools": [
         "bottoming"
       ],
-      "score": 36.15,
+      "score": 36.87,
       "regime": "S1",
-      "last": 11.6,
-      "chg_pct": 0.09,
+      "last": 11.63,
+      "chg_pct": 0.35,
       "avg_amount_20d_yi": 3.9262,
       "stop_price": 11.13,
-      "invalidation": "跌破近10日低点（11.13）或跌破2×ATR止损位（10.32）或状态退回 S0（任一触发即失效）",
+      "invalidation": "跌破近10日低点（11.13）或跌破2×ATR止损位（10.35）或状态退回 S0（任一触发即失效）",
       "trigger_reasons": [
-        "S1 深跌回撤 -56.80%",
-        "现价距近10日低点 4.05%"
+        "S1 深跌回撤 -56.69%",
+        "现价距近10日低点 4.30%"
       ]
     }
   ],
@@ -54,28 +54,28 @@
   "recent_history": [
     {
       "avg_amount_20d_yi": 3.9262,
-      "chg_pct": 0.09,
+      "chg_pct": 0.35,
       "code": "002167",
       "date": "2026-12-14",
-      "entry_price": 11.6,
+      "entry_price": 11.63,
       "entry_regime": "S1",
       "entry_stop_price": 11.13,
       "event": "new_alert",
-      "invalidation": "跌破近10日低点（11.13）或跌破2×ATR止损位（10.32）或状态退回 S0（任一触发即失效）",
-      "last": 11.6,
+      "invalidation": "跌破近10日低点（11.13）或跌破2×ATR止损位（10.35）或状态退回 S0（任一触发即失效）",
+      "last": 11.63,
       "matched_pools": [
         "bottoming"
       ],
       "name": "东方锆业",
       "primary_pool": "bottoming",
       "regime": "S1",
-      "score": 36.15,
+      "score": 36.87,
       "sector": "上游小金属材料",
       "stop_price": 11.13,
       "track_tier": "adjacent",
       "trigger_reasons": [
-        "S1 深跌回撤 -56.80%",
-        "现价距近10日低点 4.05%"
+        "S1 深跌回撤 -56.69%",
+        "现价距近10日低点 4.30%"
       ]
     }
   ]
