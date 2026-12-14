@@ -47,7 +47,8 @@ jobs:
         run: python3 pipeline/screen_alerts.py
 
       - name: Update real monthly index trend
-        run: python3 pipeline/update_trend_12m.py || echo "WARN: trend_12m update skipped"
+        run: |
+          python3 pipeline/update_trend_12m.py || echo "WARN: trend_12m update skipped"
 
       - name: Commit snapshot changes
         id: commit

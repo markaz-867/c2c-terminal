@@ -1,6 +1,6 @@
 {
   "asof_date": "2026-12-14",
-  "is_intraday": true,
+  "is_intraday": false,
   "market_gate": {
     "mode": "defensive",
     "label": "⚠️ 弱势防守期",
@@ -9,31 +9,40 @@
     "total_sectors": 15,
     "s0_ratio": 0.7333
   },
-  "new_alerts": [
+  "new_alerts": [],
+  "invalidated_today": [],
+  "tracking_watchlist": [
     {
+      "avg_amount_20d_yi": 3.9262,
+      "chg_pct": 0.35,
       "code": "002167",
-      "name": "东方锆业",
-      "sector": "上游小金属材料",
-      "track_tier": "adjacent",
-      "primary_pool": "bottoming",
+      "date": "2026-12-14",
+      "entry_price": 11.63,
+      "entry_regime": "S1",
+      "entry_stop_price": 11.13,
+      "event": "new_alert",
+      "invalidation": "跌破近10日低点（11.13）或跌破2×ATR止损位（10.35）或状态退回 S0（任一触发即失效）",
+      "last": 11.63,
       "matched_pools": [
         "bottoming"
       ],
-      "score": 36.87,
+      "name": "东方锆业",
+      "primary_pool": "bottoming",
       "regime": "S1",
-      "last": 11.63,
-      "chg_pct": 0.35,
-      "avg_amount_20d_yi": 3.9262,
+      "score": 36.87,
+      "sector": "上游小金属材料",
       "stop_price": 11.13,
-      "invalidation": "跌破近10日低点（11.13）或跌破2×ATR止损位（10.35）或状态退回 S0（任一触发即失效）",
+      "track_tier": "adjacent",
       "trigger_reasons": [
         "S1 深跌回撤 -56.69%",
         "现价距近10日低点 4.30%"
-      ]
+      ],
+      "current_price": 11.63,
+      "current_ret_pct": 0.0,
+      "days_held": 0,
+      "current_regime": "S1"
     }
   ],
-  "invalidated_today": [],
-  "tracking_watchlist": [],
   "disclaimer": "量化观察候选，不构成投资建议",
   "history_stats": {
     "T+5": {
