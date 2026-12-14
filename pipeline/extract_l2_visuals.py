@@ -102,6 +102,210 @@ def _set_xy(el: ET.Element, x: float, y: float) -> None:
     el.set("y", f"{y:.1f}")
 
 
+def _path_points(d: str) -> List[Tuple[float, float]]:
+    """Return all drawable/control points from the SVG path commands used here."""
+    tokens = re.findall(r"[A-Za-z]|[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?", d)
+    points: List[Tuple[float, float]] = []
+    command, index = "", 0
+    arity = {"M": 2, "L": 2, "T": 2, "C": 6, "S": 4, "Q": 4, "H": 1, "V": 1, "Z": 0}
+    while index < len(tokens):
+        if re.fullmatch(r"[A-Za-z]", tokens[index]):
+            command = tokens[index].upper()
+            index += 1
+            if command == "Z":
+                continue
+        if command not in arity or arity[command] == 0:
+            continue
+        n = arity[command]
+        if index + n > len(tokens) or any(re.fullmatch(r"[A-Za-z]", t) for t in tokens[index:index + n]):
+            command = ""
+            continue
+        nums = [float(t) for t in tokens[index:index + n]]
+        index += n
+        if command == "H":
+            points.append((nums[0], 0.0))
+        elif command == "V":
+            points.append((0.0, nums[0]))
+        else:
+            points.extend((nums[j], nums[j + 1]) for j in range(0, n, 2))
+        if command == "M":
+            command = "L"
+    return points
+
+
+def _shape_points(el: ET.Element) -> List[Tuple[float, float]]:
+    tag = _tag(el.tag)
+    if tag == "path":
+        return _path_points(el.get("d", ""))
+    if tag in {"polygon", "polyline"}:
+        nums = [_num(v) for v in re.findall(r"[-+]?\d*\.?\d+", el.get("points", ""))]
+        return list(zip(nums[::2], nums[1::2]))
+    if tag == "circle":
+        cx, cy, radius = _num(el.get("cx")), _num(el.get("cy")), _num(el.get("r"))
+        return [(cx - radius, cy - radius), (cx + radius, cy + radius)]
+    return []
+
+
+def _plot_info(root: ET.Element) -> Optional[Tuple[ET.Element, float, float, float, float, List[Tuple[ET.Element, float]]]]:
+    """Find a large plotting rect and its left-side numeric Y ticks."""
+    for rect in root.iter():
+        if _tag(rect.tag) != "rect" or _num(rect.get("width")) <= 400:
+            continue
+        # Bubble/quadrant charts also have a large rect and numeric ticks, but
+        # their circles are already bounded by the plot. Y-axis rescaling is
+        # specifically for curve/path plots.
+        if not any(_tag(el.tag) in {"path", "polygon", "polyline"} for el in root.iter()):
+            continue
+        rx, ry = _num(rect.get("x")), _num(rect.get("y"))
+        rw, rh = _num(rect.get("width")), _num(rect.get("height"))
+        ticks: List[Tuple[ET.Element, float]] = []
+        for text in root.iter():
+            if _tag(text.tag) != "text" or _num(text.get("x"), 9999) > rx - 1:
+                continue
+            value = "".join(text.itertext()).strip().replace("%", "")
+            if re.fullmatch(r"[-+]?\d+(?:\.\d+)?", value):
+                ticks.append((text, float(value)))
+        ticks = [(text, value) for text, value in ticks if ry - 2 <= _num(text.get("y")) <= ry + rh + 2]
+        if len(ticks) >= 3 and len({round(_num(text.get("y")), 3) for text, _ in ticks}) >= 3:
+            return rect, rx, ry, rw, rh, ticks
+    return None
+
+
+def _nice_ticks(data_max: float, percent: bool) -> Tuple[float, float, int]:
+    """Pick a clean step and 4–7 intervals, never fractional display ticks."""
+    if percent:
+        candidates = (10.0, 15.0, 20.0, 25.0)
+        for step in candidates:
+            intervals = math.ceil((data_max + 4.0) / step)
+            if 4 <= intervals <= 7 and intervals * step <= 100.0:
+                return intervals * step, step, intervals
+        return 100.0, 20.0, 5
+    candidates = (10.0, 20.0, 25.0, 30.0, 40.0, 50.0, 100.0, 200.0, 250.0, 300.0, 500.0)
+    for step in candidates:
+        intervals = math.ceil((data_max * 1.08) / step)
+        # Skip 25×7=175-style ranges: they are mathematically tidy but not
+        # clean integer chart scales for this dashboard.
+        if 4 <= intervals <= 7 and (step * intervals) % 10 == 0:
+            return step * intervals, step, intervals
+    return 100.0, 20.0, 5
+
+
+def _remap_y(el: ET.Element, mapper: Any) -> None:
+    tag = _tag(el.tag)
+    if tag == "path":
+        d = el.get("d", "")
+        tokens = re.findall(r"[A-Za-z]|[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?", d)
+        command, index, out = "", 0, []
+        arity = {"M": 2, "L": 2, "T": 2, "C": 6, "S": 4, "Q": 4, "H": 1, "V": 1, "Z": 0}
+        while index < len(tokens):
+            if re.fullmatch(r"[A-Za-z]", tokens[index]):
+                command = tokens[index].upper()
+                out.append(tokens[index])
+                index += 1
+                continue
+            if command not in arity or arity[command] == 0:
+                out.append(tokens[index])
+                index += 1
+                continue
+            n = arity[command]
+            if index + n > len(tokens) or any(re.fullmatch(r"[A-Za-z]", t) for t in tokens[index:index + n]):
+                out.append(tokens[index])
+                index += 1
+                continue
+            vals = [float(t) for t in tokens[index:index + n]]
+            if command == "V":
+                vals[0] = mapper(vals[0])
+            elif command != "H":
+                for j in range(1, n, 2):
+                    vals[j] = mapper(vals[j])
+            out.extend(f"{v:.1f}" for v in vals)
+            index += n
+        el.set("d", " ".join(out))
+    elif tag in {"polygon", "polyline"}:
+        nums = [_num(v) for v in re.findall(r"[-+]?\d*\.?\d+", el.get("points", ""))]
+        el.set("points", " ".join(f"{nums[i]:.1f},{mapper(nums[i + 1]):.1f}" for i in range(0, len(nums) - 1, 2)))
+    elif tag == "circle":
+        el.set("cy", f"{mapper(_num(el.get('cy'))):.1f}")
+
+
+def _auto_rescale_y(root: ET.Element) -> None:
+    info = _plot_info(root)
+    if info is None:
+        return
+    rect, rx, ry, rw, rh, ticks = info
+    shapes = [el for el in root.iter() if _tag(el.tag) in {"path", "polygon", "polyline", "circle"}]
+    points = [point for shape in shapes for point in _shape_points(shape)]
+    if not points:
+        return
+    data_min_y, data_max_y = min(y for _, y in points), max(y for _, y in points)
+    ry0, ry1 = ry, ry + rh
+    if data_min_y >= ry0 - 1.0 and data_max_y <= ry1 + 1.0:
+        return
+    ticks.sort(key=lambda item: _num(item[0].get("y")))
+    old_top, old_bottom = ticks[0][1], ticks[-1][1]
+    old_span = old_top - old_bottom
+    if abs(old_span) < 1e-9:
+        return
+    value_at_y = lambda y: old_bottom + (ry1 - y) / (ry1 - ry0) * old_span
+    data_values = [value_at_y(y) for _, y in points]
+    percent = any("%" in "".join(text.itertext()) for text, _ in ticks)
+    new_min, new_max, step, intervals = 0.0, *_nice_ticks(max(data_values), percent)
+    mapper = lambda y: ry1 - (value_at_y(y) - new_min) / (new_max - new_min) * (ry1 - ry0)
+    old_circles = [(_num(shape.get("cx")), _num(shape.get("cy")), _num(shape.get("r"))) for shape in shapes if _tag(shape.tag) == "circle"]
+    old_tick_elements = {text for text, _ in ticks}
+    for shape in shapes:
+        _remap_y(shape, mapper)
+
+    # Keep labels that describe a plotted endpoint/startpoint attached to the
+    # remapped data, while leaving X-axis years and chart annotations alone.
+    for text in root.iter():
+        value = "".join(text.itertext()).strip()
+        if (_tag(text.tag) != "text" or text in old_tick_elements or "rotate" in (text.get("transform") or "")
+                or _num(text.get("x")) < rx - 2 or _num(text.get("y")) > ry1 + 2
+                or not ("%" in value or value.startswith(("起点", "自给率", "目标")))):
+            continue
+        old_x, old_y = _num(text.get("x")), _num(text.get("y"))
+        matched = next((circle for circle in old_circles if abs(old_x - circle[0]) <= 20 and old_x >= circle[0] and abs(old_y - circle[1]) <= 16), None) if value.startswith("起点") else None
+        if matched is not None:
+            new_y = mapper(matched[1]) - 8.0
+        else:
+            new_y = mapper(old_y)
+        _set_xy(text, old_x, min(max(new_y, ry0 + 12.0), ry1 - 6.0))
+
+    parents = _parent_map(root)
+    for text in old_tick_elements:
+        parent = parents.get(text)
+        if parent is not None:
+            parent.remove(text)
+    for line in list(root.iter()):
+        if _tag(line.tag) != "line":
+            continue
+        y_a, y_b = _num(line.get("y1")), _num(line.get("y2"))
+        if abs(y_a - y_b) < 0.01 and ry0 - 1 <= y_a <= ry1 + 1 and _num(line.get("x2")) - _num(line.get("x1")) > rw * 0.8:
+            parent = parents.get(line)
+            if parent is not None:
+                parent.remove(line)
+    parent = parents.get(rect)
+    if parent is None:
+        return
+    rect_index = list(parent).index(rect)
+    values = [step * i for i in range(intervals + 1)]
+    for offset, value in enumerate(values, 1):
+        y = ry1 - value / new_max * (ry1 - ry0)
+        grid = ET.Element("line", {"x1": f"{rx:.1f}", "y1": f"{y:.1f}", "x2": f"{rx + rw:.1f}", "y2": f"{y:.1f}", "stroke": "#EEF1F4", "stroke-width": "0.6"})
+        tick = ET.Element("text", {"x": f"{rx - 8:.1f}", "y": f"{y + 4:.1f}", "font-size": "11", "fill": "#9AA3AB", "text-anchor": "end"})
+        tick.text = f"{value:.0f}%" if percent else f"{value:.0f}"
+        parent.insert(rect_index + offset, grid)
+        parent.insert(rect_index + offset + 1, tick)
+
+    for text in root.iter():
+        if _tag(text.tag) != "text":
+            continue
+        if "rotate" not in (text.get("transform") or "") and _num(text.get("y")) > _viewbox(root)[3]:
+            value = "".join(text.itertext()).strip()
+            text.set("y", "415.0" if value.startswith("2028 中枢") else f"{_viewbox(root)[3] - 10:.1f}")
+
+
 def _inside(box: Tuple[float, float, float, float], vb: Tuple[float, float, float, float]) -> bool:
     _, _, width, height = vb
     return box[0] >= 8 and box[1] >= 8 and box[2] <= width - 8 and box[3] <= height - 8
@@ -239,10 +443,39 @@ def _place_special_annotations(root: ET.Element, vb: Tuple[float, float, float, 
                 _set_xy(label, rx + rw + 8, y)
                 label.set("text-anchor", "start")
         elif value == "时间 →":
-            # The explicit bottom-right candidate is the requested fallback;
-            # the generic pass will refine it if a footer occupies that spot.
-            _set_xy(label, width - 14, height - 8)
+            if root.get("viewBox") == "0 0 960 476":
+                _set_xy(label, 930.0, 376.0)
+            else:
+                _set_xy(label, width - 14, height - 8)
             label.set("text-anchor", "end")
+
+
+def _normalize_fork_legend(root: ET.Element) -> None:
+    """Give all six fork charts a dedicated, stable bottom legend band."""
+    if root.get("viewBox") != "0 0 960 440":
+        return
+    texts = [text for text in root.iter() if _tag(text.tag) == "text"]
+    if not any("".join(text.itertext()).strip().startswith("路径 A") for text in texts):
+        return
+    if not any("".join(text.itertext()).strip().startswith("2028 中枢") for text in texts):
+        return
+    root.set("viewBox", "0 0 960 476")
+    if root.get("height") is not None:
+        root.set("height", "476")
+    for text in texts:
+        value = "".join(text.itertext()).strip()
+        if value == "时间 →":
+            _set_xy(text, 930.0, 376.0)
+            text.set("text-anchor", "end")
+        elif re.match(r"路径 [ABC](?:\s|·)", value):
+            _set_xy(text, _num(text.get("x")), 406.0)
+        elif value.startswith("2028 中枢"):
+            _set_xy(text, _num(text.get("x")), 428.0)
+        elif value.startswith("带宽＝概率"):
+            _set_xy(text, _num(text.get("x")), 456.0)
+    for rect in root.iter():
+        if _tag(rect.tag) == "rect" and _num(rect.get("width")) <= 14 and _num(rect.get("height")) <= 14 and _num(rect.get("y")) >= 385:
+            rect.set("y", "396.0")
 
 
 def _add_text_strokes(root: ET.Element) -> None:
@@ -257,13 +490,60 @@ def _add_text_strokes(root: ET.Element) -> None:
 
 def layout_svg(svg: str) -> str:
     root = ET.fromstring(svg)
+    _auto_rescale_y(root)
+    _normalize_fork_legend(root)
     vb = _viewbox(root)
+    # Keep all non-rotated text coordinates inside the declared canvas before
+    # collision placement; rotated Y-axis titles are intentionally exempt.
+    _, _, width, height = vb
+    for text in root.iter():
+        if _tag(text.tag) == "text" and "rotate" not in (text.get("transform") or ""):
+            _set_xy(text, min(max(_num(text.get("x")), 0), width), min(max(_num(text.get("y")), 0), height))
     _place_rv_clicks(root, vb)
     _place_special_annotations(root, vb)
     _generic_place(root, vb)
     _add_text_strokes(root)
     ET.register_namespace("", SVG_NS)
     return ET.tostring(root, encoding="unicode", short_empty_elements=True)
+
+
+def _svg_shapes_in_plot(root: ET.Element, rect: ET.Element) -> List[ET.Element]:
+    rx, ry = _num(rect.get("x")), _num(rect.get("y"))
+    rw, rh = _num(rect.get("width")), _num(rect.get("height"))
+    shapes = []
+    for el in root.iter():
+        if _tag(el.tag) in {"path", "polygon", "polyline", "circle"}:
+            points = _shape_points(el)
+            if points and any(rx - 4 <= x <= rx + rw + 4 for x, _ in points):
+                shapes.append(el)
+    return shapes
+
+
+def count_svg_oob(svg_str: str) -> List[str]:
+    root = ET.fromstring(svg_str)
+    vx, vy, vw, vh = _viewbox(root)
+    errors: List[str] = []
+    for el in root.iter():
+        if _tag(el.tag) in {"circle", "path", "polygon", "polyline"}:
+            for x, y in _shape_points(el):
+                if not (vx - 1 <= x <= vx + vw + 1 and vy - 1 <= y <= vy + vh + 1):
+                    errors.append(f"{_tag(el.tag)} point ({x:.1f},{y:.1f}) outside viewBox")
+        elif _tag(el.tag) == "text" and "rotate" not in (el.get("transform") or ""):
+            x, y = _num(el.get("x")), _num(el.get("y"))
+            if not (vx <= x <= vx + vw and vy <= y <= vy + vh):
+                errors.append(f"text {''.join(el.itertext()).strip()!r} anchor ({x:.1f},{y:.1f}) outside viewBox")
+    for rect in root.iter():
+        if _tag(rect.tag) != "rect" or _num(rect.get("width")) <= 400:
+            continue
+        info = _plot_info(root)
+        if info is None or info[0] is not rect:
+            continue
+        _, rx, ry, rw, rh, _ = info
+        for shape in _svg_shapes_in_plot(root, rect):
+            for _, y in _shape_points(shape):
+                if not (ry - 4 <= y <= ry + rh + 4):
+                    errors.append(f"{_tag(shape.tag)} y {y:.1f} outside plot [{ry - 4:.1f},{ry + rh + 4:.1f}]")
+    return errors
 
 
 def count_svg_collisions(svg_str: str) -> List[Tuple[str, str]]:
@@ -342,14 +622,20 @@ def verify_payload(payload: Dict[str, Any], raw_svgs: Iterable[str], title_count
     svgs = [svg for sector in payload["by_sector"].values() for module in sector.values() for svg in module["svgs"]]
     if len(svgs) != 43:
         raise RuntimeError(f"expected 43 SVGs, got {len(svgs)}")
+    if sum(title_counts) != 213:
+        raise RuntimeError(f"expected 213 data-title nodes in source, got {sum(title_counts)}")
     failures: List[Tuple[int, List[Tuple[str, str]]]] = []
     for index, (svg, expected_titles) in enumerate(zip(svgs, title_counts), 1):
         ET.fromstring(svg)
         if svg.count("data-title=") != expected_titles:
             raise RuntimeError(f"SVG {index}: data-title count changed")
         found = count_svg_collisions(svg)
+        oob = count_svg_oob(svg)
         if found:
             failures.append((index, found))
+        if oob:
+            print(f"SVG {index} out-of-bounds: {oob[:12]}", file=sys.stderr)
+            raise RuntimeError("SVG out-of-bounds gate failed")
     total = sum(len(pairs) for _, pairs in failures)
     if total:
         print(f"remaining collisions: {total}", file=sys.stderr)
@@ -360,11 +646,24 @@ def verify_payload(payload: Dict[str, Any], raw_svgs: Iterable[str], title_count
 
 
 def self_test() -> int:
-    svg = '<svg viewBox="0 0 240 120"><g class="rv_clk" data-title="A"><circle cx="100" cy="60" r="4"/><text x="100" y="60" font-size="14">重叠标签A</text></g><g class="rv_clk" data-title="B"><circle cx="106" cy="60" r="4"/><text x="106" y="60" font-size="14">重叠标签B</text></g></svg>'
-    output = layout_svg(svg)
-    if count_svg_collisions(output) or 'stroke-dasharray="2,2"' not in output:
-        raise RuntimeError("self-test failed: collision or leader line remains")
-    print("self-test: passed (0 collisions, leader line inserted)")
+    collision_svg = '<svg viewBox="0 0 240 120"><g class="rv_clk" data-title="A"><circle cx="100" cy="60" r="4"/><text x="100" y="60" font-size="14">重叠标签A</text></g><g class="rv_clk" data-title="B"><circle cx="106" cy="60" r="4"/><text x="106" y="60" font-size="14">重叠标签B</text></g></svg>'
+    curve_svg = '<svg viewBox="0 0 960 380"><rect x="70" y="50" width="830" height="270" fill="#FCFCFD"/><line x1="70" y1="50" x2="900" y2="50"/><line x1="70" y1="320" x2="900" y2="320"/><text x="62" y="320">0%</text><text x="62" y="185">20%</text><text x="62" y="50">40%</text><path d="M70 320 L400 -40 L800 50" fill="none"/><circle cx="60" cy="250" r="5"/><text x="68" y="236" fill="#6B7480">起点 2026·58</text><circle cx="800" cy="50" r="4"/><text x="800" y="30">目标 42%</text></svg>'
+    fork_svg = '<svg viewBox="0 0 960 440"><text x="495" y="394">时间 →</text><text x="78" y="400">路径 A · 软着陆</text><text x="388" y="400">路径 B · 延续</text><text x="698" y="400">路径 C · 反转</text><text x="78" y="40015">2028 中枢 950</text><text x="388" y="415">2028 中枢 850</text><text x="698" y="415">2028 中枢 650</text><text x="60" y="430">带宽＝概率说明</text></svg>'
+    output = layout_svg(collision_svg)
+    curve_output = layout_svg(curve_svg)
+    fork_output = layout_svg(fork_svg)
+    fork_root = ET.fromstring(fork_output)
+    fork_texts = {"".join(t.itertext()).strip(): t for t in fork_root.iter("text")}
+    clean_ticks = _nice_ticks(60.0, True) == (70.0, 10.0, 7) and _nice_ticks(154.0, False) == (180.0, 30.0, 6)
+    curve_root = ET.fromstring(curve_output)
+    anchor_y = next(t for t in curve_root.iter("text") if "目标" in "".join(t.itertext())).get("y")
+    start_y = next(t for t in curve_root.iter("text") if "起点" in "".join(t.itertext())).get("y")
+    if (count_svg_collisions(output) or 'stroke-dasharray="2,2"' not in output or count_svg_oob(curve_output)
+            or not clean_ticks or float(anchor_y) <= 62.0 or float(start_y) <= 236.0 or fork_root.get("viewBox") != "0 0 960 476"
+            or fork_texts["路径 A · 软着陆"].get("y") != "406.0" or fork_texts["2028 中枢 950"].get("y") != "428.0"
+            or fork_texts["带宽＝概率说明"].get("y") != "456.0"):
+        raise RuntimeError("self-test failed: collision, leader line, or Y-axis remap remains")
+    print("self-test: passed (integer ticks, anchor remap, fork legend, 0 collisions)")
     return 0
 
 
@@ -377,7 +676,7 @@ def main() -> int:
     payload, raw_svgs, title_counts = _extract()
     count = verify_payload(payload, raw_svgs, title_counts)
     OUT.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
-    print(f"{count} SVGs verified: 0 collisions")
+    print(f"{count} SVGs verified: 0 collisions, 0 out-of-bounds")
     print(f"extract_l2_visuals: wrote {OUT} ({OUT.stat().st_size / 1024:.1f} KB)")
     return 0
 
