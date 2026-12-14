@@ -3,6 +3,8 @@ import { ChevronDown, ChevronRight, Layers3 } from 'lucide-react';
 import type {
   BoardsData,
   DrawerPayload,
+  L2VisualLayer,
+  L2VisualsData,
   LedgerVerified,
   MatrixCell,
   SnapshotData,
@@ -14,6 +16,7 @@ interface Props {
   boards: BoardsData;
   ledger: LedgerVerified;
   snapshot: SnapshotData;
+  l2Visuals?: L2VisualsData | null;
   diff: DiffResult;
   active: string | null;
   onChange: (key: string) => void;
@@ -29,7 +32,7 @@ function gradeOf(g: string): 'F' | 'I' | 'O' {
 }
 
 /** L2 八赛道深度工作台：严格懒加载，同一时刻只渲染一个赛道 */
-export function L2BoardsSection({ boards, ledger, snapshot, diff, active, onChange, onOpen }: Props) {
+export function L2BoardsSection({ boards, ledger, snapshot, l2Visuals, diff, active, onChange, onOpen }: Props) {
   const sectorKeys = useMemo(() => Object.keys(ledger.l2_verified_by_sector), [ledger]);
   const boardOf = (key: string) =>
     boards.l2_boards.find((b) => b.title.replace(/\s/g, '').includes(key)) ?? null;
@@ -49,6 +52,39 @@ export function L2BoardsSection({ boards, ledger, snapshot, diff, active, onChan
     const next: Record<number, boolean> = {};
     (board?.mods ?? []).forEach((_, i) => { next[i] = open; });
     setOpenMods(next);
+  };
+
+  const openDataBody = (title: string, rawBody: string, tagId: string) => {
+    const parts = rawBody.split(' |@| ').map((s) => s.trim()).filter(Boolean);
+    let grade = '';
+    let source = '';
+    const notes: string[] = [];
+    parts.forEach((p) => {
+      if (p.startsWith('分级：')) grade = p.slice(3).trim();
+      else if (p.startsWith('来源：')) source = p.slice(3).trim();
+      else notes.push(p);
+    });
+    onOpen({
+      kind: 'evidence',
+      title,
+      state: 'S',
+      grade: grade ? gradeOf(grade) : undefined,
+      detail: notes.join('\n') || rawBody,
+      source: source || undefined,
+      id: tagId,
+    });
+  };
+
+  const openLayer = (layer: L2VisualLayer) => {
+    openDataBody(layer.title || layer.name, layer.body, `${activeKey} · 国产化进度`);
+  };
+
+  const handleSvgClick = (e: React.MouseEvent<HTMLDivElement>, modTitle: string) => {
+    const target = (e.target as Element | null)?.closest?.('[data-title][data-body]');
+    if (!target) return;
+    const title = target.getAttribute('data-title') ?? modTitle;
+    const body = target.getAttribute('data-body') ?? '';
+    if (body) openDataBody(title, body, `${activeKey} · ${modTitle.slice(0, 14)}`);
   };
 
   const openCell = (c: MatrixCell) => {
@@ -122,7 +158,12 @@ export function L2BoardsSection({ boards, ledger, snapshot, diff, active, onChan
                   key={`${m.h2}-${i}`}
                   type="button"
                   className="chip"
-                  onClick={() => document.getElementById(`l2-mod-${i}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+                  onClick={() => {
+                    setOpenMods((s) => ({ ...s, [i]: true }));
+                    window.setTimeout(() => {
+                      document.getElementById(`l2-mod-${i}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 40);
+                  }}
                 >
                   {m.h2.slice(0, 12)}
                 </button>
@@ -132,6 +173,9 @@ export function L2BoardsSection({ boards, ledger, snapshot, diff, active, onChan
             <div className="space-y-3">
               {board.mods.map((m, i) => {
                 const open = openMods[i] ?? i === 0;
+                const modVis = l2Visuals?.by_sector[activeKey]?.[String(i)];
+                const hasSvgs = Boolean(modVis?.svgs?.length);
+                const hasLayers = Boolean(modVis?.layers?.length);
                 return (
                   <article key={`${m.h2}-${i}`} id={`l2-mod-${i}`} className="rounded border border-line">
                     <button
@@ -143,6 +187,8 @@ export function L2BoardsSection({ boards, ledger, snapshot, diff, active, onChan
                       {open ? <ChevronDown size={14} className="shrink-0 text-accent" /> : <ChevronRight size={14} className="shrink-0 text-ink-3" />}
                       <span className="text-[12px] font-semibold">{m.h2}</span>
                       {m.kinds.includes('matrix') && <span className="chip chip-s">覆盖矩阵</span>}
+                      {hasSvgs && <span className="chip chip-c">含图谱</span>}
+                      {hasLayers && <span className="chip chip-c">进度条</span>}
                     </button>
                     {open && (
                       <div className="space-y-2 border-t border-line px-3 py-3">
@@ -151,6 +197,58 @@ export function L2BoardsSection({ boards, ledger, snapshot, diff, active, onChan
                         {m.legend.length > 0 && (
                           <div className="flex flex-wrap gap-1.5">
                             {m.legend.map((l, j) => <span key={`${l}-${j}`} className="chip">{stripMd(l)}</span>)}
+                          </div>
+                        )}
+                        {hasSvgs && (
+                          <div className="space-y-2">
+                            {i === 6 && (
+                              <div className="rounded border border-amber/40 bg-amber/5 px-2.5 py-1 text-[10px] text-amber">
+                                [S] 2026-09-04 研究快照原图（仅供结构对照）· 最新前复权行情与估值请见下方 [L] 赛道专属行情表
+                              </div>
+                            )}
+                            {modVis?.svgs.map((svgHtml, si) => (
+                              <div
+                                key={si}
+                                onClick={(e) => handleSvgClick(e, m.h2)}
+                                className="overflow-x-auto rounded-md border border-line bg-white p-2.5 scrollbar-thin [&_svg]:h-auto [&_svg]:w-full [&_svg]:min-w-[640px] [&_svg_.rv_clk]:cursor-pointer"
+                                dangerouslySetInnerHTML={{ __html: svgHtml }}
+                              />
+                            ))}
+                            <div className="text-[10px] text-ink-3">
+                              提示：图谱支持点击气泡/节点查看来源与可信度分级（[S] 参考看板矢量原图，窄屏可左右滑动）。
+                            </div>
+                          </div>
+                        )}
+                        {hasLayers && (
+                          <div className="space-y-1.5">
+                            {modVis?.layers.map((layer, li) => (
+                              <button
+                                key={`${layer.name}-${li}`}
+                                type="button"
+                                onClick={() => openLayer(layer)}
+                                className="flex w-full flex-col gap-1.5 rounded border border-line bg-surface-2/40 p-2.5 text-left transition hover:border-accent sm:flex-row sm:items-center"
+                              >
+                                <div className="min-w-[140px] shrink-0">
+                                  <div className="text-[11px] font-semibold text-ink">{layer.name}</div>
+                                  {layer.stage && <div className="text-[10px] text-ink-3">{layer.stage}</div>}
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                  <div className="h-4 w-full overflow-hidden rounded bg-surface-2">
+                                    <div
+                                      className="flex h-full items-center justify-end pr-1.5 text-[10px] font-semibold text-white num"
+                                      style={{ width: `${Math.max(10, Math.min(100, layer.pct))}%`, backgroundColor: layer.color }}
+                                    >
+                                      {layer.pct_label}
+                                    </div>
+                                  </div>
+                                  {layer.who && <div className="mt-1 text-[10px] text-ink-3">{layer.who}</div>}
+                                </div>
+                                <div className="flex shrink-0 items-center gap-1.5 sm:w-[130px] sm:justify-end">
+                                  <span className="text-[11px] font-semibold" style={{ color: layer.color }}>{layer.verdict}</span>
+                                  <span className="chip chip-c">{layer.grade}</span>
+                                </div>
+                              </button>
+                            ))}
                           </div>
                         )}
                         {Array.isArray(m.takeaway) && m.takeaway.length > 0 && (

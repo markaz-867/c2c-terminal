@@ -544,6 +544,35 @@ export interface ThermoItem {
 }
 
 /** 右侧抽屉载荷：标的 / 证据 / 催化 三态 */
+export interface L2VisualLayer {
+  name: string;
+  stage: string;
+  pct: number;
+  pct_label: string;
+  color: string;
+  who: string;
+  verdict: string;
+  grade: string;
+  title: string;
+  body: string;
+}
+
+export interface L2ModuleVisual {
+  svgs: string[];
+  layers: L2VisualLayer[];
+}
+
+export interface L2VisualsData {
+  _meta: {
+    state: string;
+    source: string;
+    svg_count: number;
+    layer_modules: number;
+    layer_items: number;
+  };
+  by_sector: Record<string, Record<string, L2ModuleVisual>>;
+}
+
 export type DrawerPayload =
   | { kind: 'equity'; row: LiveEquityRow; note?: string }
   | {

@@ -228,6 +228,7 @@ export default function App() {
               boards={data.boards}
               ledger={data.ledger}
               snapshot={activeSnapshot}
+              l2Visuals={data.l2Visuals}
               diff={diff}
               active={l2Active}
               onChange={setL2Active}

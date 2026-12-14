@@ -7,6 +7,7 @@ import type {
   DeltaLatest,
   EventStudyCarData,
   LedgerVerified,
+  L2VisualsData,
   LiveEquityRow,
   MetaContract,
   SnapshotData,
@@ -53,6 +54,7 @@ export interface LoadedData {
   eventStudy: EventStudyCarData | null;
   alertsLatest: AlertsLatestData | null;
   alertRules: AlertRulesConfig | null;
+  l2Visuals: L2VisualsData | null;
 }
 
 export interface SnapshotDataState {
@@ -100,7 +102,7 @@ export function useSnapshotData(): SnapshotDataState {
 
     (async () => {
       try {
-        const [index, delta, meta, ledger, boards, trend, thermo, annual, stockTags, backtestSummary, catalystStatus, eventStudy, alertsLatest, alertRules] = await Promise.all([
+        const [index, delta, meta, ledger, boards, trend, thermo, annual, stockTags, backtestSummary, catalystStatus, eventStudy, alertsLatest, alertRules, l2Visuals] = await Promise.all([
           getJson<SnapshotIndex>('snapshots/index.json'),
           getJson<DeltaLatest>('snapshots/delta_latest.json'),
           getJson<MetaContract>('static/meta_contract.json'),
@@ -115,6 +117,7 @@ export function useSnapshotData(): SnapshotDataState {
           getOptionalJson<EventStudyCarData>('static/event_study_car.json'),
           getOptionalJson<AlertsLatestData>('signals/alerts_latest.json'),
           getOptionalJson<AlertRulesConfig>('static/alert_rules.json'),
+          getOptionalJson<L2VisualsData>('static/l2_visuals.json'),
         ]);
 
         const snapshots = await Promise.all(
@@ -126,7 +129,7 @@ export function useSnapshotData(): SnapshotDataState {
         });
 
         if (!alive) return;
-        setData({ index, snapshots: snapshotMap, delta, meta, ledger, boards, trend, thermo, annual, stockTags, backtestSummary, catalystStatus, eventStudy, alertsLatest, alertRules });
+        setData({ index, snapshots: snapshotMap, delta, meta, ledger, boards, trend, thermo, annual, stockTags, backtestSummary, catalystStatus, eventStudy, alertsLatest, alertRules, l2Visuals });
         setSelectedDate(index.latest);
       } catch (e) {
         if (alive) setError(e instanceof Error ? e.message : '数据加载失败');
