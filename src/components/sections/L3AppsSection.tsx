@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { AlertCircle, Layers3 } from 'lucide-react';
 import type { DrawerPayload, LedgerVerified, SnapshotData } from '../../types/c2c';
+import type { ThemeName } from '../../hooks/useTheme';
 import type { DiffResult } from '../../utils/diff';
 import { MarketDataTable } from '../tables/MarketDataTable';
+import { PoolLiveChart } from '../charts/PoolLiveChart';
 import { VERIFIED_NOTE } from './L2BoardsSection';
 
 interface Props {
@@ -12,10 +14,11 @@ interface Props {
   active: string | null;
   onChange: (name: string) => void;
   onOpen: (payload: DrawerPayload) => void;
+  theme: ThemeName;
 }
 
 /** L3 七应用工作台：严格懒加载，并如实呈现「结构一致 ≠ 数据齐备」缺口 */
-export function L3AppsSection({ snapshot, ledger, diff, active, onChange, onOpen }: Props) {
+export function L3AppsSection({ snapshot, ledger, diff, active, onChange, onOpen, theme }: Props) {
   const apps = snapshot.l3.apps.map((a) => a.name);
   const activeName = active && apps.includes(active) ? active : apps[0];
   const idx = Math.max(0, apps.indexOf(activeName));
@@ -103,6 +106,7 @@ export function L3AppsSection({ snapshot, ledger, diff, active, onChange, onOpen
       </div>
 
       <div className="space-y-3">
+        <PoolLiveChart title={`${app.name} · 实时行情与估值图谱 [L]`} rows={stocks} etfs={etfs} theme={theme} onOpen={onOpen} />
         <MarketDataTable
           id={`l3-tbl-stock-${idx}`}
           title={`${app.name} · 个股`}

@@ -233,6 +233,8 @@ export default function App() {
               active={l2Active}
               onChange={setL2Active}
               onOpen={onOpen}
+              theme={theme}
+              catalystStatus={data.catalystStatus}
             />
           </DeferredSection>
 
@@ -244,6 +246,7 @@ export default function App() {
               active={l3Active}
               onChange={setL3Active}
               onOpen={onOpen}
+              theme={theme}
             />
           </DeferredSection>
 

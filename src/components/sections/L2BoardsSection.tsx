@@ -9,8 +9,14 @@ import type {
   MatrixCell,
   SnapshotData,
 } from '../../types/c2c';
+import type { CatalystStatusMap } from '../../types/c2c';
+import type { ThemeName } from '../../hooks/useTheme';
 import type { DiffResult } from '../../utils/diff';
 import { MarketDataTable } from '../tables/MarketDataTable';
+import { PoolLiveChart } from '../charts/PoolLiveChart';
+import { SmallMetalVisuals } from '../charts/SmallMetalVisuals';
+import { CATALYST_STATUS_LABEL, mergeCatalystStatuses } from '../../utils/catalyst';
+import { displayModuleTitle } from '../../utils/visuals';
 
 interface Props {
   boards: BoardsData;
@@ -21,6 +27,8 @@ interface Props {
   active: string | null;
   onChange: (key: string) => void;
   onOpen: (payload: DrawerPayload) => void;
+  theme: ThemeName;
+  catalystStatus?: CatalystStatusMap | null;
 }
 
 export const VERIFIED_NOTE = '账本 VERIFIED（L2 18 条 / L3 13 条，按模块引用展开为 58 / 7 组）';
@@ -32,7 +40,7 @@ function gradeOf(g: string): 'F' | 'I' | 'O' {
 }
 
 /** L2 八赛道深度工作台：严格懒加载，同一时刻只渲染一个赛道 */
-export function L2BoardsSection({ boards, ledger, snapshot, l2Visuals, diff, active, onChange, onOpen }: Props) {
+export function L2BoardsSection({ boards, ledger, snapshot, l2Visuals, diff, active, onChange, onOpen, theme, catalystStatus }: Props) {
   const sectorKeys = useMemo(() => Object.keys(ledger.l2_verified_by_sector), [ledger]);
   const boardOf = (key: string) =>
     boards.l2_boards.find((b) => b.title.replace(/\s/g, '').includes(key)) ?? null;
@@ -43,6 +51,9 @@ export function L2BoardsSection({ boards, ledger, snapshot, l2Visuals, diff, act
   const cellRows = activeKey === '上游小金属' ? snapshot.metal.stocks : snapshot.stocks.filter((r) => r.sector === activeKey);
   const [openMods, setOpenMods] = useState<Record<number, boolean>>({ 0: true });
   const [metalFilter, setMetalFilter] = useState('');
+  const [liveMode, setLiveMode] = useState<Record<number, boolean>>({ 6: true });
+  const statuses = useMemo(() => mergeCatalystStatuses(catalystStatus ?? null, typeof localStorage === 'undefined' ? null : localStorage), [catalystStatus]);
+  const activeCatalysts = useMemo(() => boards.catalysts.filter((c) => c.sector === activeKey), [boards.catalysts, activeKey]);
 
   const shownRows = metalFilter
     ? cellRows.filter((r) => r.metal === metalFilter || r.element === metalFilter)
@@ -165,7 +176,7 @@ export function L2BoardsSection({ boards, ledger, snapshot, l2Visuals, diff, act
                     }, 40);
                   }}
                 >
-                  {m.h2.slice(0, 12)}
+                  {displayModuleTitle(activeKey, m.h2).slice(0, 12)}
                 </button>
               ))}
             </div>
@@ -185,15 +196,19 @@ export function L2BoardsSection({ boards, ledger, snapshot, l2Visuals, diff, act
                       aria-expanded={open}
                     >
                       {open ? <ChevronDown size={14} className="shrink-0 text-accent" /> : <ChevronRight size={14} className="shrink-0 text-ink-3" />}
-                      <span className="text-[12px] font-semibold">{m.h2}</span>
+                      <span className="text-[12px] font-semibold">{displayModuleTitle(activeKey, m.h2)}</span>
                       {m.kinds.includes('matrix') && <span className="chip chip-s">覆盖矩阵</span>}
                       {hasSvgs && <span className="chip chip-c">含图谱</span>}
                       {hasLayers && <span className="chip chip-c">进度条</span>}
+                      {(m.kinds.includes('cal') || m.kinds.includes('calendar')) && <span className="chip chip-l">含日历</span>}
+                      {activeKey === '上游小金属' && i <= 8 && <span className="chip chip-c">{i === 5 ? '进度条' : i === 8 ? '含日历' : '含图谱'}</span>}
                     </button>
                     {open && (
                       <div className="space-y-2 border-t border-line px-3 py-3">
                         {m.cap && <div className="text-[10px] text-ink-3">{stripMd(m.cap)}</div>}
                         {m.lede && <p className="text-[11px] leading-relaxed text-ink-2">{stripMd(m.lede)}</p>}
+                        {(m.kinds.includes('cal') || m.kinds.includes('calendar')) && <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">{activeCatalysts.map((item) => <button type="button" key={item.id} onClick={() => onOpen({ kind: 'catalyst', item })} className="rounded border border-line p-2.5 text-left hover:border-accent"><div className="flex items-center gap-1.5 text-[10px] text-ink-3"><span className="num">{item.window}</span><span className="chip chip-c">[{item.grade}]</span>{item.isKey && <span className="chip chip-l">关键节点</span>}{statuses?.items[item.id] && <span className="chip">{CATALYST_STATUS_LABEL[statuses.items[item.id].status]}</span>}</div><div className="mt-1 text-[11px] font-semibold">{item.title}</div><div className="mt-1 text-[10px] text-ink-2">{item.detail}</div></button>)}</div>}
+                        {activeKey === '上游小金属' && i <= 8 && <SmallMetalVisuals modIndex={i} snapshot={snapshot} theme={theme} onOpen={onOpen} />}
                         {m.legend.length > 0 && (
                           <div className="flex flex-wrap gap-1.5">
                             {m.legend.map((l, j) => <span key={`${l}-${j}`} className="chip">{stripMd(l)}</span>)}
@@ -206,7 +221,7 @@ export function L2BoardsSection({ boards, ledger, snapshot, l2Visuals, diff, act
                                 [S] 2026-09-04 研究快照原图（仅供结构对照）· 最新前复权行情与估值请见下方 [L] 赛道专属行情表
                               </div>
                             )}
-                            {modVis?.svgs.map((svgHtml, si) => (
+                            {(!liveMode[i] || i !== 6) && modVis?.svgs.map((svgHtml, si) => (
                               <div
                                 key={si}
                                 onClick={(e) => handleSvgClick(e, m.h2)}
@@ -214,6 +229,7 @@ export function L2BoardsSection({ boards, ledger, snapshot, l2Visuals, diff, act
                                 dangerouslySetInnerHTML={{ __html: svgHtml }}
                               />
                             ))}
+                            {i === 6 && <div className="flex gap-1"><button type="button" className={`chip ${liveMode[i] ? 'border-accent text-accent' : ''}`} onClick={() => setLiveMode((s) => ({ ...s, [i]: true }))}>[L] 实时前复权图谱</button><button type="button" className={`chip ${!liveMode[i] ? 'border-accent text-accent' : ''}`} onClick={() => setLiveMode((s) => ({ ...s, [i]: false }))}>[S] 2026-09-04 研究原图</button></div>}
                             <div className="text-[10px] text-ink-3">
                               提示：图谱支持点击气泡/节点查看来源与可信度分级（[S] 参考看板矢量原图，窄屏可左右滑动）。
                             </div>
@@ -256,7 +272,7 @@ export function L2BoardsSection({ boards, ledger, snapshot, l2Visuals, diff, act
                             {m.takeaway.filter((x): x is string => typeof x === 'string').map((x, j) => <li key={j}>{stripMd(x)}</li>)}
                           </ul>
                         )}
-                        {m.kinds.includes('matrix') && (
+                        {m.kinds.includes('matrix') && !(activeKey === '上游小金属' && i === 0) && (
                           cells.length ? (
                             <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                               {cells.map((c, j) => (
@@ -278,6 +294,7 @@ export function L2BoardsSection({ boards, ledger, snapshot, l2Visuals, diff, act
                             <div className="text-[11px] italic text-ink-3">该赛道覆盖矩阵在 [S] 快照中为空，如实留白。</div>
                           )
                         )}
+                        {i === 6 && activeKey !== '上游小金属' && liveMode[i] && <PoolLiveChart title={`${activeKey} · 实时行情与估值图谱`} rows={cellRows} theme={theme} onOpen={onOpen} />}
                         {m.hint && <div className="text-[10px] leading-relaxed text-ink-3">说明：{stripMd(m.hint)}</div>}
                       </div>
                     )}
