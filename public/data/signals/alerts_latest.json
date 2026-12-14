@@ -1,0 +1,82 @@
+{
+  "asof_date": "2026-12-14",
+  "is_intraday": true,
+  "market_gate": {
+    "mode": "defensive",
+    "label": "⚠️ 弱势防守期",
+    "message": "⚠️ 弱势防守期（11/15 赛道处于 S0，收紧筛选、仅观察不追高）",
+    "s0_count": 11,
+    "total_sectors": 15,
+    "s0_ratio": 0.7333
+  },
+  "new_alerts": [
+    {
+      "code": "002167",
+      "name": "东方锆业",
+      "sector": "上游小金属材料",
+      "track_tier": "adjacent",
+      "primary_pool": "bottoming",
+      "matched_pools": [
+        "bottoming"
+      ],
+      "score": 36.15,
+      "regime": "S1",
+      "last": 11.6,
+      "chg_pct": 0.09,
+      "avg_amount_20d_yi": 3.9262,
+      "stop_price": 11.13,
+      "invalidation": "跌破近10日低点（11.13）或跌破2×ATR止损位（10.32）或状态退回 S0（任一触发即失效）",
+      "trigger_reasons": [
+        "S1 深跌回撤 -56.80%",
+        "现价距近10日低点 4.05%"
+      ]
+    }
+  ],
+  "invalidated_today": [],
+  "tracking_watchlist": [],
+  "disclaimer": "量化观察候选，不构成投资建议",
+  "history_stats": {
+    "T+5": {
+      "avg_excess_kc50_pct": null,
+      "win_rate_pct": null,
+      "n": 0,
+      "sample_sufficient": false,
+      "note": "样本积累中（n<10），暂不下统计结论"
+    },
+    "T+20": {
+      "avg_excess_kc50_pct": null,
+      "win_rate_pct": null,
+      "n": 0,
+      "sample_sufficient": false,
+      "note": "样本积累中（n<10），暂不下统计结论"
+    }
+  },
+  "recent_history": [
+    {
+      "avg_amount_20d_yi": 3.9262,
+      "chg_pct": 0.09,
+      "code": "002167",
+      "date": "2026-12-14",
+      "entry_price": 11.6,
+      "entry_regime": "S1",
+      "entry_stop_price": 11.13,
+      "event": "new_alert",
+      "invalidation": "跌破近10日低点（11.13）或跌破2×ATR止损位（10.32）或状态退回 S0（任一触发即失效）",
+      "last": 11.6,
+      "matched_pools": [
+        "bottoming"
+      ],
+      "name": "东方锆业",
+      "primary_pool": "bottoming",
+      "regime": "S1",
+      "score": 36.15,
+      "sector": "上游小金属材料",
+      "stop_price": 11.13,
+      "track_tier": "adjacent",
+      "trigger_reasons": [
+        "S1 深跌回撤 -56.80%",
+        "现价距近10日低点 4.05%"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "_meta": {
+    "version": "3.2",
+    "updated_at": "2026-12-14",
+    "note": "C2C 3.2 方案 A 潜力标的筛选与降噪推送规则配置（所有阈值均可按个人风格调整）"
+  },
+  "market_gate": {
+    "s0_ratio_defensive": 0.70,
+    "s0_ratio_cautious": 0.40,
+    "max_per_sector": 2,
+    "max_total_new_alerts": 6,
+    "cooldown_days": 3
+  },
+  "pools": {
+    "breakout": {
+      "label": "右侧拐点启动",
+      "enabled": true,
+      "tiers": ["core"],
+      "min_amount_20d_yi": 1.5,
+      "min_cap_yi": 80,
+      "exclude_losses": true,
+      "min_score": 55,
+      "volume_boost_ratio": 1.15,
+      "max_bias_ma20_z": 1.8,
+      "require_rs_positive": true
+    },
+    "bottoming": {
+      "label": "深跌筑底潜伏",
+      "enabled": true,
+      "tiers": ["core", "adjacent"],
+      "min_amount_20d_yi": 2.0,
+      "min_cap_yi": 80,
+      "exclude_losses": true,
+      "max_dd_hi52_pct": -35.0,
+      "max_stop_distance_pct": 8.0
+    },
+    "catalyst": {
+      "label": "催化共振窗口",
+      "enabled": true,
+      "tiers": ["core", "adjacent"],
+      "min_amount_20d_yi": 1.5,
+      "min_cap_yi": 80,
+      "exclude_losses": true,
+      "min_score": 55,
+      "catalyst_window_days": 14,
+      "min_sector_car_pct": 0.0
+    }
+  }
+}

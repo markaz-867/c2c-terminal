@@ -43,6 +43,9 @@ jobs:
       - name: Record append-only signal history
         run: python3 pipeline/record_signals.py
 
+      - name: Screen 3.2 potential alerts and reconcile watchlist
+        run: python3 pipeline/screen_alerts.py
+
       - name: Update real monthly index trend
         run: python3 pipeline/update_trend_12m.py || echo "WARN: trend_12m update skipped"
 
@@ -129,4 +132,4 @@ jobs:
           FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
           FEISHU_SECRET: ${{ secrets.FEISHU_SECRET }}
           C2C_SITE_URL: ${{ vars.C2C_SITE_URL || needs.deploy_pages.outputs.page_url || 'https://markaz-867.github.io/c2c-terminal/' }}
-        run: python3 pipeline/notify_feishu.py
+        run: python3 pipeline/notify_feishu.py --mode close

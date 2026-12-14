@@ -1,0 +1,353 @@
+#!/usr/bin/env python3
+"""C2C 3.2 三池筛选、观察池失效闭环与追加式告警账本（仅 Python 3.9 标准库）。"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import math
+import tempfile
+from pathlib import Path
+from typing import Any, Dict, Iterable, List, Optional, Tuple
+
+try:
+    from record_signals import build_invalidation, score_candidate, sector_of, unique_rows
+except ImportError:
+    from pipeline.record_signals import build_invalidation, score_candidate, sector_of, unique_rows
+
+ROOT = Path(__file__).resolve().parent.parent
+STATIC_DIR = ROOT / "public/data/static"
+SNAPSHOT_DIR = ROOT / "public/data/snapshots"
+SIGNAL_DIR = ROOT / "public/data/signals"
+LEDGER = SIGNAL_DIR / "alert_ledger.jsonl"
+LATEST = SIGNAL_DIR / "alerts_latest.json"
+UTC8 = dt.timezone(dt.timedelta(hours=8))
+
+
+def num(value: Any) -> Optional[float]:
+    try:
+        value = float(value)
+        return value if math.isfinite(value) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def load_json(path: Path, default: Any) -> Any:
+    if not path.exists():
+        return default
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return default
+
+
+def snapshot_date(snap: Dict[str, Any]) -> str:
+    return str((snap.get("_meta") or {}).get("asof_date") or (snap.get("_meta") or {}).get("quote_date") or "")
+
+
+def parse_date(value: Any) -> Optional[dt.date]:
+    try:
+        return dt.date.fromisoformat(str(value)[:10])
+    except (TypeError, ValueError):
+        return None
+
+
+def evaluate_market_gate(snap: Dict[str, Any], rules: Dict[str, Any]) -> Dict[str, Any]:
+    regimes = (snap.get("_derived") or {}).get("sector_regimes") or []
+    total = len(regimes)
+    s0 = sum(1 for item in regimes if item.get("regime") == "S0")
+    ratio = s0 / total if total else 0.0
+    gate = rules.get("market_gate", {})
+    if ratio >= float(gate.get("s0_ratio_defensive", 0.70)):
+        mode, label = "defensive", "⚠️ 弱势防守期"
+        message = f"⚠️ 弱势防守期（{s0}/{total} 赛道处于 S0，收紧筛选、仅观察不追高）"
+    elif ratio >= float(gate.get("s0_ratio_cautious", 0.40)):
+        mode, label = "cautious", "⚡ 谨慎观察期"
+        message = f"⚡ 谨慎观察期（{s0}/{total} 赛道处于 S0）"
+    else:
+        mode, label = "constructive", "✅ 顺势活跃期"
+        message = f"✅ 顺势活跃期（{s0}/{total} 赛道处于 S0）"
+    return {"mode": mode, "label": label, "message": message, "s0_count": s0, "total_sectors": total, "s0_ratio": round(ratio, 4)}
+
+
+def elapsed_ratio(quote_ts: Any) -> float:
+    text = str(quote_ts or "")
+    try:
+        hh, mm = [int(x) for x in text[11:16].split(":")]
+    except (ValueError, IndexError):
+        return 1.0
+    minute = hh * 60 + mm
+    if minute <= 570:
+        elapsed = 0
+    elif minute <= 690:
+        elapsed = minute - 570
+    elif minute <= 780:
+        elapsed = 120
+    elif minute <= 900:
+        elapsed = 120 + minute - 780
+    else:
+        elapsed = 240
+    return max(0.25, min(1.0, elapsed / 240.0))
+
+
+def _groups(snap: Dict[str, Any]) -> Dict[str, List[Dict[str, Any]]]:
+    groups: Dict[str, List[Dict[str, Any]]] = {}
+    for row in unique_rows(snap):
+        groups.setdefault(sector_of(row), []).append(row)
+    return groups
+
+
+def _score_map(snap: Dict[str, Any], tags: Dict[str, Any]) -> Dict[str, float]:
+    out: Dict[str, float] = {}
+    for peers in _groups(snap).values():
+        for row in peers:
+            score, _ = score_candidate(row, peers, tags.get(str(row.get("code")), {}))
+            if score is not None:
+                out[str(row.get("code"))] = round(score, 2)
+    return out
+
+
+def _hard_ok(row: Dict[str, Any], tag: Dict[str, Any], config: Dict[str, Any]) -> bool:
+    if tag.get("track_tier") not in config.get("tiers", []):
+        return False
+    amount, cap, pe = num(row.get("avg_amount_20d_yi")), num(row.get("cap_yi")), num(row.get("pe_ttm"))
+    if amount is None or amount < float(config.get("min_amount_20d_yi", 0)):
+        return False
+    if cap is None or cap < float(config.get("min_cap_yi", 0)):
+        return False
+    if config.get("exclude_losses") and pe is not None and pe < 0:
+        return False
+    return True
+
+
+def _catalyst_reasons(sector: str, asof: dt.date, config: Dict[str, Any], ref: Dict[str, Any], status: Dict[str, Any], earnings: List[Dict[str, Any]], car: Dict[str, Any]) -> List[str]:
+    reasons: List[str] = []
+    window = int(config.get("catalyst_window_days", 14))
+    ref_by_id = {str(x.get("id")): x for x in ref.get("catalysts", [])}
+    for cid, state in (status.get("items") or {}).items():
+        item = ref_by_id.get(str(cid), {})
+        if item.get("sector") != sector or state.get("status") != "upcoming":
+            continue
+        due = parse_date(state.get("due_date"))
+        if due and dt.timedelta(0) <= due - asof <= dt.timedelta(days=window) and (item.get("grade") == "F" or item.get("isKey") is True):
+            reasons.append(f"催化剂 {item.get('title', cid)} 到期 {due.isoformat()}（F/关键）")
+    stats = ((car.get("matrices") or {}).get(sector) or {}).get("season_clustered", {}).get("window_0_20", {})
+    car_value = num(stats.get("mean_car_pct"))
+    if car_value is not None and car_value > float(config.get("min_sector_car_pct", 0)):
+        for event in earnings:
+            event_day = parse_date(event.get("a_share_t0_date") or event.get("us_release_date"))
+            if event_day and -3 <= (event_day - asof).days <= 14:
+                reasons.append(f"财报事件 {event.get('company_cn') or event.get('company')} 窗口 {event_day.isoformat()}，赛道 CAR {car_value:.2f}%")
+                break
+    return reasons
+
+
+def screen_three_pools(snap: Dict[str, Any], previous_snap: Optional[Dict[str, Any]], rules: Dict[str, Any], static: Optional[Dict[str, Any]] = None, is_intraday: Optional[bool] = None) -> List[Dict[str, Any]]:
+    static = static or {}
+    tags = static.get("stock_tags") or load_json(STATIC_DIR / "stock_tags.json", {})
+    ref = static.get("ref_boards") or load_json(STATIC_DIR / "ref_boards.json", {})
+    status = static.get("catalyst_status") or load_json(STATIC_DIR / "catalyst_status.json", {})
+    earnings = static.get("earnings") or load_json(STATIC_DIR / "l1_earnings_events.json", [])
+    car = static.get("event_study_car") or load_json(STATIC_DIR / "event_study_car.json", {})
+    gate = evaluate_market_gate(snap, rules)
+    scores = _score_map(snap, tags)
+    prev = {str(r.get("code")): r for r in unique_rows(previous_snap or {})}
+    asof = parse_date(snapshot_date(snap)) or dt.date.today()
+    intraday = bool((snap.get("_meta") or {}).get("is_intraday", False)) if is_intraday is None else is_intraday
+    results: Dict[str, Dict[str, Any]] = {}
+    for row in unique_rows(snap):
+        code = str(row.get("code")); tag = tags.get(code, {}); sector = sector_of(row); regime = str(row.get("regime") or "S0")
+        score = scores.get(code)
+        if score is None:
+            continue
+        matched: List[str] = []; reasons: Dict[str, List[str]] = {}
+        for pool, cfg in (rules.get("pools") or {}).items():
+            if not cfg.get("enabled", True) or not _hard_ok(row, tag, cfg):
+                continue
+            pool_reasons: List[str] = []
+            if pool == "breakout":
+                if regime not in ("S2", "S3") or score < float(cfg.get("min_score", 55)):
+                    continue
+                last, ma20, ma60 = num(row.get("last")), num(row.get("ma20")), num(row.get("ma60"))
+                if (ma20 is not None and last is not None and last < ma20) or (ma60 is not None and last is not None and last < ma60):
+                    continue
+                bias = num(row.get("bias_ma20_z"))
+                if bias is None or bias >= float(cfg.get("max_bias_ma20_z", 1.8)):
+                    continue
+                if cfg.get("require_rs_positive") and not (num(row.get("rs5_kc50_pct")) is not None and num(row.get("rs5_kc50_pct")) > 0 and num(row.get("rs20_kc50_pct")) is not None and num(row.get("rs20_kc50_pct")) > 0):
+                    continue
+                old = prev.get(code, {}).get("regime")
+                transition = (old in ("S0", "S1") and regime == "S2") or (old == "S2" and regime == "S3")
+                if not transition and not (num(row.get("rs5_kc50_pct")) is not None and num(row.get("rs5_kc50_pct")) > 0 and num(row.get("rs20_kc50_pct")) is not None and num(row.get("rs20_kc50_pct")) > 0):
+                    continue
+                amount, avg = num(row.get("amount_yi")), num(row.get("avg_amount_20d_yi"))
+                projected = amount / elapsed_ratio((snap.get("_meta") or {}).get("quote_ts_bjt")) if intraday and amount is not None else amount
+                if projected is None or avg is None or projected < avg * float(cfg.get("volume_boost_ratio", 1.15)):
+                    continue
+                pool_reasons = [f"{regime} 状态确认，评分 {score:.2f}", f"成交额 {projected:.2f} 亿（20日均 {avg:.2f} 亿，放大 {projected / avg:.2f}x）"]
+            elif pool == "bottoming":
+                dd, low, last = num(row.get("dd_hi52_pct")), num(row.get("low_10d")), num(row.get("last"))
+                if regime != "S1" or dd is None or dd > float(cfg.get("max_dd_hi52_pct", -35)) or low is None or last is None or last == 0:
+                    continue
+                stop_distance = (last - low) / last * 100
+                if stop_distance > float(cfg.get("max_stop_distance_pct", 8)):
+                    continue
+                pool_reasons = [f"S1 深跌回撤 {dd:.2f}%", f"现价距近10日低点 {stop_distance:.2f}%"]
+            elif pool == "catalyst":
+                if regime not in ("S1", "S2", "S3") or score < float(cfg.get("min_score", 55)):
+                    continue
+                pool_reasons = _catalyst_reasons(sector, asof, cfg, ref, status, earnings, car)
+                if not pool_reasons:
+                    continue
+            matched.append(pool); reasons[pool] = pool_reasons
+        if not matched:
+            continue
+        priority = {"breakout": 0, "catalyst": 1, "bottoming": 2}
+        primary = sorted(matched, key=lambda x: priority[x])[0]
+        invalidation, stop = build_invalidation(row, regime)
+        results[code] = {"code": code, "name": row.get("name"), "sector": sector, "track_tier": tag.get("track_tier"), "primary_pool": primary, "matched_pools": matched, "score": score, "regime": regime, "last": row.get("last"), "chg_pct": row.get("chg_pct"), "avg_amount_20d_yi": row.get("avg_amount_20d_yi"), "stop_price": stop, "invalidation": invalidation, "trigger_reasons": [x for pool in matched for x in reasons[pool]]}
+    ordered = sorted(results.values(), key=lambda x: ({"breakout": 0, "catalyst": 1, "bottoming": 2}[x["primary_pool"]], -float(x["score"]), x["code"]))
+    selected: List[Dict[str, Any]] = []; sector_counts: Dict[str, int] = {}
+    max_sector = int(rules.get("market_gate", {}).get("max_per_sector", 2)); max_total = int(rules.get("market_gate", {}).get("max_total_new_alerts", 6))
+    for item in ordered:
+        if gate["mode"] == "defensive" and item["primary_pool"] == "breakout":
+            continue
+        if sector_counts.get(item["sector"], 0) >= max_sector or len(selected) >= max_total:
+            continue
+        sector_counts[item["sector"]] = sector_counts.get(item["sector"], 0) + 1
+        selected.append(item)
+    return selected
+
+
+def read_ledger(path: Path = LEDGER) -> List[Dict[str, Any]]:
+    if not path.exists():
+        return []
+    out = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            if line.strip(): out.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue
+    return out
+
+
+def reconcile_watchlist(snap: Dict[str, Any], candidates: List[Dict[str, Any]], ledger: List[Dict[str, Any]], rules: Dict[str, Any], previous_snap: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    today = snapshot_date(snap) or dt.date.today().isoformat(); rows = {str(x.get("code")): x for x in unique_rows(snap)}; prev_rows = {str(x.get("code")): x for x in unique_rows(previous_snap or {})}
+    active: Dict[str, Dict[str, Any]] = {}
+    invalid_recent: Dict[str, str] = {}
+    for event in ledger:
+        code = str(event.get("code") or "")
+        if event.get("event") == "new_alert" or event.get("event_type") == "new_alert":
+            active[code] = dict(event)
+        elif event.get("event") in ("invalidated", "invalidated_today") or event.get("event_type") in ("invalidated", "invalidated_today"):
+            active.pop(code, None); invalid_recent[code] = str(event.get("date") or event.get("exit_date") or "")
+    invalidated: List[Dict[str, Any]] = []; tracking: List[Dict[str, Any]] = []
+    for code, entry in active.items():
+        row = rows.get(code)
+        if not row: continue
+        last, stop = num(row.get("last")), num(entry.get("entry_stop_price", entry.get("stop_price"))); reason = ""
+        if row.get("regime") == "S0": reason = "状态退回 S0 下跌趋势"
+        elif stop is not None and last is not None and last < stop: reason = f"现价 {last:.2f} 跌破止损参考位 {stop:.2f}"
+        elif entry.get("entry_regime") == "S2" and last is not None and num(row.get("ma20")) is not None and last < num(row.get("ma20")) and num(prev_rows.get(code, {}).get("ma20")) is not None and num(prev_rows.get(code, {}).get("last")) is not None and num(prev_rows.get(code, {}).get("last")) < num(prev_rows.get(code, {}).get("ma20")): reason = "连续 2 日收盘低于 MA20"
+        elif entry.get("entry_regime") == "S3" and last is not None and num(row.get("ma60")) is not None and last < num(row.get("ma60")): reason = f"跌破 MA60（{num(row.get('ma60')):.2f}）"
+        entry_date = parse_date(entry.get("date")) or parse_date(today) or dt.date.today(); days = max(0, (parse_date(today) - entry_date).days) if parse_date(today) else 0
+        start = num(entry.get("entry_price", entry.get("last"))); ret = (last / start - 1) * 100 if last is not None and start not in (None, 0) else None
+        if reason:
+            invalidated.append({"code": code, "name": row.get("name", entry.get("name")), "date": today, "exit_date": today, "exit_price": last, "ret_pct": round(ret, 2) if ret is not None else None, "days_held": days, "exit_reason": reason})
+        else:
+            current = dict(entry); current.update({"code": code, "name": row.get("name", entry.get("name")), "current_price": last, "current_ret_pct": round(ret, 2) if ret is not None else None, "days_held": days, "current_regime": row.get("regime"), "invalidation": entry.get("invalidation", "—")}); tracking.append(current)
+    cooldown = int(rules.get("market_gate", {}).get("cooldown_days", 3)); new_alerts = []
+    for item in candidates:
+        code = item["code"]
+        if any(x.get("code") == code for x in tracking): continue
+        last_exit = parse_date(invalid_recent.get(code)); today_day = parse_date(today)
+        if last_exit and today_day and (today_day - last_exit).days <= cooldown: continue
+        new_alerts.append(item)
+    gate = evaluate_market_gate(snap, rules)
+    return {"asof_date": today, "is_intraday": bool((snap.get("_meta") or {}).get("is_intraday", False)), "market_gate": gate, "new_alerts": new_alerts, "invalidated_today": invalidated, "tracking_watchlist": tracking, "disclaimer": "量化观察候选，不构成投资建议"}
+
+
+def _stats(ledger: List[Dict[str, Any]], dates: List[str], snaps: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
+    positions = {d: i for i, d in enumerate(dates)}; out = {}
+    for h in (5, 20):
+        values = []; wins = 0
+        for event in ledger:
+            if event.get("event") != "new_alert" or str(event.get("date")) == "2026-12-01": continue
+            i = positions.get(str(event.get("date")))
+            if i is None or i + h >= len(dates): continue
+            start = num(event.get("entry_price")); end_row = next((r for r in unique_rows(snaps[dates[i + h]]) if str(r.get("code")) == str(event.get("code"))), None); kc0 = next((num(r.get("last")) for r in snaps[dates[i]].get("indices", []) if str(r.get("code")) == "000688"), None); kc1 = next((num(r.get("last")) for r in snaps[dates[i + h]].get("indices", []) if str(r.get("code")) == "000688"), None)
+            if start in (None, 0) or not end_row or kc0 in (None, 0) or kc1 is None: continue
+            excess = (num(end_row.get("last")) / start - 1) * 100 - (kc1 / kc0 - 1) * 100
+            values.append(excess); wins += excess > 0
+        n = len(values); out[f"T+{h}"] = {"avg_excess_kc50_pct": round(sum(values) / n, 2) if n else None, "win_rate_pct": round(wins / n * 100, 2) if n else None, "n": n, "sample_sufficient": n >= 10, "note": "" if n >= 10 else "样本积累中（n<10），暂不下统计结论"}
+    return out
+
+
+def run(snapshot_file: Optional[Path] = None, ephemeral_out: Optional[Path] = None, backfill: bool = False) -> Dict[str, Any]:
+    rules = load_json(STATIC_DIR / "alert_rules.json", {}); tags = load_json(STATIC_DIR / "stock_tags.json", {})
+    index = load_json(SNAPSHOT_DIR / "index.json", {}); entries = sorted(index.get("snapshots", []), key=lambda x: str(x.get("date"))); snaps = {str(x["date"]): load_json(SNAPSHOT_DIR / str(x["file"]), {}) for x in entries}
+    if snapshot_file:
+        snap = load_json(snapshot_file, {}); date = snapshot_date(snap); previous = snaps.get(max((d for d in snaps if d < date), default=""), {})
+    else:
+        date = str(index.get("latest") or ""); snap = snaps.get(date, {}); previous = snaps.get(max((d for d in snaps if d < date), default=""), {})
+    result = reconcile_watchlist(snap, screen_three_pools(snap, previous, rules), read_ledger(), rules, previous)
+    if ephemeral_out:
+        ephemeral_out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"); return result
+    if backfill:
+        ledger = read_ledger()
+        for d in sorted(x for x in snaps if x >= "2026-12-02"):
+            prev = snaps.get(max((x for x in snaps if x < d), default=""), {})
+            outcome = reconcile_watchlist(snaps[d], screen_three_pools(snaps[d], prev, rules), ledger, rules, prev)
+            for item in outcome["new_alerts"]:
+                ledger.append(dict(item, event="new_alert", date=d, entry_price=item.get("last"), entry_stop_price=item.get("stop_price"), entry_regime=item.get("regime")))
+            for item in outcome["invalidated_today"]: ledger.append(dict(item, event="invalidated", code=item["code"]))
+            result = outcome
+    else:
+        ledger = read_ledger()
+        if date and date >= "2026-12-02":
+            for item in result["new_alerts"]:
+                ledger.append(dict(item, event="new_alert", date=date, entry_price=item.get("last"), entry_stop_price=item.get("stop_price"), entry_regime=item.get("regime")))
+            for item in result["invalidated_today"]:
+                ledger.append(dict(item, event="invalidated", code=item["code"]))
+    SIGNAL_DIR.mkdir(parents=True, exist_ok=True)
+    existing = {json.dumps(x, ensure_ascii=False, sort_keys=True) for x in read_ledger()}
+    with LEDGER.open("a", encoding="utf-8") as fh:
+        for item in ledger:
+            encoded = json.dumps(item, ensure_ascii=False, sort_keys=True)
+            if encoded not in existing:
+                fh.write(encoded + "\n")
+                existing.add(encoded)
+    final_ledger = read_ledger()
+    result["history_stats"] = _stats(final_ledger, sorted(snaps), snaps)
+    result["recent_history"] = list(reversed(final_ledger[-30:]))
+    LATEST.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return result
+
+
+def self_test() -> None:
+    rules = load_json(STATIC_DIR / "alert_rules.json", {}); base = {"_meta": {"asof_date": "2026-12-14", "is_intraday": True, "quote_ts_bjt": "2026-12-14 14:30:00 BJT"}, "_derived": {"sector_regimes": [{"name": "A", "regime": "S2"}, {"name": "B", "regime": "S0"}]}, "stocks": []}
+    assert evaluate_market_gate(base, rules)["mode"] == "cautious"
+    assert abs(elapsed_ratio("2026-12-14 14:30:00 BJT") - 0.875) < 0.001
+    row = {"code": "X", "name": "测试", "sector": "A", "last": 10, "prev_close": 9.5, "amount_yi": 3, "avg_amount_20d_yi": 2, "cap_yi": 100, "pe_ttm": 10, "pb": 1, "rs5_kc50_pct": 2, "rs20_kc50_pct": 2, "up_lo52_pct": 20, "w3_pos_pct": 50, "dd_hi52_pct": -10, "vol20_ann_pct": 20, "above_ma20": True, "above_ma60": True, "ma20_slope_pct": 1, "ma60_slope_pct": 1, "ma20": 9, "ma60": 8, "bias_ma20_z": 0.2, "regime": "S2"}
+    base["stocks"] = [row]; base["_derived"]["sector_regimes"] = [{"name": "A", "regime": "S2"}, {"name": "B", "regime": "S1"}]
+    rules["pools"]["breakout"]["min_score"] = 50
+    tags = {"X": {"track_tier": "core", "is_cyclical": False}}
+    found = screen_three_pools(base, {"stocks": [dict(row, regime="S1")]}, rules, {"stock_tags": tags, "ref_boards": {}, "catalyst_status": {}, "earnings": [], "event_study_car": {}})
+    assert found and found[0]["primary_pool"] == "breakout"
+    limited = dict(rules); limited["market_gate"] = dict(rules["market_gate"], max_per_sector=0); assert screen_three_pools(base, None, limited, {"stock_tags": tags}) == []
+    ledger = [{"event": "new_alert", "date": "2026-12-13", "code": "X", "entry_price": 10, "entry_stop_price": 9.8, "entry_regime": "S2"}]
+    invalid = reconcile_watchlist({"_meta": {"asof_date": "2026-12-14"}, "stocks": [dict(row, last=9.7, regime="S0")]}, [], ledger, rules)
+    assert invalid["invalidated_today"] and invalid["invalidated_today"][0]["exit_reason"]
+    print("screen_alerts self-test: PASS")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(); parser.add_argument("--snapshot-file"); parser.add_argument("--ephemeral-out"); parser.add_argument("--backfill-snapshots", action="store_true"); parser.add_argument("--self-test", action="store_true")
+    args = parser.parse_args()
+    if args.self_test: self_test(); return 0
+    result = run(Path(args.snapshot_file) if args.snapshot_file else None, Path(args.ephemeral_out) if args.ephemeral_out else None, args.backfill_snapshots)
+    print(f"screen_alerts: {len(result.get('new_alerts', []))} new, {len(result.get('invalidated_today', []))} invalidated, {len(result.get('tracking_watchlist', []))} tracking")
+    return 0
+
+
+if __name__ == "__main__": raise SystemExit(main())

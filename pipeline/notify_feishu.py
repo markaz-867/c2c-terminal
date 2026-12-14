@@ -19,6 +19,7 @@ import hmac
 import json
 import os
 import sys
+import tempfile
 import time
 import urllib.request
 from pathlib import Path
@@ -85,7 +86,42 @@ def previous_snapshot(index: Dict[str, Any], latest_date: str) -> Dict[str, Any]
     return load_json(SNAPSHOT_DIR / f"{dates[-1]}.json") if dates else {}
 
 
-def build_card(site_url: str) -> Dict[str, Any]:
+def _load_alerts(path: str) -> Dict[str, Any]:
+    p = Path(path)
+    return load_json(p) if p.exists() else {"new_alerts": [], "invalidated_today": [], "tracking_watchlist": [], "market_gate": {"label": "—"}}
+
+
+def should_send_intraday(alerts: Dict[str, Any], force_send: bool = False) -> bool:
+    return bool(force_send or alerts.get("new_alerts") or alerts.get("invalidated_today"))
+
+
+POOL_LABELS = {"breakout": "右侧拐点启动", "bottoming": "深跌筑底潜伏", "catalyst": "催化共振窗口"}
+
+
+def _alert_elements(alerts: Dict[str, Any], mode: str) -> List[Dict[str, Any]]:
+    gate = alerts.get("market_gate") or {}
+    new_items = alerts.get("new_alerts") or []
+    invalid = alerts.get("invalidated_today") or []
+    tracking = alerts.get("tracking_watchlist") or []
+    lines = [f"**{gate.get('message') or gate.get('label') or '大盘闸门：—'}**"]
+    if new_items:
+        for item in new_items:
+            evidence = "；".join(item.get("trigger_reasons") or [])
+            pool_cn = POOL_LABELS.get(str(item.get("primary_pool") or ""), str(item.get("primary_pool") or "—"))
+            lines.append(f"· **{item.get('name')}** `{item.get('code')}` ｜ {item.get('sector')} ｜ {pool_cn} ｜ 分数 **{fmt_num(item.get('score'))}** ｜ {item.get('regime')}\n  触发：{evidence or '—'}\n  OR：{item.get('invalidation', '—')}")
+    else:
+        lines.append("今日无新增达标标的（严格守门，观望即策略）")
+    if invalid:
+        lines.append("\n**🔴 失效移出提醒**")
+        lines.extend(f"· **{x.get('name')}** `{x.get('code')}`：区间 {fmt_pct(x.get('ret_pct'))}，{x.get('exit_reason')}" for x in invalid)
+    if tracking:
+        compact = " ｜ ".join(f"{x.get('name')}({fmt_pct(x.get('current_ret_pct'))} · 第{x.get('days_held', 0)}天)" for x in tracking[:8])
+        lines.append(f"\n跟踪中（{len(tracking)} 只）：{compact}")
+    title = "⚡ 3.2 潜力观察池（三池筛选 · 降噪闭环）" if mode == "close" else "⚡ 14:30 盘中潜力快讯"
+    return [{"tag": "div", "text": {"tag": "lark_md", "content": f"**{title}**\n" + "\n".join(lines)}}]
+
+
+def build_card(site_url: str, mode: str = "close", alerts_file: str = "public/data/signals/alerts_latest.json") -> Dict[str, Any]:
     index = load_json(SNAPSHOT_DIR / "index.json")
     delta = load_json(SNAPSHOT_DIR / "delta_latest.json")
     latest_date = index["latest"]
@@ -135,6 +171,15 @@ def build_card(site_url: str) -> Dict[str, Any]:
     score_mode = "full_4d" if sum(1 for r in snap.get("stocks", []) if r.get("pe_ttm") is not None) >= max(1, len(snap.get("stocks", [])) * 0.5) else "price_only_3d"
     candidate_lines = [f"· **{x.get('name')}** `{x.get('code')}` ｜ {x.get('sector')} ｜ 分数 **{fmt_num(x.get('score'))}** ｜ {x.get('regime')} ｜ {score_mode}\n  失效：{x.get('invalidation', '—')}" for x in candidates]
 
+    alerts = _load_alerts(alerts_file)
+    if mode == "intraday":
+        intraday_elements = _alert_elements(alerts, mode)
+        if site_url:
+            actions = [{"tag": "button", "text": {"tag": "plain_text", "content": "打开在线 C2C 传导台 ↗"}, "type": "primary", "url": site_url}]
+            for item in (alerts.get("new_alerts") or [])[:2]:
+                actions.append({"tag": "button", "text": {"tag": "plain_text", "content": f"查看 {item.get('name')} 档案 ↗"}, "type": "default", "url": f"{site_url}#code={item.get('code')}"})
+            intraday_elements.append({"tag": "action", "actions": actions})
+        return {"msg_type": "interactive", "card": {"config": {"wide_screen_mode": True}, "header": {"title": {"tag": "plain_text", "content": f"C2C 传导台盘中快讯 · {latest_date}"}, "template": header_template}, "elements": intraday_elements}}
     elements: List[Dict[str, Any]] = [
         {
             "tag": "div",
@@ -146,6 +191,7 @@ def build_card(site_url: str) -> Dict[str, Any]:
                 ),
             },
         },
+        *_alert_elements(alerts, mode),
         {"tag": "hr"},
         {
             "tag": "div",
@@ -193,17 +239,19 @@ def build_card(site_url: str) -> Dict[str, Any]:
     ]
 
     if site_url:
+        actions = [{
+            "tag": "button",
+            "text": {"tag": "plain_text", "content": "打开在线 C2C 传导台 ↗"},
+            "type": "primary",
+            "url": site_url,
+        }]
+        if mode == "close":
+            for item in (alerts.get("new_alerts") or [])[:2]:
+                actions.append({"tag": "button", "text": {"tag": "plain_text", "content": f"查看 {item.get('name')} 档案 ↗"}, "type": "default", "url": f"{site_url}#code={item.get('code')}"})
         elements.append(
             {
                 "tag": "action",
-                "actions": [
-                    {
-                        "tag": "button",
-                        "text": {"tag": "plain_text", "content": "打开在线 C2C 传导台 ↗"},
-                        "type": "primary",
-                        "url": site_url,
-                    }
-                ],
+                "actions": actions,
             }
         )
 
@@ -214,7 +262,7 @@ def build_card(site_url: str) -> Dict[str, Any]:
             "header": {
                 "title": {
                     "tag": "plain_text",
-                    "content": f"C2C 传导台日更 · {latest_date}（{tag_txt}）",
+            "content": f"C2C 传导台{'日更' if mode == 'close' else '盘中快讯'} · {latest_date}（{tag_txt}）",
                 },
                 "template": header_template,
             },
@@ -233,21 +281,36 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="推送 C2C 传导台日更飞书交互卡片")
     parser.add_argument("--dry-run", action="store_true", help="仅打印卡片 JSON，不发送网络请求")
     parser.add_argument("--site-url", default="", help="覆盖在线看板 URL（默认读 C2C_SITE_URL）")
+    parser.add_argument("--mode", choices=("close", "intraday"), default="close")
+    parser.add_argument("--alerts-file", default="public/data/signals/alerts_latest.json")
+    parser.add_argument("--force-send", action="store_true", help="盘中即使无告警也发送测试卡片")
     parser.add_argument("--self-test", action="store_true", help="离线构造并校验卡片")
     args = parser.parse_args()
 
     if args.self_test:
-        payload = build_card("")
+        self_alerts = Path(tempfile.gettempdir()) / "c2c-selftest-alerts.json"
+        self_alerts.write_text(json.dumps({"market_gate": {"label": "✅ 顺势活跃期"}, "new_alerts": [{"name": "测试标的", "code": "000001", "sector": "测试", "primary_pool": "breakout", "score": 60, "regime": "S2", "trigger_reasons": ["评分 60"], "invalidation": "跌破 MA20"}], "invalidated_today": [], "tracking_watchlist": []}, ensure_ascii=False), encoding="utf-8")
+        payload = build_card("https://example.invalid/c2c/", "close", str(self_alerts))
         text_blob = json.dumps(payload, ensure_ascii=False)
         assert payload.get("msg_type") == "interactive" and "C2C" in text_blob
-        assert payload["card"]["elements"][2]["text"]["content"]
+        assert "3.2" in text_blob and "#code=" in text_blob
+        intraday_payload = build_card("https://example.invalid/c2c/", "intraday", str(self_alerts))
+        intraday_blob = json.dumps(intraday_payload, ensure_ascii=False)
+        assert "14:30 盘中潜力快讯" in intraday_blob and "三大宽基" not in intraday_blob
         for needle in ("上证", "创业板", "科创", "择时状态总览", "多因子候选 Top 3", "不构成投资建议"):
             assert needle in text_blob, needle
+        empty = Path(tempfile.gettempdir()) / "c2c-empty-alerts.json"
+        empty.write_text(json.dumps({"new_alerts": [], "invalidated_today": []}), encoding="utf-8")
+        assert not should_send_intraday(load_json(empty), False)
         print("notify_feishu self-test: PASS")
         return 0
 
     site_url = args.site_url or os.environ.get("C2C_SITE_URL", "").strip()
-    payload = build_card(site_url)
+    alerts = _load_alerts(args.alerts_file)
+    if args.mode == "intraday" and not should_send_intraday(alerts, args.force_send):
+        print("[SKIP] 14:30 盘中无新增潜力信号或失效警报，静默跳过推送")
+        return 0
+    payload = build_card(site_url, args.mode, args.alerts_file)
 
     if args.dry_run:
         print(json.dumps(payload, ensure_ascii=False, indent=2))

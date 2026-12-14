@@ -1,0 +1,71 @@
+name: C2C Intraday Alert & Feishu Push (14:30 BJT)
+
+on:
+  schedule:
+    - cron: '15 6 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      force_notify:
+        description: '无新增信号时也发送盘中测试卡片'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: c2c-intraday-alert
+  cancel-in-progress: true
+
+jobs:
+  alert:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Fetch temporary intraday snapshot
+        run: |
+          python3 pipeline/fetch_daily_live.py --force
+          python3 pipeline/compute_delta.py
+
+      - name: Validate trading-day intraday snapshot
+        id: validate
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, json, sys
+          import os
+          from pathlib import Path
+          snap = json.loads(Path('public/data/snapshots/index.json').read_text())
+          latest = snap.get('latest')
+          day = dt.datetime.now(dt.timezone.utc).astimezone(dt.timezone(dt.timedelta(hours=8))).date().isoformat()
+          item = next((x for x in snap.get('snapshots', []) if x.get('date') == latest), {})
+          if latest != day or item.get('is_intraday') is not True:
+              print('休市日或非盘中快照，静默跳过')
+              with open(os.environ['GITHUB_OUTPUT'], 'a') as fh:
+                  fh.write('trading_day=false\n')
+              sys.exit(0)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as fh:
+              fh.write('trading_day=true\n')
+          print('交易日盘中快照校验通过')
+          PY
+
+      - name: Screen ephemeral alerts
+        if: steps.validate.outputs.trading_day == 'true'
+        run: python3 pipeline/screen_alerts.py --ephemeral-out /tmp/intraday_alerts.json
+
+      - name: Push intraday Feishu card
+        if: steps.validate.outputs.trading_day == 'true'
+        env:
+          FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
+          FEISHU_SECRET: ${{ secrets.FEISHU_SECRET }}
+          C2C_SITE_URL: ${{ vars.C2C_SITE_URL || 'https://markaz-867.github.io/c2c-terminal/' }}
+        run: |
+          EXTRA=""
+          if [ "${{ github.event.inputs.force_notify }}" = "true" ]; then EXTRA="--force-send"; fi
+          python3 pipeline/notify_feishu.py --mode intraday --alerts-file /tmp/intraday_alerts.json $EXTRA
