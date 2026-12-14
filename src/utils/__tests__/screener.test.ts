@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LiveEquityRow, StockTags } from '../../types/c2c';
-import { classifyRegime, computeCorrelationMatrix, runScreener, scoreCandidate } from '../screener';
+import { classifyRegime, computeCorrelationMatrix, getInvalidation, runScreener, scoreCandidate } from '../screener';
 
 function row(code: string, overrides: Partial<LiveEquityRow> = {}): LiveEquityRow {
   return {
@@ -68,5 +68,40 @@ describe('screener', () => {
     expect(result.valid).toBe(true);
     expect(result.matrix[0][1]).toBeCloseTo(1, 8);
     expect(result.matrix[0][2]).toBeCloseTo(-1, 8);
+  });
+
+  it('支持三层主线过滤', () => {
+    const rows = [row('a', { sector: 'S1' }), row('b', { sector: 'S2' }), row('c', { sector: 'S3' })];
+    const tieredTags = { ...tags, b: { ...tags.b, track_tier: 'adjacent' as const } };
+    expect(runScreener(rows, tieredTags, { trackTier: 'core' }).candidates.map((x) => x.row.code)).toEqual(['a']);
+    expect(runScreener(rows, tieredTags, { trackTier: 'core_adjacent' }).candidates.map((x) => x.row.code).sort()).toEqual(['a', 'b']);
+    expect(runScreener(rows, tieredTags, { trackTier: 'all' }).candidates.map((x) => x.row.code).sort()).toEqual(['a', 'b', 'c']);
+  });
+
+  it('先按全赛道标准化再过滤，阈值变化不改变留存标的子分', () => {
+    const rows = [row('a', { avg_amount_20d_yi: 2 }), row('b', { avg_amount_20d_yi: 0.5 }), row('c', { avg_amount_20d_yi: 3 })];
+    const keptWithLowThreshold = runScreener(rows, tags, { trackTier: 'all', minAmountYi: 0 }).candidates.find((x) => x.row.code === 'a');
+    const keptWithHighThreshold = runScreener(rows, tags, { trackTier: 'all', minAmountYi: 1 }).candidates.find((x) => x.row.code === 'a');
+    expect(keptWithLowThreshold?.subscores).toEqual(keptWithHighThreshold?.subscores);
+  });
+
+  it('价格子分偏好低三年位置与深回撤', () => {
+    const low = row('a', { w3_pos_pct: 10, dd_hi52_pct: -45 });
+    const high = row('b', { w3_pos_pct: 85, dd_hi52_pct: -5 });
+    const peers = [low, high, row('c', { w3_pos_pct: 50, dd_hi52_pct: -20 })];
+    expect(scoreCandidate(low, peers, tags.a).price ?? 0).toBeGreaterThan(scoreCandidate(high, peers, tags.a).price ?? 0);
+  });
+
+  it('S2/S3 破位会硬过滤并记录明确理由', () => {
+    const result = runScreener([row('a', { regime: 'S2', last: 90, ma20: 100 }), row('b', { regime: 'S3', last: 90, ma60: 100 })], tags, { trackTier: 'all' });
+    expect(result.candidates).toHaveLength(0);
+    expect(result.excluded.every((x) => x.reasons.some((reason) => reason.includes('关键均线')))).toBe(true);
+  });
+
+  it('个性化 OR 失效红线包含具体低点与 2×ATR 数值', () => {
+    const text = getInvalidation(row('a', { regime: 'S1', low_10d: 91, last: 100, atr14_pct: 3 }));
+    expect(text).toContain('91.00');
+    expect(text).toContain('94.00');
+    expect(text).toContain('2×ATR');
   });
 });

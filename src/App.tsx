@@ -267,7 +267,7 @@ export default function App() {
           </DeferredSection>
 
           <DeferredSection id="sec-governance">
-            <GovernanceSection meta={data.meta} ledger={data.ledger} />
+            <GovernanceSection meta={data.meta} ledger={data.ledger} eventStudy={data.eventStudy} />
           </DeferredSection>
 
           <footer className="border-t border-line py-5 text-center text-[10px] leading-relaxed text-ink-3">

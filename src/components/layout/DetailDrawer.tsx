@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { ArrowUpRight, CalendarDays, FileText, X } from 'lucide-react';
 import type { BoardsData, DrawerPayload, SnapshotIndexItem, StockTags } from '../../types/c2c';
 import { bandPosition, fmtKeyPct, fmtNum, fmtPct, NA, numClass } from '../../utils/format';
-import { classifyRegime, getRegimeMeta } from '../../utils/screener';
+import { classifyRegime, getInvalidation, getRegimeMeta } from '../../utils/screener';
 
 interface Props {
   payload: DrawerPayload | null;
@@ -245,7 +245,8 @@ function EquityBody({ payload, indexItem, badges, catalysts, onOpen, onJumpSecto
         <div className="mb-2 text-[11px] font-semibold text-ink-2">3.0 择时与风控快照</div>
         <div className="flex flex-wrap items-center gap-2">
           {(() => { const meta = getRegimeMeta(currentRegime); return meta ? <span className="rounded px-1.5 py-0.5 text-[10px] font-bold text-white" style={{ backgroundColor: meta.color }}>{currentRegime} {meta.name}</span> : <span className="chip">状态 {NA}</span>; })()}
-          {(tag?.track_tier ?? row.track_tier) ? <span className="chip">{(tag?.track_tier ?? row.track_tier) === 'core' ? '算力主线' : '外围泛 AI'}</span> : <span className="chip">主线/外围 {NA}</span>}
+          {row.raw_regime && row.raw_regime !== currentRegime && <span className="rounded border border-amber/60 bg-amber/10 px-1.5 py-0.5 text-[10px] text-amber">原始态 {row.raw_regime} · 待2日确认</span>}
+          {(tag?.track_tier ?? row.track_tier) ? <span className="chip">{(tag?.track_tier ?? row.track_tier) === 'core' ? '纯算力主线' : (tag?.track_tier ?? row.track_tier) === 'adjacent' ? '关联延展' : '外围泛 AI'}</span> : <span className="chip">主线/外围 {NA}</span>}
           {(tag?.is_cyclical ?? row.is_cyclical) == null ? <span className="chip">周期标签 {NA}</span> : <span className="chip">{(tag?.is_cyclical ?? row.is_cyclical) ? '强周期' : '成长'}</span>}
         </div>
         <div className="mt-2 grid grid-cols-2 gap-2 text-[10px]">
@@ -257,7 +258,7 @@ function EquityBody({ payload, indexItem, badges, catalysts, onOpen, onJumpSecto
           <span>近20日超额 <b className={numClass(row.rs20_kc50_pct)}>{fmtPct(row.rs20_kc50_pct, 1)}</b></span>
         </div>
         {tag?.role_note && <div className="mt-2 text-[10px] text-ink-2">角色说明：{tag.role_note}</div>}
-        <div className="mt-2 text-[10px] text-down">失效红线：{getRegimeMeta(currentRegime)?.invalidation ?? NA}</div>
+        <div className="mt-2 text-[10px] text-down">失效红线：{getInvalidation({ ...row, regime: currentRegime })}</div>
       </section>
 
       <section>

@@ -151,7 +151,7 @@ function entryCondition(row: LiveEquityRow): string {
   return `观察 ${state} 延续；价格站稳 MA20${row.rs5_kc50_pct != null ? ' 且相对科创50不转弱' : ''}。`;
 }
 
-function invalidation(row: LiveEquityRow): string {
+export function getInvalidation(row: LiveEquityRow): string {
   const value = (x: number | null | undefined) => x == null ? '缺失' : x.toFixed(2);
   const atr = row.last != null && row.atr14_pct != null ? row.last * (1 - 2 * row.atr14_pct / 100) : null;
   if (row.regime === 'S1') return `跌破近10日低点（${value(row.low_10d)}）或跌破2×ATR止损位（${value(atr)}）或状态退回 S0（任一触发即失效）`;
@@ -223,7 +223,7 @@ export function runScreener(rows: LiveEquityRow[], tags: StockTags, config: Part
     if (score == null) return;
     candidates.push({
       row, score, subscores, regime: row.regime ?? null, sector: sectorOf(row),
-      entryCondition: entryCondition(row), invalidation: invalidation(row), tag,
+      entryCondition: entryCondition(row), invalidation: getInvalidation(row), tag,
     });
   }));
   candidates.sort((a, b) => b.score - a.score);

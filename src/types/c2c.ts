@@ -86,6 +86,8 @@ export interface LiveEquityRow {
   low_10d?: number | null;
   high_20d?: number | null;
   regime?: Regime | null;
+  raw_regime?: Regime | null;
+  regime_confirmed?: boolean;
   track_tier?: TrackTier;
   is_cyclical?: boolean;
 }
@@ -97,6 +99,7 @@ export interface SectorRegime {
   avg_chg_pct: number | null;
   avg_drawdown_pct: number | null;
   regime: Regime;
+  raw_regime?: Regime | null;
   action: string;
   invalidation?: string;
   sample_size?: number;
@@ -325,6 +328,7 @@ export interface SignalCandidateRecord {
 }
 export interface SignalRecord {
   date: string;
+  score_mode?: 'full_4d' | 'price_only_3d';
   top_candidates: SignalCandidateRecord[];
   sector_regimes: Array<{ name: string; layer: 'L2' | 'L3'; regime: Regime; breadth_ma20_pct: number | null }>;
 }
@@ -333,6 +337,9 @@ export interface BacktestSummary {
   horizons: Record<'T+5' | 'T+20' | 'T+60', BacktestHorizonStats>;
   regime_transitions: SignalTransition[];
   recent_records: SignalRecord[];
+  excluded_dates?: Array<{ date: string; reason: string }>;
+  comparability_note?: string;
+  horizons_by_mode?: Partial<Record<'full_4d' | 'price_only_3d', Record<'T+5' | 'T+20' | 'T+60', BacktestHorizonStats>>>;
 }
 
 export type CatalystStatusValue = 'upcoming' | 'overdue_review' | 'ongoing' | 'realized' | 'missed' | 'delayed';
@@ -345,6 +352,7 @@ export interface CatalystStatusMap {
 export interface EventCarStats {
   mean_car_pct: number | null; median_car_pct: number | null; win_rate_pct: number | null;
   n: number; sample_sufficient: boolean; note: string;
+  t_stat?: number | null; p_value?: number | null; ci95_low?: number | null; ci95_high?: number | null; significant_05?: boolean;
 }
 export interface EventCarGroup { window_0_1: EventCarStats; window_0_5: EventCarStats; window_0_20: EventCarStats }
 export interface DivergenceItem {
@@ -354,8 +362,8 @@ export interface DivergenceItem {
   regime: Regime | null; breadth_ma20_pct: number | null; divergence_label: string;
 }
 export interface EventStudyCarData {
-  _meta: { generated_at: string; source: string; benchmark?: string; event_count?: number };
-  matrices: Record<string, Record<'all_events' | 'capex_up' | 'nvda_only', EventCarGroup>>;
+  _meta: { generated_at: string; source: string; benchmark?: string; event_count?: number; effective_seasons?: number; signal_distribution?: Record<string, number>; bias_disclosure?: string };
+  matrices: Record<string, Record<'season_clustered' | 'all_events' | 'capex_up' | 'nvda_only', EventCarGroup>>;
   divergence_summary: { asof_date: string; kc50_d60_pct: number | null; items: DivergenceItem[]; note: string };
 }
 
