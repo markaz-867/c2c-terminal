@@ -2,7 +2,8 @@ name: C2C Intraday Alert & Feishu Push (14:30 BJT)
 
 on:
   schedule:
-    - cron: '15 6 * * 1-5'
+    # 06:07 UTC = 北京时间 14:07（错峰避开 GitHub 整点/刻钟拥堵，实测多在 14:10–14:30 送达）
+    - cron: '07 6 * * 1-5'
   workflow_dispatch:
     inputs:
       force_notify:
@@ -66,6 +67,5 @@ jobs:
           FEISHU_SECRET: ${{ secrets.FEISHU_SECRET }}
           C2C_SITE_URL: ${{ vars.C2C_SITE_URL || 'https://markaz-867.github.io/c2c-terminal/' }}
         run: |
-          EXTRA=""
-          if [ "${{ github.event.inputs.force_notify }}" = "true" ]; then EXTRA="--force-send"; fi
-          python3 pipeline/notify_feishu.py --mode intraday --alerts-file /tmp/intraday_alerts.json $EXTRA
+          # 每个交易日均发一条盘中简报/确认卡（无新增信号时也会明示“无新增 + 当前跟踪列表”）
+          python3 pipeline/notify_feishu.py --mode intraday --alerts-file /tmp/intraday_alerts.json --force-send

@@ -2,8 +2,8 @@ name: C2C Daily Snapshot Update & Feishu Push (17:00 BJT)
 
 on:
   schedule:
-    # 09:00 UTC = 北京时间 17:00（A 股收盘数据完全落定），每周一至周五触发
-    - cron: '0 9 * * 1-5'
+    # 08:47 UTC = 北京时间 16:47（A 股收盘日 K 已在 16:15 前落定；错峰避开 17:00 整点拥堵，稳落在 16:50–17:05 送达）
+    - cron: '47 8 * * 1-5'
   workflow_dispatch:
     inputs:
       force_notify:
