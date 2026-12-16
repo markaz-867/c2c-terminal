@@ -6,3 +6,5 @@ __pycache__/
 C2C.html
 dist-single/
 .cache/
+.local_cron*
+logs/

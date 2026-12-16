@@ -1,9 +1,8 @@
 name: C2C Intraday Alert & Feishu Push (14:30 BJT)
 
 on:
-  schedule:
-    # 06:07 UTC = 北京时间 14:07（错峰避开 GitHub 整点/刻钟拥堵，实测多在 14:10–14:30 送达）
-    - cron: '07 6 * * 1-5'
+  # 盘中 14:25 推送已由本机 macOS launchd (com.c2c.terminal.intraday) 秒级准点接管；
+  # 暂停 GitHub 免费 schedule 以免其延迟数小时后重复补发；保留 workflow_dispatch 供随时手动触发。
   workflow_dispatch:
     inputs:
       force_notify:
