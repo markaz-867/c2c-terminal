@@ -134,3 +134,25 @@ jobs:
           FEISHU_SECRET: ${{ secrets.FEISHU_SECRET }}
           C2C_SITE_URL: ${{ vars.C2C_SITE_URL || needs.deploy_pages.outputs.page_url || 'https://markaz-867.github.io/c2c-terminal/' }}
         run: python3 pipeline/notify_feishu.py --mode close
+
+  notify_failure:
+    needs: [update]
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Alert Feishu on workflow failure
+        env:
+          FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          hook = os.environ.get("FEISHU_WEBHOOK", "").strip()
+          if hook:
+              payload = {
+                  "msg_type": "text",
+                  "content": {"text": f"⚠️ C2C 传导台收盘自动更新异常（请查看日志）：{os.environ.get('RUN_URL', '')}"}
+              }
+              req = urllib.request.Request(hook, data=json.dumps(payload).encode("utf-8"), headers={"Content-Type": "application/json"}, method="POST")
+              urllib.request.urlopen(req, timeout=15).read()
+          PY

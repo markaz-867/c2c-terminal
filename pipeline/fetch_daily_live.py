@@ -734,7 +734,11 @@ def sync_sector_regimes(snap: Dict[str, Any], prev_sector_regimes: Optional[List
 
 
 def norm_name(s: str) -> str:
-    return re.sub(r"\s+", "", s).replace("Ａ", "A").upper()
+    clean = re.sub(r"\s+", "", s).replace("Ａ", "A").upper()
+    # 剥离 A 股交易所临时前缀（除息 XD / 除权 XR / 除权除息 DR / ST / *ST / S*ST）与科创板后缀（-U/-W/-UW）
+    clean = re.sub(r"^(?:S?\*?ST|XD|XR|DR)+", "", clean)
+    clean = re.sub(r"-(?:UW|U|W)$", "", clean)
+    return clean
 
 
 def validate(
@@ -1032,6 +1036,8 @@ def self_test() -> int:
     check("universe 含沪市 ETF 515230", "515230" in codes)
     check("universe 含深市 ETF 159819", "159819" in codes)
     check("universe 含小金属个股 601600", "601600" in codes)
+    check("除权除息前缀归一 XD财富趋", norm_name("XD财富趋")[:2] == norm_name("财富趋势")[:2])
+    check("除权除息前缀归一 *ST/XR/DR", norm_name("DR中际旭创")[:2] == "中际" and norm_name("*ST示例")[:2] == "示例")
 
     if failures:
         print(f"[FAIL] 离线自测失败 {len(failures)} 项：{failures}")
