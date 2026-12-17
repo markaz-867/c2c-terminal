@@ -1,4 +1,5 @@
 import { GitCompareArrows, Moon, Search, ShieldAlert, Sun } from 'lucide-react';
+import { BrandLogo } from '../common/BrandLogo';
 import type { CompareMode, SnapshotIndex } from '../../types/c2c';
 import { shortDate } from '../../utils/format';
 import type { ThemeName } from '../../hooks/useTheme';
@@ -37,6 +38,7 @@ export function CommandHeader({
     <div className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-1.5 px-2 sm:gap-3 md:px-5">
         <div className="flex shrink-0 items-center gap-2">
+          <BrandLogo className="h-7 w-7 shrink-0 rounded-md shadow-sm" />
           <span className="serif text-[15px] font-bold tracking-tight md:text-[16px]">
             <span className="hidden sm:inline">C2C 传导台</span>
             <span className="sm:hidden">C2C</span>

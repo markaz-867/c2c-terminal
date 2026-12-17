@@ -1,4 +1,5 @@
 import { Activity, Cpu, Layers, TrendingUp } from 'lucide-react';
+import { BrandLogo } from '../common/BrandLogo';
 import type {
   BoardsData,
   CompareMode,
@@ -81,7 +82,8 @@ export function Hero({ snapshot, indexItem, ledger, boards, compareMode, diff }:
     <header className="mb-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <BrandLogo className="h-8 w-8 shrink-0 rounded-lg shadow-sm md:h-9 md:w-9" />
             <h1 className="serif text-[22px] font-bold leading-tight tracking-tight md:text-[26px]">
               C2C 传导台 <span className="text-accent">3.2</span>
             </h1>
