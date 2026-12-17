@@ -1,8 +1,8 @@
 {
   "_meta": {
-    "version": "3.2",
-    "updated_at": "2026-12-14",
-    "note": "C2C 3.2 方案 A 潜力标的筛选与降噪推送规则配置（所有阈值均可按个人风格调整）"
+    "version": "3.4",
+    "updated_at": "2026-12-17",
+    "note": "C2C 3.4 主升回踩买点池、独立大盘闸门与相关性去重规则"
   },
   "market_gate": {
     "s0_ratio_defensive": 0.70,
@@ -10,8 +10,26 @@
     "max_per_sector": 2,
     "max_total_new_alerts": 6,
     "cooldown_days": 3
+    ,"mode_source": "independent_indices",
+    "active_gross_cap": 1.0,
+    "cautious_gross_cap": 0.6,
+    "defensive_gross_cap": 0.35,
+    "max_corr_with_picked": 0.78,
+    "min_hold_days": 15
   },
   "pools": {
+    "trend_pullback": {
+      "label": "主升回踩买点",
+      "enabled": true,
+      "tiers": ["core", "adjacent"],
+      "allowed_engines": ["overseas", "domestic", "resource"],
+      "allowed_regimes": ["S3", "S4"],
+      "min_amount_20d_yi": 1.5,
+      "min_cap_yi": 80,
+      "exclude_losses": true,
+      "max_bias_ma20_z": 1.0,
+      "min_tp_score": 60
+    },
     "breakout": {
       "label": "右侧拐点启动",
       "enabled": true,
@@ -19,14 +37,14 @@
       "min_amount_20d_yi": 1.5,
       "min_cap_yi": 80,
       "exclude_losses": true,
-      "min_score": 55,
-      "volume_boost_ratio": 1.15,
-      "max_bias_ma20_z": 1.8,
+      "min_score": 58,
+      "volume_boost_ratio": 1.2,
+      "max_bias_ma20_z": 1.5,
       "require_rs_positive": true
     },
     "bottoming": {
       "label": "深跌筑底潜伏",
-      "enabled": true,
+      "enabled": false,
       "tiers": ["core", "adjacent"],
       "min_amount_20d_yi": 2.0,
       "min_cap_yi": 80,
@@ -41,8 +59,9 @@
       "min_amount_20d_yi": 1.5,
       "min_cap_yi": 80,
       "exclude_losses": true,
-      "min_score": 55,
-      "catalyst_window_days": 14,
+      "min_score": 58,
+      "max_bias_ma20_z": 1.6,
+      "catalyst_window_days": 10,
       "min_sector_car_pct": 0.0
     }
   }

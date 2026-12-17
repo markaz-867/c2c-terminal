@@ -261,11 +261,16 @@ def run_close(env: Dict[str, str], dry_run: bool = False) -> int:
     run_step(["python3", "pipeline/record_signals.py"], REPO_DIR, env, "追加信号复盘账本")
     run_step(["python3", "pipeline/screen_alerts.py"], REPO_DIR, env, "更新三池潜力筛选与失效跟踪")
     run_step(["python3", "pipeline/update_trend_12m.py"], REPO_DIR, env, "更新真实月末指数趋势", check=False)
+    if now.weekday() == 4:
+        run_step(["python3", "pipeline/update_dynamic_universe.py"], REPO_DIR, env, "每周五刷新 V3.5 动态个股池", check=False)
     run_step(["npm", "run", "build:offline"], REPO_DIR, env, "同步重建本地双击版 C2C.html", check=False)
 
     # 提交并推送到 GitHub（自动触发 GitHub Pages 部署，且令云端 daily-update 见 changed=false 自动防重）
+    stage_paths = ["public/data/snapshots/", "public/data/signals/", "public/data/static/trend_12m.json"]
+    if (REPO_DIR / "public/data/static/dynamic_universe.json").exists():
+        stage_paths.append("public/data/static/dynamic_universe.json")
     run_step(
-        ["git", "add", "public/data/snapshots/", "public/data/signals/", "public/data/static/trend_12m.json"],
+        ["git", "add", *stage_paths],
         REPO_DIR,
         env,
         "暂存今日收盘数据",

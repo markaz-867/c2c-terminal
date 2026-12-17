@@ -152,7 +152,8 @@ def should_send_intraday(alerts: Dict[str, Any], force_send: bool = False) -> bo
     return bool(force_send or alerts.get("new_alerts") or alerts.get("invalidated_today"))
 
 
-POOL_LABELS = {"breakout": "右侧拐点启动", "bottoming": "深跌筑底潜伏", "catalyst": "催化共振窗口"}
+POOL_LABELS = {"trend_pullback": "主升回踩", "breakout": "右侧拐点启动", "bottoming": "深跌筑底潜伏", "catalyst": "催化共振窗口"}
+ENGINE_LABELS = {"overseas": "出海链", "domestic": "国产链", "resource": "资源盾", "app": "AI应用"}
 REGIME_LABELS = {"S0": "S0下跌", "S1": "S1筑底", "S2": "S2萌芽", "S3": "S3主升", "S4": "S4过热"}
 REGIME_NOTE = "图例：S0下跌 · S1筑底 · S2萌芽 · S3主升 · S4过热 ｜ 综合分为个股四维同赛道评分(0-100) ｜ 研究监测口径，不构成投资建议"
 
@@ -168,6 +169,11 @@ def _card_stock(item: Dict[str, Any], index: Optional[int] = None) -> Dict[str, 
     evidence = "；".join(str(x) for x in (item.get("trigger_reasons") or []))[:60] or "—"
     sector = str(item.get("sector") or "—")
     pool = POOL_LABELS.get(str(item.get("primary_pool") or ""), str(item.get("primary_pool") or "—"))
+    engine = ENGINE_LABELS.get(str(item.get("engine_bucket") or ""), str(item.get("engine_bucket") or "—"))
+    score = fmt_num(item.get("tp_score") if item.get("primary_pool") == "trend_pullback" and item.get("tp_score") is not None else item.get("score"))
+    second_line = f"<font color='grey'>{item.get('code') or '—'} · {sector}</font> {_regime_tag(item.get('sector_regime'))} <font color='grey'>· {pool} · </font>**{score}分**"
+    if item.get("engine_bucket") and item.get("suggested_weight_pct") is not None:
+        second_line = f"<font color='grey'>{item.get('code') or '—'} · {sector}</font> {_regime_tag(item.get('sector_regime'))} <font color='grey'>· {engine} · {pool} · </font>**{score}分**<font color='grey'> · 建议 </font>**{fmt_num(item.get('suggested_weight_pct'), 1)}%**"
     top = _columns([
         _col([_md(f"**{prefix}{name}** {_regime_tag(item.get('regime'))}")], weight=3),
         _col([_md(f"**{fmt_num(item.get('last'))}** {_color_pct(item.get('chg_pct'))}", "right")], weight=2),
@@ -175,7 +181,7 @@ def _card_stock(item: Dict[str, Any], index: Optional[int] = None) -> Dict[str, 
     return _columns([
         _col([
             top,
-            _md(f"<font color='grey'>{item.get('code') or '—'} · {sector}</font> {_regime_tag(item.get('sector_regime'))} <font color='grey'>· {pool} · </font>**{fmt_num(item.get('score'))}分**"),
+            _md(second_line),
             _md(f"📌 {evidence}"),
             _md(f"🛑 <font color='orange'>{_compact_invalidation(item.get('invalidation', '—'))}</font>"),
         ], weight=1, padding="8px 10px 8px 10px")
@@ -193,6 +199,28 @@ def _card_panel(title: str, elements: List[Dict[str, Any]]) -> Dict[str, Any]:
         },
         "elements": elements,
     }
+
+
+def _dynamic_panel(path: Path = STATIC_DIR / "dynamic_universe.json") -> Any:
+    try:
+        data = load_json(path)
+    except (OSError, ValueError, TypeError):
+        return None
+    challengers = data.get("challengers") or []
+    demotions = data.get("demotions") or []
+    if not challengers and not demotions:
+        return None
+    lines = []
+    for x in challengers[:5]:
+        engine = ENGINE_LABELS.get(str(x.get("engine_bucket") or x.get("engine") or ""), str(x.get("engine_bucket") or x.get("engine") or "—"))
+        score = fmt_num(x.get("tp_score") if x.get("tp_score") is not None else x.get("score"), 1)
+        price = fmt_num(x.get("last", x.get("price")))
+        change = _color_pct(x.get("chg_pct"))
+        sec = x.get("sector") or x.get("c2c_sector_hint") or x.get("board_name") or "—"
+        lines.append(_md(f"**{x.get('name') or '—'}** ({x.get('code') or '—'}) · {sec} · {engine} · {price} {change} · V3.4 {score}分"))
+    if demotions:
+        lines.append(_md(f"<font color='grey'>降级休眠：{len(demotions)} 只，已移出主动候选池。</font>"))
+    return _card_panel(f"**🆕 动态池雷达：新晋黑马 {len(challengers)} / 休眠 {len(demotions)}（点击展开）**", lines or [_md("—")])
 
 
 def _card_button_row(site_url: str, items: List[Dict[str, Any]]) -> Dict[str, Any]:
@@ -309,6 +337,9 @@ def build_card(site_url: str, mode: str = "close", alerts_file: str = "public/da
         sec_rows = [_columns([_col([_md(str(x.get("sector") or "—"))], weight=3), _col([_md(_color_pct(x.get("avg_chg")), "right")], weight=2)], "default") for x in sectors[:8]]
         elements.append(_card_panel("**🔥 领涨 / 🧊 领跌 Top 3（点击展开）**", [_columns([_col(gain or [_md("—")]), _col(loss or [_md("—")])])]))
         elements.append(_card_panel("**🧭 L2 八赛道均涨跌（点击展开）**", sec_rows or [_md("—")]))
+        dynamic = _dynamic_panel()
+        if dynamic:
+            elements.append(dynamic)
     elements.append(_card_panel("**📖 状态与评分说明（点击展开）**", [_md("S0下跌 / S1筑底 / S2萌芽 / S3主升 / S4过热；第1行胶囊=个股状态、第2行胶囊=所属赛道状态；综合分为同赛道四维评分 0-100；研究监测口径不构成投资建议。")]))
     if site_url:
         elements.append(_card_button_row(site_url, new_items))
@@ -346,7 +377,7 @@ def main() -> int:
 
     if args.self_test:
         self_alerts = Path(tempfile.gettempdir()) / "c2c-selftest-alerts.json"
-        sample_item = lambda index: {"name": f"测试标的{index}", "code": f"00000{index}", "sector": "测试", "sector_regime": "S2", "primary_pool": "breakout", "score": 60 - index, "regime": "S2", "last": 12.34 + index, "chg_pct": 1.23, "trigger_reasons": ["评分 60"], "invalidation": "收盘跌破 MA20（193.16）连续2日不收回，或跌破2×ATR止损位（166.20），或退回 S0（任一触发即失效）"}
+        sample_item = lambda index: {"name": f"测试标的{index}", "code": f"00000{index}", "sector": "光模块", "sector_regime": "S2", "primary_pool": "trend_pullback", "engine_bucket": "overseas" if index % 2 else "domestic", "suggested_weight_pct": 12.5, "tp_score": 60 - index, "score": 60 - index, "regime": "S2", "last": 12.34 + index, "chg_pct": 1.23, "trigger_reasons": ["评分 60"], "invalidation": "收盘跌破 MA20（193.16）连续2日不收回，或跌破2×ATR止损位（166.20），或退回 S0（任一触发即失效）"}
         self_alerts.write_text(json.dumps({"market_gate": {"label": "✅ 顺势活跃期"}, "new_alerts": [sample_item(i) for i in range(1, 5)], "invalidated_today": [{"name": "失效标的", "code": "000009", "ret_pct": -2.5, "exit_reason": "跌破止损"}], "tracking_watchlist": [{"name": "跟踪标的", "current_ret_pct": 0.0, "days_held": 2}]}, ensure_ascii=False), encoding="utf-8")
         payload = build_card("https://example.invalid/c2c/", "close", str(self_alerts))
         text_blob = json.dumps(payload, ensure_ascii=False)
@@ -356,7 +387,7 @@ def main() -> int:
         intraday_payload = build_card("https://example.invalid/c2c/", "intraday", str(self_alerts))
         intraday_blob = json.dumps(intraday_payload, ensure_ascii=False)
         assert "C2C 盘中快讯" in intraday_blob and "三大宽基" not in intraday_blob
-        for needle in ("上证", "创业板", "科创", "今日核心候选", "不构成投资建议", "collapsible_panel", "background_style"):
+        for needle in ("上证", "创业板", "科创", "今日核心候选", "不构成投资建议", "collapsible_panel", "background_style", "主升回踩", "出海链", "建议", "12.5%"):
             assert needle in text_blob, needle
         for blob in (text_blob, intraday_blob):
             for needle in ("S2萌芽", "C2C", "<text_tag color='blue'>S2萌芽</text_tag>", "<font color='red'>", "<font color='orange'>", "打开 C2C 看板 ↗"):
@@ -367,6 +398,10 @@ def main() -> int:
             assert not re.search(r"<font[^>]*>(?:(?!</font>).)*<font", blob), "nested font tag"
         assert all(mark in intraday_blob for mark in ("①", "②", "③", "其余 1 只达标标的"))
         assert _compact_invalidation(sample_item(1)["invalidation"]) == "连2日破MA20(193.16) / 破止损(166.20) / 退回S0"
+        dynamic_test = Path(tempfile.gettempdir()) / "c2c-selftest-dynamic-universe.json"
+        dynamic_test.write_text(json.dumps({"challengers": [{"name": "黑马", "code": "000001", "sector": "光模块", "engine": "overseas", "last": 10, "chg_pct": 2, "tp_score": 88}], "demotions": [{"code": "000002"}]}, ensure_ascii=False), encoding="utf-8")
+        dynamic_blob = json.dumps(_dynamic_panel(dynamic_test), ensure_ascii=False)
+        assert "动态池雷达" in dynamic_blob and "新晋黑马" in dynamic_blob and "休眠" in dynamic_blob and "出海链" in dynamic_blob
         indigo_file = Path(tempfile.gettempdir()) / "c2c-selftest-indigo.json"
         indigo_file.write_text(json.dumps({"market_gate": {}, "new_alerts": [sample_item(1)], "invalidated_today": [], "tracking_watchlist": []}, ensure_ascii=False), encoding="utf-8")
         assert build_card("", "intraday", str(indigo_file))["card"]["header"]["template"] == "indigo"
