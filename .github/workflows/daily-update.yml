@@ -56,8 +56,8 @@ jobs:
           git config user.name "c2c-bot"
           git config user.email "c2c-bot@users.noreply.github.com"
           git add public/data/snapshots/ public/data/signals/ public/data/static/trend_12m.json
-          if git diff --cached --quiet; then
-            echo "无新交易日快照变更（休市日或已更新），跳过提交。"
+          if git diff --cached --quiet -- public/data/snapshots/; then
+            echo "无新交易日快照变更（休市日或本机已更新，忽略纯时间戳刷新），跳过提交与推送。"
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             LATEST_DATE=$(python3 -c "import json; print(json.load(open('public/data/snapshots/index.json'))['latest'])")
