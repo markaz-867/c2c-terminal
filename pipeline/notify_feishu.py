@@ -60,6 +60,36 @@ def _color_pct(val: Any) -> str:
     return "<font color='grey'>0.00%</font>"
 
 
+REGIME_COLORS = {"S0": "neutral", "S1": "turquoise", "S2": "blue", "S3": "red", "S4": "orange"}
+
+
+def _regime_tag(code: Any) -> str:
+    value = str(code or "—")
+    label = REGIME_LABELS.get(value, value)
+    color = REGIME_COLORS.get(value, "neutral")
+    return f"<text_tag color='{color}'>{label}</text_tag>"
+
+
+def _md(content: str, align: str = "left", size: str = "normal") -> Dict[str, Any]:
+    return {"tag": "markdown", "content": content, "text_align": align, "text_size": size}
+
+
+def _col(elements: List[Dict[str, Any]], width: str = "weighted", weight: int = 1, align: str = "center", padding: str = "") -> Dict[str, Any]:
+    result: Dict[str, Any] = {"tag": "column", "width": width, "vertical_align": align, "elements": elements}
+    if width == "weighted":
+        result["weight"] = weight
+    if padding:
+        result["padding"] = padding
+    return result
+
+
+def _columns(columns: List[Dict[str, Any]], background: str = "default", spacing: str = "8px") -> Dict[str, Any]:
+    return {
+        "tag": "column_set", "flex_mode": "none", "background_style": background,
+        "horizontal_spacing": spacing, "columns": columns,
+    }
+
+
 def _compact_invalidation(text: str) -> str:
     raw = str(text or "—")
 
@@ -132,43 +162,75 @@ def _fmt_regime(code: Any) -> str:
     return REGIME_LABELS.get(value, value if value != "" else "—")
 
 
-def _alert_elements(alerts: Dict[str, Any], mode: str) -> List[Dict[str, Any]]:
-    gate = alerts.get("market_gate") or {}
+def _card_stock(item: Dict[str, Any], index: Optional[int] = None) -> Dict[str, Any]:
+    name = str(item.get("name") or "—")
+    prefix = f"{'①②③'[index]} " if index is not None and index < 3 else ""
+    evidence = "；".join(str(x) for x in (item.get("trigger_reasons") or []))[:60] or "—"
+    sector = str(item.get("sector") or "—")
+    pool = POOL_LABELS.get(str(item.get("primary_pool") or ""), str(item.get("primary_pool") or "—"))
+    top = _columns([
+        _col([_md(f"**{prefix}{name}** {_regime_tag(item.get('regime'))}")], weight=3),
+        _col([_md(f"**{fmt_num(item.get('last'))}** {_color_pct(item.get('chg_pct'))}", "right")], weight=2),
+    ], "default")
+    return _columns([
+        _col([
+            top,
+            _md(f"<font color='grey'>{item.get('code') or '—'} · {sector}</font> {_regime_tag(item.get('sector_regime'))} <font color='grey'>· {pool} · </font>**{fmt_num(item.get('score'))}分**"),
+            _md(f"📌 {evidence}"),
+            _md(f"🛑 <font color='orange'>{_compact_invalidation(item.get('invalidation', '—'))}</font>"),
+        ], weight=1, padding="8px 10px 8px 10px")
+    ], "grey")
+
+
+def _card_panel(title: str, elements: List[Dict[str, Any]]) -> Dict[str, Any]:
+    return {
+        "tag": "collapsible_panel", "expanded": False, "padding": "8px 10px 8px 10px",
+        "border": {"color": "grey", "corner_radius": "6px"},
+        "header": {
+            "title": _md(title), "vertical_align": "center",
+            "icon": {"tag": "standard_icon", "token": "down-small-ccm_outlined", "size": "16px 16px"},
+            "icon_position": "right", "icon_expanded_angle": -180,
+        },
+        "elements": elements,
+    }
+
+
+def _card_button_row(site_url: str, items: List[Dict[str, Any]]) -> Dict[str, Any]:
+    columns = []
+    if site_url:
+        for i, item in enumerate([{"name": "打开 C2C 看板", "code": None}, *items[:2]]):
+            url = site_url if i == 0 else f"{site_url}#code={item.get('code')}"
+            columns.append(_col([{
+                "tag": "button",
+                "text": {"tag": "plain_text", "content": f"{item.get('name')} ↗"},
+                "type": "primary" if i == 0 else "default",
+                "size": "small",
+                "behaviors": [{"type": "open_url", "default_url": url}],
+            }], width="auto"))
+    return _columns(columns, "default")
+
+
+def _alert_section_v2(alerts: Dict[str, Any]) -> List[Dict[str, Any]]:
     new_items = alerts.get("new_alerts") or []
     invalid = alerts.get("invalidated_today") or []
     tracking = alerts.get("tracking_watchlist") or []
-    elements: List[Dict[str, Any]] = [{"tag": "div", "text": {"tag": "lark_md", "content": "**⚡ 3.2 潜力观察池（三池筛选 · 降噪闭环）**"}}]
+    out: List[Dict[str, Any]] = [_md("**⚡ 潜力观察池**", size="notation")]
     if new_items:
-        for index, item in enumerate(new_items[:3]):
-            evidence = "；".join(item.get("trigger_reasons") or [])
-            pool_cn = POOL_LABELS.get(str(item.get("primary_pool") or ""), str(item.get("primary_pool") or "—"))
-            sector = str(item.get("sector") or "—")
-            sector_regime = item.get("sector_regime")
-            sector_label = f"{sector}（赛道 {_fmt_regime(sector_regime)}）" if sector_regime and sector_regime != "—" else sector
-            if index:
-                elements.append({"tag": "hr"})
-            content = (
-                f"**{'①②③'[index]} {item.get('name')}** ({item.get('code')})　现价 **{fmt_num(item.get('last'))}**（{_color_pct(item.get('chg_pct'))}）\n"
-                f"<font color='grey'>{sector_label} · {pool_cn} · 个股分 </font>**{fmt_num(item.get('score'))}**<font color='grey'> · 个股 </font>**{_fmt_regime(item.get('regime'))}**\n"
-                f"📌 触发：{evidence or '—'}\n"
-                f"🛑 退出：<font color='orange'>{_compact_invalidation(item.get('invalidation', '—'))}</font>"
-            )
-            elements.append({"tag": "div", "text": {"tag": "lark_md", "content": content}})
+        out.extend(_card_stock(x, i) for i, x in enumerate(new_items[:3]))
         if len(new_items) > 3:
-            rest = []
-            for item in new_items[3:]:
-                rest.append(f"· **{item.get('name')}** ({item.get('code')})　{fmt_num(item.get('last'))}（{_color_pct(item.get('chg_pct'))}）· {item.get('sector') or '—'} · 个股分 **{fmt_num(item.get('score'))}** · {_fmt_regime(item.get('regime'))}")
-            elements.append({"tag": "hr"})
-            elements.append({"tag": "div", "text": {"tag": "lark_md", "content": f"**其余 {len(new_items) - 3} 只达标标的（进看板查看完整止损）**\n" + "\n".join(rest)}})
+            out.append(_card_panel(
+                f"**其余 {len(new_items) - 3} 只达标标的（点击展开）**",
+                [_md(f"**{x.get('name')}** {_regime_tag(x.get('regime'))}　**{fmt_num(x.get('last'))}** {_color_pct(x.get('chg_pct'))}　{fmt_num(x.get('score'))}分") for x in new_items[3:]],
+            ))
     else:
-        elements.append({"tag": "div", "text": {"tag": "lark_md", "content": "<font color='grey'>今日无新增达标标的（严格守门，观望即策略）</font>"}})
+        out.append(_md("<font color='grey'>今日无新增达标标的（严格守门，观望即策略）</font>", size="notation"))
     if invalid:
-        invalid_lines = [f"· **{x.get('name')}** ({x.get('code')})：区间 {_color_pct(x.get('ret_pct'))}，<font color='orange'>{x.get('exit_reason')}</font>" for x in invalid]
-        elements.extend([{"tag": "hr"}, {"tag": "div", "text": {"tag": "lark_md", "content": "**🔴 失效移出提醒**\n" + "\n".join(invalid_lines)}}])
+        inv_lines = "\n".join(f"· **{x.get('name')}** ({x.get('code')})　区间 {_color_pct(x.get('ret_pct'))} · <font color='orange'>{x.get('exit_reason')}</font>" for x in invalid)
+        out.append(_columns([_col([_md(f"**🔴 失效移出提醒**\n{inv_lines}")], weight=1, padding="8px 10px 8px 10px")], "grey"))
     if tracking:
-        compact = " ｜ ".join(f"{x.get('name')}({_color_pct(x.get('current_ret_pct'))} · 第{x.get('days_held', 0)}天)" for x in tracking[:8])
-        elements.append({"tag": "div", "text": {"tag": "lark_md", "content": f"<font color='grey'>跟踪中（{len(tracking)} 只）：</font>{compact}"}})
-    return elements
+        compact = " ｜ ".join(f"{x.get('name')}({_color_pct(x.get('current_ret_pct'))}·第{x.get('days_held', 0)}天)" for x in tracking[:8])
+        out.append(_md(f"<font color='grey'>跟踪中（{len(tracking)} 只）：</font>{compact}", size="notation"))
+    return out
 
 
 def build_card(site_url: str, mode: str = "close", alerts_file: str = "public/data/signals/alerts_latest.json") -> Dict[str, Any]:
@@ -176,147 +238,92 @@ def build_card(site_url: str, mode: str = "close", alerts_file: str = "public/da
     delta = load_json(SNAPSHOT_DIR / "delta_latest.json")
     latest_date = index["latest"]
     if delta.get("asof_date") != latest_date:
-        raise RuntimeError(
-            f"delta_latest.json 日期 ({delta.get('asof_date')}) 与 index.json 最新日期 ({latest_date}) 不一致，中止推送"
-        )
-    latest_meta = next((s for s in index["snapshots"] if s["date"] == latest_date), {})
+        raise RuntimeError(f"delta_latest.json 日期 ({delta.get('asof_date')}) 与 index.json 最新日期 ({latest_date}) 不一致，中止推送")
     snap = load_json(SNAPSHOT_DIR / f"{latest_date}.json")
-
-    is_intraday = bool(delta.get("is_intraday", latest_meta.get("is_intraday", False)))
-    tag_txt = "盘中快照" if is_intraday else "全日收盘"
     alerts = _load_alerts(alerts_file)
-
     indices = delta.get("indices", [])
-    sh = next((x for x in indices if x.get("code") == "000001"), None)
-    sh_chg = sh.get("chg_pct") if sh else None
-    if mode == "intraday":
-        header_template = "orange" if alerts.get("invalidated_today") else ("indigo" if alerts.get("new_alerts") else "grey")
-    else:
-        header_template = "red" if (isinstance(sh_chg, (int, float)) and sh_chg > 0) else (
-            "green" if (isinstance(sh_chg, (int, float)) and sh_chg < 0) else "blue"
-        )
-
-    index_by_code = {str(x.get("code")): x for x in indices}
-    def index_field(code: str, fallback: str) -> Dict[str, Any]:
-        item = index_by_code.get(code, {})
-        return {"is_short": True, "text": {"tag": "lark_md", "content": f"**{item.get('name') or fallback}**\n{fmt_num(item.get('last'))}（{_color_pct(item.get('chg_pct'))}）"}}
-
-    gate_data = alerts.get("market_gate") or {}
-    gate_short = gate_data.get("label") or gate_data.get("message") or "—"
-    if gate_data.get("s0_count") is not None and gate_data.get("total_sectors"):
-        gate_short = f"{gate_short} ({gate_data.get('s0_count')}/{gate_data.get('total_sectors')} S0)"
-    intraday_fields = {"tag": "div", "fields": [
-        {"is_short": True, "text": {"tag": "lark_md", "content": f"**大盘闸门**\n{gate_short}"}},
-        {"is_short": True, "text": {"tag": "lark_md", "content": f"**盘中信号**\n新增 <font color='blue'>**{len(alerts.get('new_alerts') or [])}**</font> ｜ 失效 <font color='orange'>**{len(alerts.get('invalidated_today') or [])}**</font> ｜ 跟踪 **{len(alerts.get('tracking_watchlist') or [])}**"}},
-    ]}
-
-    gainers = [
-        f"· **{x['name']}** ({x['code']})（{x.get('tag', '')}）：{_color_pct(x.get('chg_pct'))} ｜ 距52周高 {_color_pct(x.get('dd_hi52_pct'))}"
-        for x in delta.get("top_gainers", [])[:3]
-    ]
-    losers = [
-        f"· **{x['name']}** ({x['code']})（{x.get('tag', '')}）：{_color_pct(x.get('chg_pct'))} ｜ 距52周高 {_color_pct(x.get('dd_hi52_pct'))}"
-        for x in delta.get("top_losers", [])[:3]
-    ]
-
-    sectors = compute_sector_summary(snap)
-    sec_line = " ｜ ".join(f"{s['sector']} {_color_pct(s['avg_chg'])}" for s in sectors)
-
+    by_code = {str(x.get("code")): x for x in indices}
+    sh = by_code.get("000001", {})
+    sh_chg = sh.get("chg_pct")
+    template = ("orange" if alerts.get("invalidated_today") else ("indigo" if alerts.get("new_alerts") else "grey")) if mode == "intraday" else ("red" if isinstance(sh_chg, (int, float)) and sh_chg > 0 else ("green" if isinstance(sh_chg, (int, float)) and sh_chg < 0 else "blue"))
+    gate = alerts.get("market_gate") or {}
+    gate_text = str(gate.get("label") or gate.get("message") or "—")
+    gate_color = "orange" if alerts.get("invalidated_today") else ("blue" if alerts.get("new_alerts") else "neutral")
+    new_items = alerts.get("new_alerts") or []
     regimes = sector_regimes(snap)
-    previous = sector_regimes(previous_snapshot(index, latest_date))
-    previous_map = {x.get("name"): x.get("regime") for x in previous}
-    transitions = [f"🚨 **{x.get('name')}：{previous_map[x.get('name')]} → {x.get('regime')}**" for x in regimes if x.get("name") in previous_map and previous_map[x.get("name")] != x.get("regime")]
+    sector_map = {str(x.get("name")): x.get("regime", "—") for x in regimes if x.get("name")}
     distribution: Dict[str, int] = {}
-    for item in regimes: distribution[str(item.get("regime") or "—")] = distribution.get(str(item.get("regime") or "—"), 0) + 1
-    state_line = " · ".join(f"{state}({distribution[state]})" for state in sorted(distribution, reverse=True)) or "—"
-    tags = load_json(STATIC_DIR / "stock_tags.json")
-    candidates = compute_top_candidates(snap, tags, 3)
-    sector_regime_map = {str(x.get("name")): x.get("regime", "—") for x in regimes if x.get("name")}
-    score_mode = "full_4d" if sum(1 for r in snap.get("stocks", []) if r.get("pe_ttm") is not None) >= max(1, len(snap.get("stocks", [])) * 0.5) else "price_only_3d"
-    candidate_lines = [f"· **{x.get('name')}** ({x.get('code')}) ｜ {x.get('sector')}（赛道 {_fmt_regime(sector_regime_map.get(x.get('sector')))}）｜ 个股分 **{fmt_num(x.get('score'))}** ｜ 个股 **{_fmt_regime(x.get('regime'))}** ｜ {score_mode}\n  失效：{_compact_invalidation(x.get('invalidation', '—'))}" for x in candidates]
+    for x in regimes:
+        key = str(x.get("regime") or "—")
+        distribution[key] = distribution.get(key, 0) + 1
+    state_line = " · ".join(f"{k}({v})" for k, v in sorted(distribution.items(), reverse=True)) or "—"
+
+    def idx(code: str, fallback: str) -> str:
+        x = by_code.get(code, {})
+        return f"**{x.get('name') or fallback}**\n{fmt_num(x.get('last'))} {_color_pct(x.get('chg_pct'))}"
+
+    elements: List[Dict[str, Any]] = []
     if mode == "intraday":
-        intraday_elements = [intraday_fields, *_alert_elements(alerts, mode)]
-        if site_url:
-            actions = [{"tag": "button", "text": {"tag": "plain_text", "content": "打开 C2C 看板 ↗"}, "type": "primary", "url": site_url}]
-            for item in (alerts.get("new_alerts") or [])[:2]:
-                actions.append({"tag": "button", "text": {"tag": "plain_text", "content": f"{item.get('name')} ↗"}, "type": "default", "url": f"{site_url}#code={item.get('code')}"})
-            intraday_elements.append({"tag": "action", "actions": actions})
-        intraday_elements.append({"tag": "note", "elements": [{"tag": "plain_text", "content": REGIME_NOTE}]})
-        return {"msg_type": "interactive", "card": {"config": {"wide_screen_mode": True}, "header": {"title": {"tag": "plain_text", "content": f"C2C 传导台 14:30 盘中潜力快讯 · {latest_date}"}, "template": header_template}, "elements": intraday_elements}}
-    close_fields = {"tag": "div", "fields": [
-        index_field("000001", "上证指数"),
-        index_field("399006", "创业板指"),
-        index_field("000688", "科创50"),
-        {"is_short": True, "text": {"tag": "lark_md", "content": f"**大盘闸门 · {tag_txt}**\n{gate_short}"}},
-    ]}
-    elements: List[Dict[str, Any]] = [
-        close_fields,
-        *_alert_elements(alerts, mode),
-        {"tag": "hr"},
-        {
-            "tag": "div",
-            "text": {"tag": "lark_md", "content": "**🚦 赛道择时状态总览 & 拐点提醒**\n" + ("\n".join(transitions) + "\n" if transitions else "无状态跃迁\n") + f"当前分布：{state_line}"},
-        },
-        {
-            "tag": "div",
-            "text": {"tag": "lark_md", "content": "**🎯 今日多因子候选 Top 3**\n" + ("\n".join(candidate_lines) or "—")},
-        },
-        {"tag": "hr"},
-        {"tag": "div", "fields": [
-            {"is_short": True, "text": {"tag": "lark_md", "content": "**🔥 今日领涨 Top 3**\n" + ("\n".join(gainers) or "—")}},
-            {"is_short": True, "text": {"tag": "lark_md", "content": "**🧊 今日领跌 Top 3**\n" + ("\n".join(losers) or "—")}},
-        ]},
-        {"tag": "hr"},
-        {
-            "tag": "div",
-            "text": {
-                "tag": "lark_md",
-                "content": f"**🧭 L2 八赛道均涨跌速览**\n{sec_line}",
-            },
-        },
-        {
-            "tag": "note",
-            "elements": [
-                {
-                    "tag": "plain_text",
-                    "content": (
-                        f"[L] 时点：{delta.get('quote_ts_bjt', latest_date)} ｜ 时光机已沉淀 {len(index.get('snapshots', []))} 期快照 ｜ "
-                        f"{REGIME_NOTE}"
-                    ),
-                }
-            ],
-        },
-    ]
-
+        elements.append(_columns([
+            _col([_md(f"**新增**\n<font color='blue'>**{len(new_items)}**</font>")], padding="6px 8px 6px 8px"),
+            _col([_md(f"**失效**\n<font color='orange'>**{len(alerts.get('invalidated_today') or [])}**</font>")], padding="6px 8px 6px 8px"),
+            _col([_md(f"**跟踪**\n**{len(alerts.get('tracking_watchlist') or [])}**")], padding="6px 8px 6px 8px"),
+        ], "grey"))
+        elements.extend(_alert_section_v2(alerts))
+        subtitle = "14:25 实时盘中"
+        title = f"C2C 盘中快讯 · {latest_date}"
+    else:
+        elements.extend([
+            _columns([
+                _col([_md(idx("000001", "上证"))], padding="6px 8px 6px 8px"),
+                _col([_md(idx("399006", "创业板"))], padding="6px 8px 6px 8px"),
+            ], "grey"),
+            _columns([
+                _col([_md(idx("000688", "科创50"))], padding="6px 8px 6px 8px"),
+                _col([_md(f"**赛道分布**\n{state_line}")], padding="6px 8px 6px 8px"),
+            ], "grey"),
+        ])
+        elements.extend(_alert_section_v2(alerts))
+        candidates = compute_top_candidates(snap, load_json(STATIC_DIR / "stock_tags.json"), 3)
+        elements.append(_md("**🎯 今日核心候选 Top 3**", size="notation"))
+        for x in candidates[:3]:
+            x = dict(x)
+            x["sector_regime"] = sector_map.get(x.get("sector"), "—")
+            elements.append(_columns([
+                _col([
+                    _columns([
+                        _col([_md(f"**{x.get('name')}** {_regime_tag(x.get('regime'))}")], weight=3),
+                        _col([_md(f"**{fmt_num(x.get('score'))} 分**", "right")], weight=2),
+                    ], "default"),
+                    _md(f"<font color='grey'>{x.get('code') or '—'} · {x.get('sector') or '—'}</font> {_regime_tag(x.get('sector_regime'))}"),
+                    _md(f"🛑 <font color='orange'>{_compact_invalidation(x.get('invalidation', '—'))}</font>"),
+                ], weight=1, padding="8px 10px 8px 10px")
+            ], "grey"))
+        compare_dates = sorted(str(x.get("date")) for x in index.get("snapshots", []) if str(x.get("date")) < latest_date)
+        subtitle = f"对比 {compare_dates[-1] if compare_dates else '上一交易日'} · 时光机 {len(index.get('snapshots', []))} 期"
+        title = f"C2C 收盘日报 · {latest_date}"
+    if mode == "close":
+        gain = [_md(f"**{x.get('name')}** {_color_pct(x.get('chg_pct'))}") for x in delta.get("top_gainers", [])[:3]]
+        loss = [_md(f"**{x.get('name')}** {_color_pct(x.get('chg_pct'))}") for x in delta.get("top_losers", [])[:3]]
+        sectors = compute_sector_summary(snap)
+        sec_rows = [_columns([_col([_md(str(x.get("sector") or "—"))], weight=3), _col([_md(_color_pct(x.get("avg_chg")), "right")], weight=2)], "default") for x in sectors[:8]]
+        elements.append(_card_panel("**🔥 领涨 / 🧊 领跌 Top 3（点击展开）**", [_columns([_col(gain or [_md("—")]), _col(loss or [_md("—")])])]))
+        elements.append(_card_panel("**🧭 L2 八赛道均涨跌（点击展开）**", sec_rows or [_md("—")]))
+    elements.append(_card_panel("**📖 状态与评分说明（点击展开）**", [_md("S0下跌 / S1筑底 / S2萌芽 / S3主升 / S4过热；第1行胶囊=个股状态、第2行胶囊=所属赛道状态；综合分为同赛道四维评分 0-100；研究监测口径不构成投资建议。")]))
     if site_url:
-        actions = [{
-            "tag": "button",
-            "text": {"tag": "plain_text", "content": "打开 C2C 看板 ↗"},
-            "type": "primary",
-            "url": site_url,
-        }]
-        if mode == "close":
-            for item in (alerts.get("new_alerts") or [])[:2]:
-                actions.append({"tag": "button", "text": {"tag": "plain_text", "content": f"{item.get('name')} ↗"}, "type": "default", "url": f"{site_url}#code={item.get('code')}"})
-        elements.append(
-            {
-                "tag": "action",
-                "actions": actions,
-            }
-        )
-
+        elements.append(_card_button_row(site_url, new_items))
     return {
         "msg_type": "interactive",
         "card": {
-            "config": {"wide_screen_mode": True},
+            "schema": "2.0",
+            "config": {"wide_screen_mode": True, "update_multi": True},
             "header": {
-                "title": {
-                    "tag": "plain_text",
-            "content": f"C2C 传导台{'日更' if mode == 'close' else '盘中快讯'} · {latest_date}（{tag_txt}）",
-                },
-                "template": header_template,
+                "template": template,
+                "title": {"tag": "plain_text", "content": title},
+                "subtitle": {"tag": "plain_text", "content": subtitle},
+                "text_tag_list": [{"tag": "text_tag", "text": {"tag": "plain_text", "content": gate_text}, "color": gate_color}],
             },
-            "elements": elements,
+            "body": {"direction": "vertical", "padding": "12px 12px 12px 12px", "elements": elements},
         },
     }
 
@@ -344,16 +351,18 @@ def main() -> int:
         payload = build_card("https://example.invalid/c2c/", "close", str(self_alerts))
         text_blob = json.dumps(payload, ensure_ascii=False)
         assert payload.get("msg_type") == "interactive" and "C2C" in text_blob
-        assert "3.2" in text_blob and "#code=" in text_blob
+        assert payload["card"]["schema"] == "2.0" and "elements" in payload["card"]["body"]
+        assert "#code=" in text_blob
         intraday_payload = build_card("https://example.invalid/c2c/", "intraday", str(self_alerts))
         intraday_blob = json.dumps(intraday_payload, ensure_ascii=False)
-        assert "14:30 盘中潜力快讯" in intraday_blob and "三大宽基" not in intraday_blob
-        for needle in ("上证", "创业板", "科创", "择时状态总览", "多因子候选 Top 3", "不构成投资建议"):
+        assert "C2C 盘中快讯" in intraday_blob and "三大宽基" not in intraday_blob
+        for needle in ("上证", "创业板", "科创", "今日核心候选", "不构成投资建议", "collapsible_panel", "background_style"):
             assert needle in text_blob, needle
         for blob in (text_blob, intraday_blob):
-            for needle in ("个股分", "个股 ", "赛道 ", "S2萌芽", "图例：S0下跌", "现价", "C2C", "<font color='red'>", "<font color='orange'>", "打开 C2C 看板 ↗"):
+            for needle in ("S2萌芽", "C2C", "<text_tag color='blue'>S2萌芽</text_tag>", "<font color='red'>", "<font color='orange'>", "打开 C2C 看板 ↗"):
                 assert needle in blob, needle
             assert chr(96) not in blob
+            assert "full_4d" not in blob
             assert blob.count("**") % 2 == 0, "unclosed bold marker"
             assert not re.search(r"<font[^>]*>(?:(?!</font>).)*<font", blob), "nested font tag"
         assert all(mark in intraday_blob for mark in ("①", "②", "③", "其余 1 只达标标的"))
