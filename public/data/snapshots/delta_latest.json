@@ -1,182 +1,182 @@
 {
-  "asof_date": "2026-12-16",
-  "quote_ts_bjt": "2026-12-16 16:12:27 BJT",
-  "compare_base": "2026-12-15 收盘",
+  "asof_date": "2026-12-17",
+  "quote_ts_bjt": "2026-12-17 16:14:27 BJT",
+  "compare_base": "2026-12-16 收盘",
   "is_intraday": false,
   "indices": [
     {
       "code": "000001",
       "name": "上证指数",
-      "last": 3622.14,
-      "chg_pct": -0.15
+      "last": 3616.04,
+      "chg_pct": -0.17
     },
     {
       "code": "399006",
       "name": "创业板指",
-      "last": 2359.21,
-      "chg_pct": 1.29
+      "last": 2366.47,
+      "chg_pct": 0.31
     },
     {
       "code": "000688",
       "name": "科创50",
-      "last": 1343.79,
-      "chg_pct": -0.0
+      "last": 1340.12,
+      "chg_pct": -0.27
     }
   ],
   "top_gainers": [
     {
-      "code": "688498",
-      "name": "源杰科技",
-      "layer": "L2 半导体",
-      "tag": "光模块",
-      "last": 816.0,
-      "chg_pct": 11.96,
-      "dd_hi52_pct": -58.52,
-      "pe_ttm": 91.62
+      "code": "002368",
+      "name": "太极股份",
+      "layer": "L3 AI 应用",
+      "tag": "工业软件与政企",
+      "last": 13.02,
+      "chg_pct": 9.97,
+      "dd_hi52_pct": -52.84,
+      "pe_ttm": -6.62
     },
     {
-      "code": "603083",
-      "name": "剑桥科技",
+      "code": "603893",
+      "name": "瑞芯微",
       "layer": "L2 半导体",
-      "tag": "光模块",
-      "last": 106.3,
-      "chg_pct": 7.54,
-      "dd_hi52_pct": -59.61,
-      "pe_ttm": 53.74
+      "tag": "国产AI芯片",
+      "last": 239.0,
+      "chg_pct": 6.96,
+      "dd_hi52_pct": -2.77,
+      "pe_ttm": 63.54
     },
     {
       "code": "300308",
       "name": "中际旭创",
       "layer": "L2 半导体",
       "tag": "光模块",
-      "last": 445.0,
-      "chg_pct": 6.41,
-      "dd_hi52_pct": -68.57,
-      "pe_ttm": 20.14
+      "last": 457.99,
+      "chg_pct": 2.92,
+      "dd_hi52_pct": -67.65,
+      "pe_ttm": 20.73
     },
     {
-      "code": "300394",
-      "name": "天孚通信",
+      "code": "300475",
+      "name": "香农芯创",
       "layer": "L2 半导体",
-      "tag": "光模块",
-      "last": 152.85,
-      "chg_pct": 6.29,
-      "dd_hi52_pct": -59.13,
-      "pe_ttm": 63.27
-    },
-    {
-      "code": "300502",
-      "name": "新易盛",
-      "layer": "L2 半导体",
-      "tag": "光模块",
-      "last": 199.15,
-      "chg_pct": 5.37,
-      "dd_hi52_pct": -67.82,
-      "pe_ttm": 19.05
-    }
-  ],
-  "top_losers": [
-    {
-      "code": "300666",
-      "name": "江丰电子",
-      "layer": "上游小金属",
-      "tag": "钨",
-      "last": 228.6,
-      "chg_pct": -6.35,
-      "dd_hi52_pct": -45.44,
-      "pe_ttm": 69.34
-    },
-    {
-      "code": "688256",
-      "name": "寒武纪",
-      "layer": "L2 半导体",
-      "tag": "国产AI芯片",
-      "last": 949.5,
-      "chg_pct": -3.7,
-      "dd_hi52_pct": -41.39,
-      "pe_ttm": 143.22
+      "tag": "HBM",
+      "last": 99.92,
+      "chg_pct": 2.73,
+      "dd_hi52_pct": -69.33,
+      "pe_ttm": 8.51
     },
     {
       "code": "000603",
       "name": "盛达资源",
       "layer": "上游小金属",
       "tag": "银",
-      "last": 27.54,
-      "chg_pct": -1.96,
-      "dd_hi52_pct": -62.52,
-      "pe_ttm": 21.24
-    },
-    {
-      "code": "688535",
-      "name": "华海诚科",
-      "layer": "L2 半导体",
-      "tag": "HBM",
-      "last": 94.16,
-      "chg_pct": -1.92,
-      "dd_hi52_pct": -52.92,
-      "pe_ttm": 164.78
-    },
-    {
-      "code": "688041",
-      "name": "海光信息",
-      "layer": "L2 半导体",
-      "tag": "国产AI芯片",
-      "last": 192.62,
-      "chg_pct": -1.49,
-      "dd_hi52_pct": -51.26,
-      "pe_ttm": 130.5
+      "last": 28.22,
+      "chg_pct": 2.47,
+      "dd_hi52_pct": -61.59,
+      "pe_ttm": 21.77
     }
   ],
-  "deepest_drawdown": [
+  "top_losers": [
     {
-      "code": "603256",
-      "name": "宏和科技",
-      "layer": "L2 半导体",
-      "tag": "电子布",
-      "last": 72.54,
-      "chg_pct": 1.47,
-      "dd_hi52_pct": -76.14,
-      "pe_ttm": 81.35
+      "code": "603663",
+      "name": "三祥新材",
+      "layer": "上游小金属",
+      "tag": "铪",
+      "last": 28.88,
+      "chg_pct": -3.09,
+      "dd_hi52_pct": -61.77,
+      "pe_ttm": 117.75
     },
     {
-      "code": "688246",
-      "name": "嘉和美康",
+      "code": "300666",
+      "name": "江丰电子",
+      "layer": "上游小金属",
+      "tag": "钨",
+      "last": 221.55,
+      "chg_pct": -3.08,
+      "dd_hi52_pct": -47.12,
+      "pe_ttm": 67.2
+    },
+    {
+      "code": "603598",
+      "name": "引力传媒",
       "layer": "L3 AI 应用",
-      "tag": "医疗 IT 与医药研发",
-      "last": 9.41,
-      "chg_pct": -1.05,
-      "dd_hi52_pct": -75.87,
-      "pe_ttm": -6.52
+      "tag": "数字营销与 AI 广告",
+      "last": 18.09,
+      "chg_pct": -2.53,
+      "dd_hi52_pct": -47.53,
+      "pe_ttm": 255.21
+    },
+    {
+      "code": "300054",
+      "name": "鼎龙股份",
+      "layer": "L2 半导体",
+      "tag": "光刻胶",
+      "last": 62.03,
+      "chg_pct": -2.24,
+      "dd_hi52_pct": -44.13,
+      "pe_ttm": 56.27
     },
     {
       "code": "688521",
       "name": "芯原股份",
       "layer": "L2 半导体",
       "tag": "国产AI芯片",
-      "last": 93.2,
-      "chg_pct": 2.34,
-      "dd_hi52_pct": -75.19,
-      "pe_ttm": -46.67
+      "last": 91.31,
+      "chg_pct": -2.03,
+      "dd_hi52_pct": -75.69,
+      "pe_ttm": -45.72
+    }
+  ],
+  "deepest_drawdown": [
+    {
+      "code": "688521",
+      "name": "芯原股份",
+      "layer": "L2 半导体",
+      "tag": "国产AI芯片",
+      "last": 91.31,
+      "chg_pct": -2.03,
+      "dd_hi52_pct": -75.69,
+      "pe_ttm": -45.72
+    },
+    {
+      "code": "603256",
+      "name": "宏和科技",
+      "layer": "L2 半导体",
+      "tag": "电子布",
+      "last": 74.23,
+      "chg_pct": 2.33,
+      "dd_hi52_pct": -75.58,
+      "pe_ttm": 83.25
+    },
+    {
+      "code": "688246",
+      "name": "嘉和美康",
+      "layer": "L3 AI 应用",
+      "tag": "医疗 IT 与医药研发",
+      "last": 9.54,
+      "chg_pct": 1.38,
+      "dd_hi52_pct": -75.54,
+      "pe_ttm": -6.61
     },
     {
       "code": "603986",
       "name": "兆易创新",
       "layer": "L2 半导体",
       "tag": "HBM",
-      "last": 222.97,
-      "chg_pct": 0.75,
-      "dd_hi52_pct": -73.66,
-      "pe_ttm": 13.5
+      "last": 226.95,
+      "chg_pct": 1.78,
+      "dd_hi52_pct": -73.19,
+      "pe_ttm": 13.74
     },
     {
       "code": "601020",
       "name": "华钰矿业",
       "layer": "上游小金属",
       "tag": "锑",
-      "last": 12.06,
-      "chg_pct": 0.0,
-      "dd_hi52_pct": -71.44,
-      "pe_ttm": 48.35
+      "last": 12.11,
+      "chg_pct": 0.41,
+      "dd_hi52_pct": -71.32,
+      "pe_ttm": 48.55
     }
   ]
 }

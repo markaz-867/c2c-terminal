@@ -1,6 +1,14 @@
 {
-  "latest": "2026-12-16",
+  "latest": "2026-12-17",
   "snapshots": [
+    {
+      "date": "2026-12-17",
+      "file": "2026-12-17.json",
+      "quote_ts_bjt": "2026-12-17 16:14:27 BJT",
+      "is_intraday": false,
+      "total_codes": 157,
+      "total_rows": 198
+    },
     {
       "date": "2026-12-16",
       "file": "2026-12-16.json",
