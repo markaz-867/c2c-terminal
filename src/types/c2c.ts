@@ -342,14 +342,17 @@ export interface BacktestSummary {
   horizons_by_mode?: Partial<Record<'full_4d' | 'price_only_3d', Record<'T+5' | 'T+20' | 'T+60', BacktestHorizonStats>>>;
 }
 
-export type AlertPoolType = 'breakout' | 'bottoming' | 'catalyst';
+export type AlertPoolType = 'trend_pullback' | 'breakout' | 'bottoming' | 'catalyst';
 export interface AlertMarketGate {
-  mode: 'defensive' | 'cautious' | 'constructive';
+  mode: 'active' | 'defensive' | 'cautious' | 'constructive';
   label: string;
   message: string;
   s0_count: number;
   total_sectors: number;
   s0_ratio: number;
+  gross_cap?: number;
+  ma60_up_cnt?: number | null;
+  ma20_up_cnt?: number | null;
 }
 export interface AlertCandidateItem {
   code: string; name: string; sector: string; track_tier: TrackTier;
@@ -357,6 +360,9 @@ export interface AlertCandidateItem {
   regime: Regime; last: number | null; chg_pct: number | null;
   avg_amount_20d_yi: number | null; stop_price: number | null;
   invalidation: string; trigger_reasons: string[];
+  sector_regime?: string; tp_score?: number | null;
+  engine_bucket?: 'overseas' | 'domestic' | 'resource' | 'app';
+  suggested_weight_pct?: number | null; atr14_pct?: number | null;
 }
 export interface AlertInvalidatedItem {
   code: string; name: string; date: string; exit_date: string | null;
@@ -368,6 +374,7 @@ export interface AlertTrackingItem {
   date: string; entry_price: number | null; current_price: number | null;
   current_ret_pct: number | null; days_held: number | null;
   current_regime: Regime; invalidation: string;
+  suggested_min_hold_days?: number;
 }
 export interface AlertHistoryStat {
   avg_excess_kc50_pct: number | null; win_rate_pct: number | null; n: number;
@@ -385,6 +392,7 @@ export interface AlertsLatestData {
   tracking_watchlist: AlertTrackingItem[];
   history_stats: { 'T+5': AlertHistoryStat; 'T+20': AlertHistoryStat };
   recent_history: AlertHistoryItem[]; disclaimer: string;
+  corr_deduped?: Array<{ code: string; name?: string; sector?: string; conflict_with?: string; corr: number }>;
 }
 export interface AlertPoolRule {
   label: string; enabled: boolean; tiers: TrackTier[]; min_amount_20d_yi: number;
@@ -392,12 +400,29 @@ export interface AlertPoolRule {
   volume_boost_ratio?: number; max_bias_ma20_z?: number; require_rs_positive?: boolean;
   max_dd_hi52_pct?: number; max_stop_distance_pct?: number;
   catalyst_window_days?: number; min_sector_car_pct?: number;
+  allowed_engines?: string[]; allowed_regimes?: string[]; min_tp_score?: number;
 }
 export interface AlertRulesConfig {
   _meta: { version: string; updated_at: string; note: string };
-  market_gate: { s0_ratio_defensive: number; s0_ratio_cautious: number; max_per_sector: number; max_total_new_alerts: number; cooldown_days: number };
-  pools: Record<AlertPoolType, AlertPoolRule>;
+  market_gate: { s0_ratio_defensive: number; s0_ratio_cautious: number; max_per_sector: number; max_total_new_alerts: number; cooldown_days: number; mode_source?: string; active_gross_cap?: number; cautious_gross_cap?: number; defensive_gross_cap?: number; max_corr_with_picked?: number; min_hold_days?: number };
+  pools: Partial<Record<AlertPoolType, AlertPoolRule>>;
 }
+
+export interface QuantLabMetric { days: number; total_ret_pct: number; cagr_pct: number; vol_ann_pct: number; sharpe: number; max_dd_pct: number; calmar: number; excess_cagr_vs_csi300_pct: number; ir_vs_csi300: number; excess_cagr_vs_pool_pct: number; ir_vs_pool: number }
+export interface QuantLabStrategy { execution?: { turnover_ann: number; missed_limit_buys: number; blocked_limit_sells: number; total_trades: number }; full: QuantLabMetric; train: QuantLabMetric; valid: QuantLabMetric; oos: QuantLabMetric }
+export interface QuantLabReport {
+  _meta: { generated_at: string; stocks_covered: number; trading_days: number; stock_days: number; date_range: [string, string]; splits: Record<'full' | 'train' | 'valid' | 'oos', [string, string, number]>; execution_assumptions: string; bias_disclosure: string };
+  regime_audit: Record<'raw_0d' | 'confirmed_2d', { transitions_per_stock_year: number; states: Record<Regime, { share_pct: number; active_days: number; avg_fwd_5d_pct: number; avg_fwd_20d_pct: number; excess_vs_pool_20d_pct: number; win_rate_20d_pct: number }> }>;
+  dual_engine_audit: { days: number; correlation_matrix: Record<'overseas' | 'domestic' | 'resource' | 'app', Record<'overseas' | 'domestic' | 'resource' | 'app', number>>; overseas_drawdown_stress_test: { n_episodes: number; avg_overseas_20d_pct: number; avg_domestic_20d_pct: number; avg_resource_20d_pct: number; domestic_outperform_rate_pct: number; resource_outperform_rate_pct: number; episodes_sample: Array<{ end_date: string; overseas_20d: number; domestic_20d: number; resource_20d: number; app_20d: number; domestic_minus_overseas: number; resource_minus_overseas: number }> } };
+  backtest_strategies: Record<string, QuantLabStrategy>;
+  factor_ic_20d: Record<string, unknown>;
+}
+export interface DynamicUniverseMeta { version: string; asof_date: string; base_pool_count: number; challenger_count: number; demotion_count: number; warnings: string[] }
+export interface DynamicBoardStat { board_name: string; bk: string; fetched: number; eligible: number; warning?: string }
+export interface DynamicChallenger { code: string; name: string; last: number | null; chg_pct: number | null; cap_yi: number | null; amount_today_yi?: number | null; avg_amount_20d_yi: number | null; pe_ttm: number | null; board_name: string; c2c_sector_hint: string; engine: 'overseas' | 'domestic' | 'resource' | 'app' | string; regime: Regime | null; raw_regime?: Regime | null; ma20?: number | null; ma60?: number | null; bias_ma20_z: number | null; d60_pct: number | null; vol20_ann_pct: number | null; dd_hi52_pct: number | null; atr14_pct?: number | null; rs20_pct?: number | null; tp_score: number; reason: string }
+export interface DynamicDemotion { code: string; name: string; engine: string; board: string; cap_yi: number | null; avg_amount_20d_yi: number | null; regime: Regime | null; dd_hi52_pct: number | null; reason: string }
+export interface UniverseChangelogEvent { date: string; event: 'promoted_challenger' | 'demoted_watch' | string; code: string; name: string; engine: string; board: string; cap_yi: number | null; avg_amount_20d_yi: number | null; regime: Regime | null; reason: string }
+export interface DynamicUniverseData { _meta: DynamicUniverseMeta; board_stats: DynamicBoardStat[]; challengers: DynamicChallenger[]; demotions: DynamicDemotion[]; recent_changelog: UniverseChangelogEvent[] }
 
 export type CatalystStatusValue = 'upcoming' | 'overdue_review' | 'ongoing' | 'realized' | 'missed' | 'delayed';
 export interface CatalystStatusItem { status: CatalystStatusValue; due_date: string | null; updated_at: string; note: string }

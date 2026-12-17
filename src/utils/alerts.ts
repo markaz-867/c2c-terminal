@@ -1,7 +1,11 @@
 import type { AlertPoolType, AlertMarketGate } from '../types/c2c';
 
-export function alertPoolLabel(pool: AlertPoolType): string {
-  return { breakout: '右侧拐点启动', bottoming: '深跌筑底潜伏', catalyst: '催化共振窗口' }[pool];
+export function alertPoolLabel(pool: AlertPoolType | string): string {
+  return ({ trend_pullback: '主升回踩买点', breakout: '右侧拐点启动', bottoming: '深跌筑底潜伏', catalyst: '催化共振窗口' } as Record<string, string>)[pool] ?? '—';
+}
+
+export function engineLabel(engine?: string): string {
+  return ({ overseas: '出海链', domestic: '国产链', resource: '资源盾', app: 'AI应用' } as Record<string, string>)[engine ?? ''] ?? '—';
 }
 
 export function alertGateTone(mode: AlertMarketGate['mode']): string {
