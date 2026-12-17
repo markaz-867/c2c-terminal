@@ -149,6 +149,11 @@ def screen_three_pools(snap: Dict[str, Any], previous_snap: Optional[Dict[str, A
     status = static.get("catalyst_status") or load_json(STATIC_DIR / "catalyst_status.json", {})
     earnings = static.get("earnings") or load_json(STATIC_DIR / "l1_earnings_events.json", [])
     car = static.get("event_study_car") or load_json(STATIC_DIR / "event_study_car.json", {})
+    sector_regime_map = {
+        str(item.get("name")): item.get("regime", "—")
+        for item in ((snap.get("_derived") or {}).get("sector_regimes") or [])
+        if item.get("name")
+    }
     gate = evaluate_market_gate(snap, rules)
     scores = _score_map(snap, tags)
     prev = {str(r.get("code")): r for r in unique_rows(previous_snap or {})}
@@ -205,7 +210,7 @@ def screen_three_pools(snap: Dict[str, Any], previous_snap: Optional[Dict[str, A
         priority = {"breakout": 0, "catalyst": 1, "bottoming": 2}
         primary = sorted(matched, key=lambda x: priority[x])[0]
         invalidation, stop = build_invalidation(row, regime)
-        results[code] = {"code": code, "name": row.get("name"), "sector": sector, "track_tier": tag.get("track_tier"), "primary_pool": primary, "matched_pools": matched, "score": score, "regime": regime, "last": row.get("last"), "chg_pct": row.get("chg_pct"), "avg_amount_20d_yi": row.get("avg_amount_20d_yi"), "stop_price": stop, "invalidation": invalidation, "trigger_reasons": [x for pool in matched for x in reasons[pool]]}
+        results[code] = {"code": code, "name": row.get("name"), "sector": sector, "sector_regime": sector_regime_map.get(sector, "—"), "track_tier": tag.get("track_tier"), "primary_pool": primary, "matched_pools": matched, "score": score, "regime": regime, "last": row.get("last"), "chg_pct": row.get("chg_pct"), "avg_amount_20d_yi": row.get("avg_amount_20d_yi"), "stop_price": stop, "invalidation": invalidation, "trigger_reasons": [x for pool in matched for x in reasons[pool]]}
     ordered = sorted(results.values(), key=lambda x: ({"breakout": 0, "catalyst": 1, "bottoming": 2}[x["primary_pool"]], -float(x["score"]), x["code"]))
     selected: List[Dict[str, Any]] = []; sector_counts: Dict[str, int] = {}
     max_sector = int(rules.get("market_gate", {}).get("max_per_sector", 2)); max_total = int(rules.get("market_gate", {}).get("max_total_new_alerts", 6))
@@ -334,10 +339,19 @@ def self_test() -> None:
     tags = {"X": {"track_tier": "core", "is_cyclical": False}}
     found = screen_three_pools(base, {"stocks": [dict(row, regime="S1")]}, rules, {"stock_tags": tags, "ref_boards": {}, "catalyst_status": {}, "earnings": [], "event_study_car": {}})
     assert found and found[0]["primary_pool"] == "breakout"
+    assert "sector_regime" in found[0] and found[0]["sector_regime"] == "S2"
     limited = dict(rules); limited["market_gate"] = dict(rules["market_gate"], max_per_sector=0); assert screen_three_pools(base, None, limited, {"stock_tags": tags}) == []
     ledger = [{"event": "new_alert", "date": "2026-12-13", "code": "X", "entry_price": 10, "entry_stop_price": 9.8, "entry_regime": "S2"}]
     invalid = reconcile_watchlist({"_meta": {"asof_date": "2026-12-14"}, "stocks": [dict(row, last=9.7, regime="S0")]}, [], ledger, rules)
     assert invalid["invalidated_today"] and invalid["invalidated_today"][0]["exit_reason"]
+    with tempfile.TemporaryDirectory(prefix="screen-alerts-selftest-") as tmp:
+        snapshot_path = Path(tmp) / "snapshot.json"
+        ephemeral_path = Path(tmp) / "alerts.json"
+        snapshot_path.write_text(json.dumps(base, ensure_ascii=False), encoding="utf-8")
+        ledger_before = LEDGER.read_bytes() if LEDGER.exists() else None
+        run(snapshot_file=snapshot_path, ephemeral_out=ephemeral_path)
+        ledger_after = LEDGER.read_bytes() if LEDGER.exists() else None
+        assert ephemeral_path.exists() and ledger_before == ledger_after
     print("screen_alerts self-test: PASS")
 
 

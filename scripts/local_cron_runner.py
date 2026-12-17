@@ -111,6 +111,16 @@ def run_step(cmd: List[str], cwd: Path, env: Dict[str, str], desc: str, check: b
     return res
 
 
+def _restore_intraday_data(today: str, env: Dict[str, str]) -> None:
+    """Restore tracked public data and remove only untracked intraday outputs."""
+    run_step(["git", "checkout", "--", "public/data/"], REPO_DIR, env, "还原非盘中 public/data", check=False)
+    for rel in (f"public/data/snapshots/{today}.json", "public/data/signals/alerts_latest.json"):
+        tracked = subprocess.run(["git", "ls-files", "--error-unmatch", rel], cwd=str(REPO_DIR), env=env, capture_output=True, text=True)
+        target = REPO_DIR / rel
+        if tracked.returncode != 0 and target.exists():
+            target.unlink()
+
+
 def run_intraday(env: Dict[str, str], dry_run: bool = False) -> int:
     now = now_bjt()
     today = now.date().isoformat()
@@ -124,29 +134,60 @@ def run_intraday(env: Dict[str, str], dry_run: bool = False) -> int:
         log(f"当前时间 {hhmm} 不在盘中时段（09:30–15:05，可能为休眠晚唤醒），跳过盘中简报。")
         return 0
 
-    tmp_root = Path(tempfile.mkdtemp(prefix="c2c_intraday_"))
+    tmp_root: Optional[Path] = None
+    work_root = REPO_DIR
     try:
-        (tmp_root / "public").mkdir(parents=True, exist_ok=True)
-        shutil.copytree(REPO_DIR / "pipeline", tmp_root / "pipeline")
-        shutil.copytree(REPO_DIR / "public" / "data", tmp_root / "public" / "data")
+        if dry_run:
+            tmp_root = Path(tempfile.mkdtemp(prefix="c2c_intraday_"))
+            (tmp_root / "public").mkdir(parents=True, exist_ok=True)
+            shutil.copytree(REPO_DIR / "pipeline", tmp_root / "pipeline")
+            shutil.copytree(REPO_DIR / "public" / "data", tmp_root / "public" / "data")
+            work_root = tmp_root
+        else:
+            run_step(["git", "pull", "--rebase", "--autostash", "origin", "main"], REPO_DIR, env, "同步 GitHub 最新提交", check=False)
+            idx_path = REPO_DIR / "public" / "data" / "snapshots" / "index.json"
+            before_idx = json.loads(idx_path.read_text(encoding="utf-8"))
+            before_latest = before_idx.get("latest", "")
+            before_meta = next((x for x in before_idx.get("snapshots", []) if x.get("date") == before_latest), {})
+            if before_latest == today and before_meta.get("is_intraday") is False:
+                log(f"远端已包含今日 ({today}) 正式收盘快照，跳过盘中同步。")
+                return 0
 
-        run_step(["python3", "pipeline/fetch_daily_live.py", "--force"], tmp_root, env, "抓取盘中临时行情")
-        run_step(["python3", "pipeline/compute_delta.py"], tmp_root, env, "计算盘中异动")
+        run_step(["python3", "pipeline/fetch_daily_live.py", "--force"], work_root, env, "抓取盘中临时行情")
+        run_step(["python3", "pipeline/compute_delta.py"], work_root, env, "计算盘中异动")
 
-        idx = json.loads((tmp_root / "public" / "data" / "snapshots" / "index.json").read_text(encoding="utf-8"))
+        idx_path = work_root / "public" / "data" / "snapshots" / "index.json"
+        idx = json.loads(idx_path.read_text(encoding="utf-8"))
         latest = idx.get("latest", "")
         meta = next((x for x in idx.get("snapshots", []) if x.get("date") == latest), {})
         if latest != today or meta.get("is_intraday") is not True:
             log(f"休市日或非盘中快照（latest={latest}, today={today}, is_intraday={meta.get('is_intraday')}），静默跳过。")
+            if not dry_run:
+                _restore_intraday_data(today, env)
             return 0
 
-        alerts_out = tmp_root / "intraday_alerts.json"
+        alerts_out = work_root / "public" / "data" / "signals" / "alerts_latest.json" if not dry_run else work_root / "intraday_alerts.json"
         run_step(
             ["python3", "pipeline/screen_alerts.py", "--ephemeral-out", str(alerts_out)],
-            tmp_root,
+            work_root,
             env,
             "筛选盘中三池潜力信号",
         )
+
+        if not dry_run:
+            paths = [
+                f"public/data/snapshots/{today}.json",
+                "public/data/snapshots/index.json",
+                "public/data/snapshots/delta_latest.json",
+                "public/data/signals/alerts_latest.json",
+            ]
+            run_step(["git", "add", *paths], REPO_DIR, env, "仅暂存盘中展示文件")
+            diff_chk = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=str(REPO_DIR), env=env)
+            if diff_chk.returncode != 0:
+                run_step(["git", "commit", "-m", f"chore(intraday): sync C2C intraday snapshot {today} (display only, no ledger write)"], REPO_DIR, env, "提交盘中展示快照")
+                push = run_step(["git", "push", "origin", "main"], REPO_DIR, env, "推送盘中展示快照", check=False)
+                if push.returncode != 0:
+                    log("[WARN] 盘中展示快照 git push 失败，继续发送飞书盘中卡片。")
 
         notify_cmd = [
             "python3",
@@ -159,7 +200,7 @@ def run_intraday(env: Dict[str, str], dry_run: bool = False) -> int:
         ]
         if dry_run:
             notify_cmd.append("--dry-run")
-        run_step(notify_cmd, tmp_root, env, "推送飞书盘中简报")
+        run_step(notify_cmd, work_root, env, "推送飞书盘中简报")
 
         if not dry_run:
             state["last_intraday_pushed_date"] = today
@@ -168,7 +209,8 @@ def run_intraday(env: Dict[str, str], dry_run: bool = False) -> int:
         log("盘中简报流程完成。")
         return 0
     finally:
-        shutil.rmtree(tmp_root, ignore_errors=True)
+        if tmp_root is not None:
+            shutil.rmtree(tmp_root, ignore_errors=True)
 
 
 def run_close(env: Dict[str, str], dry_run: bool = False) -> int:

@@ -96,6 +96,13 @@ def should_send_intraday(alerts: Dict[str, Any], force_send: bool = False) -> bo
 
 
 POOL_LABELS = {"breakout": "右侧拐点启动", "bottoming": "深跌筑底潜伏", "catalyst": "催化共振窗口"}
+REGIME_LABELS = {"S0": "S0下跌", "S1": "S1筑底", "S2": "S2萌芽", "S3": "S3主升", "S4": "S4过热"}
+REGIME_NOTE = "图例：S0下跌 · S1筑底 · S2萌芽 · S3主升 · S4过热 ｜ 综合分为个股四维同赛道评分(0-100) ｜ 研究监测口径，不构成投资建议"
+
+
+def _fmt_regime(code: Any) -> str:
+    value = str(code or "—")
+    return REGIME_LABELS.get(value, value if value != "" else "—")
 
 
 def _alert_elements(alerts: Dict[str, Any], mode: str) -> List[Dict[str, Any]]:
@@ -108,7 +115,10 @@ def _alert_elements(alerts: Dict[str, Any], mode: str) -> List[Dict[str, Any]]:
         for item in new_items:
             evidence = "；".join(item.get("trigger_reasons") or [])
             pool_cn = POOL_LABELS.get(str(item.get("primary_pool") or ""), str(item.get("primary_pool") or "—"))
-            lines.append(f"· **{item.get('name')}** `{item.get('code')}` ｜ {item.get('sector')} ｜ {pool_cn} ｜ 分数 **{fmt_num(item.get('score'))}** ｜ {item.get('regime')}\n  触发：{evidence or '—'}\n  OR：{item.get('invalidation', '—')}")
+            sector = str(item.get("sector") or "—")
+            sector_regime = item.get("sector_regime")
+            sector_label = f"{sector}（赛道 {_fmt_regime(sector_regime)}）" if sector_regime and sector_regime != "—" else sector
+            lines.append(f"· **{item.get('name')}** `{item.get('code')}` ｜ 现价 **{fmt_num(item.get('last'))}**（**{fmt_pct(item.get('chg_pct'))}**）｜ {sector_label}\n  池：{pool_cn} ｜ 个股分 **{fmt_num(item.get('score'))}** ｜ 个股 **{_fmt_regime(item.get('regime'))}**\n  触发：{evidence or '—'}\n  OR：{item.get('invalidation', '—')}")
     else:
         lines.append("今日无新增达标标的（严格守门，观望即策略）")
     if invalid:
@@ -168,8 +178,9 @@ def build_card(site_url: str, mode: str = "close", alerts_file: str = "public/da
     state_line = " · ".join(f"{state}({distribution[state]})" for state in sorted(distribution, reverse=True)) or "—"
     tags = load_json(STATIC_DIR / "stock_tags.json")
     candidates = compute_top_candidates(snap, tags, 3)
+    sector_regime_map = {str(x.get("name")): x.get("regime", "—") for x in regimes if x.get("name")}
     score_mode = "full_4d" if sum(1 for r in snap.get("stocks", []) if r.get("pe_ttm") is not None) >= max(1, len(snap.get("stocks", [])) * 0.5) else "price_only_3d"
-    candidate_lines = [f"· **{x.get('name')}** `{x.get('code')}` ｜ {x.get('sector')} ｜ 分数 **{fmt_num(x.get('score'))}** ｜ {x.get('regime')} ｜ {score_mode}\n  失效：{x.get('invalidation', '—')}" for x in candidates]
+    candidate_lines = [f"· **{x.get('name')}** `{x.get('code')}` ｜ {x.get('sector')}（赛道 {_fmt_regime(sector_regime_map.get(x.get('sector')))}）｜ 个股分 **{fmt_num(x.get('score'))}** ｜ 个股 **{_fmt_regime(x.get('regime'))}** ｜ {score_mode}\n  失效：{x.get('invalidation', '—')}" for x in candidates]
 
     alerts = _load_alerts(alerts_file)
     if mode == "intraday":
@@ -179,6 +190,7 @@ def build_card(site_url: str, mode: str = "close", alerts_file: str = "public/da
             for item in (alerts.get("new_alerts") or [])[:2]:
                 actions.append({"tag": "button", "text": {"tag": "plain_text", "content": f"查看 {item.get('name')} 档案 ↗"}, "type": "default", "url": f"{site_url}#code={item.get('code')}"})
             intraday_elements.append({"tag": "action", "actions": actions})
+        intraday_elements.append({"tag": "note", "elements": [{"tag": "plain_text", "content": REGIME_NOTE}]})
         return {"msg_type": "interactive", "card": {"config": {"wide_screen_mode": True}, "header": {"title": {"tag": "plain_text", "content": f"C2C 传导台盘中快讯 · {latest_date}"}, "template": header_template}, "elements": intraday_elements}}
     elements: List[Dict[str, Any]] = [
         {
@@ -231,7 +243,7 @@ def build_card(site_url: str, mode: str = "close", alerts_file: str = "public/da
                     "tag": "plain_text",
                     "content": (
                         f"[L] 时点：{delta.get('quote_ts_bjt', latest_date)} ｜ 时光机已沉淀 {len(index.get('snapshots', []))} 期快照 ｜ "
-                        "研究监测口径，不构成投资建议"
+                        f"{REGIME_NOTE}"
                     ),
                 }
             ],
@@ -289,7 +301,7 @@ def main() -> int:
 
     if args.self_test:
         self_alerts = Path(tempfile.gettempdir()) / "c2c-selftest-alerts.json"
-        self_alerts.write_text(json.dumps({"market_gate": {"label": "✅ 顺势活跃期"}, "new_alerts": [{"name": "测试标的", "code": "000001", "sector": "测试", "primary_pool": "breakout", "score": 60, "regime": "S2", "trigger_reasons": ["评分 60"], "invalidation": "跌破 MA20"}], "invalidated_today": [], "tracking_watchlist": []}, ensure_ascii=False), encoding="utf-8")
+        self_alerts.write_text(json.dumps({"market_gate": {"label": "✅ 顺势活跃期"}, "new_alerts": [{"name": "测试标的", "code": "000001", "sector": "测试", "sector_regime": "S2", "primary_pool": "breakout", "score": 60, "regime": "S2", "last": 12.34, "chg_pct": 1.23, "trigger_reasons": ["评分 60"], "invalidation": "跌破 MA20"}], "invalidated_today": [], "tracking_watchlist": []}, ensure_ascii=False), encoding="utf-8")
         payload = build_card("https://example.invalid/c2c/", "close", str(self_alerts))
         text_blob = json.dumps(payload, ensure_ascii=False)
         assert payload.get("msg_type") == "interactive" and "C2C" in text_blob
@@ -299,6 +311,9 @@ def main() -> int:
         assert "14:30 盘中潜力快讯" in intraday_blob and "三大宽基" not in intraday_blob
         for needle in ("上证", "创业板", "科创", "择时状态总览", "多因子候选 Top 3", "不构成投资建议"):
             assert needle in text_blob, needle
+        for blob in (text_blob, intraday_blob):
+            for needle in ("个股分", "个股 ", "赛道 ", "S2萌芽", "图例：S0下跌", "现价"):
+                assert needle in blob, needle
         empty = Path(tempfile.gettempdir()) / "c2c-empty-alerts.json"
         empty.write_text(json.dumps({"new_alerts": [], "invalidated_today": []}), encoding="utf-8")
         assert not should_send_intraday(load_json(empty), False)
