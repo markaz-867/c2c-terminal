@@ -32,6 +32,8 @@ STATIC = ROOT / "public/data/static"
 SNAPSHOT_DIR = ROOT / "public/data/snapshots"
 EVENTS = STATIC / "l1_earnings_events.json"
 OUT = STATIC / "event_study_car.json"
+BENCHMARK_BY_SECTOR = {"上游小金属材料": ("000300", "000300 沪深300")}
+DEFAULT_BENCHMARK = ("000688", "000688 科创50")
 
 
 def finite(v: Any) -> Optional[float]:
@@ -55,6 +57,29 @@ def cumulative_return(values: List[float], start: int, end: int) -> Optional[flo
     return (values[end] / values[start] - 1.0) * 100.0
 
 
+def student_t_two_sided_p(t_stat: float, df: int) -> float:
+    """用复合 Simpson 积分计算标准 Student-t 双侧 p 值。"""
+    if df <= 0 or not math.isfinite(t_stat):
+        return 1.0
+    x = abs(t_stat)
+    if x > 50.0:
+        return 0.0
+    if x == 0.0:
+        return 1.0
+    steps = 4000
+    h = x / steps
+    log_norm = math.lgamma((df + 1) / 2.0) - 0.5 * math.log(df * math.pi) - math.lgamma(df / 2.0)
+
+    def density(z: float) -> float:
+        return math.exp(log_norm - ((df + 1) / 2.0) * math.log1p(z * z / df))
+
+    total = density(0.0) + density(x)
+    total += 4.0 * sum(density(i * h) for i in range(1, steps, 2))
+    total += 2.0 * sum(density(i * h) for i in range(2, steps, 2))
+    integral = total * h / 3.0
+    return max(0.0, min(1.0, 2.0 * (0.5 - integral)))
+
+
 def car_for_event(sector: List[float], benchmark: List[float], t0: int, horizon: int) -> Optional[float]:
     left = cumulative_return(sector, t0, t0 + horizon)
     right = cumulative_return(benchmark, t0, t0 + horizon)
@@ -70,8 +95,7 @@ def stats(values: List[float]) -> Dict[str, Any]:
     avg = sum(clean) / n if n else None
     sd = math.sqrt(sum((v - avg) ** 2 for v in clean) / (n - 1)) if n >= 2 else None
     t_stat = avg / (sd / math.sqrt(n)) if avg is not None and sd not in (None, 0) and n >= 2 else None
-    # 标准库近似双侧 p 值；n 小时仍透明标注近似，不引入第三方依赖。
-    p_value = (math.erfc(abs(t_stat) / math.sqrt(2.0)) if t_stat is not None else None)
+    p_value = student_t_two_sided_p(t_stat, n - 1) if t_stat is not None else None
     bootstrap: List[float] = []
     if clean:
         rng = random.Random(42)
@@ -86,14 +110,66 @@ def stats(values: List[float]) -> Dict[str, Any]:
         "median_car_pct": round(median, 2) if median is not None else None,
         "win_rate_pct": round(sum(v > 0 for v in clean) / n * 100.0, 1) if n else None,
         "n": n,
+        "df": n - 1 if n else None,
         "sample_sufficient": n >= 10,
         "t_stat": round(t_stat, 4) if t_stat is not None else None,
         "p_value": round(p_value, 4) if p_value is not None else None,
         "ci95_low": round(low, 4) if low is not None else None,
         "ci95_high": round(high, 4) if high is not None else None,
-        "significant_05": bool(n >= 10 and p_value is not None and p_value < 0.05 and low is not None and high is not None and low > 0 or n >= 10 and p_value is not None and p_value < 0.05 and low is not None and high is not None and high < 0),
+        "significant_05": bool(n >= 10 and p_value is not None and p_value < 0.05 and low is not None and high is not None and (low > 0 or high < 0)),
         "note": "" if n >= 10 else "样本积累中（n<10），暂不下统计结论",
     }
+
+
+def buy_and_hold_window_return(
+    constituent_maps: List[Dict[str, float]], d0: str, d1: str
+) -> Optional[float]:
+    returns: List[float] = []
+    for prices in constituent_maps:
+        p0, p1 = finite(prices.get(d0)), finite(prices.get(d1))
+        if p0 is not None and p1 is not None and p0 > 0:
+            returns.append((p1 / p0 - 1.0) * 100.0)
+    return sum(returns) / len(returns) if returns else None
+
+
+def _placebo_fields(
+    observed_mean: Optional[float], n: int, population: List[float], seed_h: int
+) -> Dict[str, Any]:
+    if observed_mean is None or not population or n <= 0:
+        return {"placebo_mean_car_pct": None, "excess_over_placebo_pct": None, "placebo_p_value": None}
+    rng = random.Random(2026 + seed_h)
+    placebo_mean = sum(population) / len(population)
+    simulated: List[float] = []
+    for _ in range(1000):
+        sample = [population[rng.randrange(len(population))] for _ in range(n)]
+        simulated.append(sum(sample) / n)
+    distance = abs(observed_mean - placebo_mean)
+    p_value = sum(abs(v - placebo_mean) >= distance for v in simulated) / len(simulated)
+    return {
+        "placebo_mean_car_pct": round(placebo_mean, 2),
+        "excess_over_placebo_pct": round(observed_mean - placebo_mean, 2),
+        "placebo_p_value": round(p_value, 4),
+    }
+
+
+def _apply_multiple_testing(matrices: Dict[str, Any]) -> None:
+    for group in ("season_clustered", "all_events", "capex_up", "nvda_only"):
+        for window in ("window_0_1", "window_0_5", "window_0_20"):
+            rows = [(sector, matrix[group][window]) for sector, matrix in matrices.items()
+                    if matrix[group][window].get("p_value") is not None]
+            m = len(rows)
+            if not m:
+                continue
+            for _, row in rows:
+                row["p_bonf"] = round(min(1.0, row["p_value"] * m), 4)
+                row["significant_bonf_05"] = bool(row["n"] >= 10 and row["p_bonf"] < 0.05)
+            ordered = sorted(rows, key=lambda item: item[1]["p_value"])
+            q_values = [min(1.0, row["p_value"] * m / (i + 1)) for i, (_, row) in enumerate(ordered)]
+            for i in range(m - 2, -1, -1):
+                q_values[i] = min(q_values[i], q_values[i + 1])
+            for (_, row), q in zip(ordered, q_values):
+                row["p_bh"] = round(q, 4)
+                row["significant_fdr_05"] = bool(row["n"] >= 10 and row["p_bh"] < 0.05)
 
 
 def parse_tencent(payload: bytes) -> List[Tuple[str, float]]:
@@ -216,16 +292,21 @@ def snapshot_universe() -> Tuple[Dict[str, Any], Dict[str, List[str]]]:
 def run_event_study(
     events: List[Dict[str, Any]],
     sector_baskets: Dict[str, List[List[Tuple[str, float]]]],
-    benchmark: List[Tuple[str, float]],
+    benchmark: Any,
 ) -> Dict[str, Any]:
-    bench_map = dict(benchmark)
-    dates = sorted(bench_map.keys())
-    bench_values = [bench_map[d] for d in dates]
+    if isinstance(benchmark, dict):
+        benchmarks_by_code = benchmark
+    else:
+        benchmarks_by_code = {DEFAULT_BENCHMARK[0]: benchmark}
     matrices: Dict[str, Any] = {}
     for sector, constituent_bars in sector_baskets.items():
-        values = build_equal_weight_index(constituent_bars, dates)
-        if len(values) != len(dates):
+        benchmark_code, benchmark_name = BENCHMARK_BY_SECTOR.get(sector, DEFAULT_BENCHMARK)
+        bench_map = dict(benchmarks_by_code.get(benchmark_code, benchmarks_by_code.get(DEFAULT_BENCHMARK[0], [])))
+        dates = sorted(bench_map.keys())
+        if not dates:
             continue
+        constituent_maps = [dict(bars) for bars in constituent_bars if bars]
+        event_positions: List[int] = []
         groups: Dict[str, Dict[str, List[float]]] = {
             "all_events": {"0_1": [], "0_5": [], "0_20": []},
             "capex_up": {"0_1": [], "0_5": [], "0_20": []},
@@ -237,6 +318,7 @@ def run_event_study(
             pos = align_date(str(event.get("a_share_t0_date")), dates)
             if pos is None:
                 continue
+            event_positions.append(pos)
             keys = ["all_events"]
             if event.get("capex_signal") == "up":
                 keys.append("capex_up")
@@ -246,16 +328,41 @@ def run_event_study(
             seasonal.setdefault(season, {"0_1": [], "0_5": [], "0_20": []})
             for group in keys:
                 for h, key in ((1, "0_1"), (5, "0_5"), (20, "0_20")):
-                    val = car_for_event(values, bench_values, pos, h)
+                    if pos + h >= len(dates):
+                        continue
+                    stock_ret = buy_and_hold_window_return(constituent_maps, dates[pos], dates[pos + h])
+                    bench_ret = cumulative_return([bench_map[d] for d in dates], pos, pos + h)
+                    val = stock_ret - bench_ret if stock_ret is not None and bench_ret is not None else None
                     if val is not None:
                         groups[group][key].append(val)
                         if group == "all_events": seasonal[season][key].append(val)
         for key in ("0_1", "0_5", "0_20"):
             groups["season_clustered"][key] = [sum(vals) / len(vals) for vals in (x[key] for x in seasonal.values()) if vals]
-        matrices[sector] = {
-            group: {f"window_{key}": stats(vals) for key, vals in windows.items()}
-            for group, windows in groups.items()
-        }
+        legal = {1: "0_1", 5: "0_5", 20: "0_20"}
+        populations: Dict[int, List[float]] = {}
+        excluded = set()
+        for event_pos in event_positions:
+            excluded.update(range(max(0, event_pos - 5), min(len(dates), event_pos + 21)))
+        for h in legal:
+            candidates = list(range(0, len(dates) - h))
+            non_event = [i for i in candidates if i not in excluded]
+            if len(non_event) < max(30, len(event_positions)):
+                non_event = candidates
+            for i in non_event:
+                stock_ret = buy_and_hold_window_return(constituent_maps, dates[i], dates[i + h])
+                bench_ret = cumulative_return([bench_map[d] for d in dates], i, i + h)
+                if stock_ret is not None and bench_ret is not None:
+                    populations[h] = populations.get(h, []) + [stock_ret - bench_ret]
+        matrices[sector] = {}
+        for group, windows in groups.items():
+            matrices[sector][group] = {}
+            for key, vals in windows.items():
+                h = int(key.split("_")[-1])
+                row = stats(vals)
+                row["benchmark"] = benchmark_name
+                row.update(_placebo_fields(row["mean_car_pct"], row["n"], populations.get(h, []), h))
+                matrices[sector][group][f"window_{key}"] = row
+    _apply_multiple_testing(matrices)
     return matrices
 
 
@@ -359,12 +466,24 @@ def self_test() -> None:
     assert one is not None and round(one, 4) == round(((104.0 / 102.0) - (102.0 / 101.0)) * 100.0, 4)
     assert stats([1.0, 3.0, 2.0])["median_car_pct"] == 2.0
     assert stats([1.0])["sample_sufficient"] is False
+    assert 0.0590 <= student_t_two_sided_p(2.1264, 10) <= 0.0598
+    bh = buy_and_hold_window_return([{"d0": 100.0, "d1": 120.0}, {"d0": 50.0, "d1": 55.0}], "d0", "d1")
+    assert bh is not None and round(bh, 4) == 15.0
     first = stats([1.0, 2.0, 3.0]); second = stats([1.0, 2.0, 3.0])
     assert first["t_stat"] == second["t_stat"] and first["ci95_low"] == second["ci95_low"] and "p_value" in first
     clustered = {"2024Q1": [1.0, 3.0], "2024Q2": [5.0]}
     assert [sum(v) / len(v) for v in clustered.values()] == [2.0, 5.0]
     assert eastmoney_secid("000688", is_index=True) == "1.000688"
     assert exchange_prefix("000688", is_index=True) == "sh000688"
+    mini_dates = [f"2025-02-{i:02d}" for i in range(1, 35)]
+    mini_events = [{"a_share_t0_date": mini_dates[2], "season": "2025Q1"}, {"a_share_t0_date": mini_dates[10], "season": "2025Q2"}]
+    mini_bench = [(d, 100.0 + i) for i, d in enumerate(mini_dates)]
+    mini_basket = {"测试赛道": [[(d, 100.0 + 2 * i) for i, d in enumerate(mini_dates)]]}
+    mini = run_event_study(mini_events, mini_basket, mini_bench)
+    cell = mini["测试赛道"]["all_events"]["window_0_1"]
+    for field in ("df", "p_value", "p_bh", "p_bonf", "significant_fdr_05", "placebo_mean_car_pct", "excess_over_placebo_pct", "placebo_p_value", "benchmark"):
+        assert field in cell
+    assert cell["p_bh"] >= cell["p_value"] and cell["p_bonf"] >= cell["p_bh"]
     print("compute_event_study self-test: PASS")
 
 
@@ -382,9 +501,12 @@ def main() -> int:
     cache = Path(args.cache_dir)
     memory: Dict[str, List[Tuple[str, float]]] = {}
 
-    benchmark = fetch_kline("000688", cache, memory, is_index=True)
-    if len(benchmark) < 100:
-        raise RuntimeError(f"基准科创50(000688)日K不足: {len(benchmark)}")
+    benchmarks_by_code = {
+        code: fetch_kline(code, cache, memory, is_index=True)
+        for code in ("000688", "000300")
+    }
+    if any(len(bars) < 100 for bars in benchmarks_by_code.values()):
+        raise RuntimeError("基准科创50(000688)或沪深300(000300)日K不足")
 
     all_codes = sorted({c for codes in universe.values() for c in codes})
     print(f"拉取 {len(all_codes)} 只唯一成分股前复权日K（3线程温和节流 + 缓存复用）...")
@@ -401,17 +523,20 @@ def main() -> int:
             sector_baskets[sector] = bars_list
             sector_coverage[sector] = {"fetched": len(bars_list), "total": len(codes)}
 
-    matrices = run_event_study(events, sector_baskets, benchmark)
+    matrices = run_event_study(events, sector_baskets, benchmarks_by_code)
     divergence = compute_divergence_summary(snap)
     payload = {
         "_meta": {
             "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-            "source": "腾讯/东财前复权日K等权赛道篮子 vs 科创50(000688)，零编造",
+            "source": "腾讯/东财前复权日K买入持有等权赛道篮子，周期股对标沪深300，其余对标科创50，零编造",
             "benchmark": "000688 科创50",
+            "benchmarks": {"default": "000688 科创50", "上游小金属材料": "000300 沪深300"},
             "event_count": len(events),
             "effective_seasons": len({str(e.get("season")) for e in events if e.get("season")}),
             "signal_distribution": {s: sum(1 for e in events if e.get("capex_signal") == s) for s in ("up", "inline", "down")},
-            "bias_disclosure": "篮子采用 2026 年现存成分回看 2024–2026，存在成分时点与幸存者偏差；同周财报存在 20 日窗口重叠，统计推断请优先参考『按财报季独立窗口』口径",
+            "methodology": "精确 Student-t 分布 (df=n-1) + 跨赛道 BH-FDR / Bonferroni 多重检验校正 + 1,000 次非事件日安慰剂对照 + 窗口买入持有等权（消除日度再平衡溢价）+ 周期股对标沪深300",
+            "cost_note": "信号超额收益（未扣交易佣金、印花税与滑点）",
+            "bias_disclosure": "采用 2026 年现存成分回看 2024–2026，存在成分时点与幸存者偏差；下调样本为 0 无法检验下调冲击；统计结论以『按财报季独立窗口 + BH-FDR 多重检验 + 扣除安慰剂漂移』为准",
             "sector_coverage": sector_coverage,
         },
         "events": events,

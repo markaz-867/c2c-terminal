@@ -409,7 +409,9 @@ export interface CatalystStatusMap {
 export interface EventCarStats {
   mean_car_pct: number | null; median_car_pct: number | null; win_rate_pct: number | null;
   n: number; sample_sufficient: boolean; note: string;
-  t_stat?: number | null; p_value?: number | null; ci95_low?: number | null; ci95_high?: number | null; significant_05?: boolean;
+  t_stat?: number | null; df?: number | null; p_value?: number | null; p_bh?: number | null; p_bonf?: number | null;
+  ci95_low?: number | null; ci95_high?: number | null; significant_05?: boolean; significant_fdr_05?: boolean; significant_bonf_05?: boolean;
+  placebo_mean_car_pct?: number | null; excess_over_placebo_pct?: number | null; placebo_p_value?: number | null; benchmark?: string;
 }
 export interface EventCarGroup { window_0_1: EventCarStats; window_0_5: EventCarStats; window_0_20: EventCarStats }
 export interface DivergenceItem {
@@ -419,7 +421,7 @@ export interface DivergenceItem {
   regime: Regime | null; breadth_ma20_pct: number | null; divergence_label: string;
 }
 export interface EventStudyCarData {
-  _meta: { generated_at: string; source: string; benchmark?: string; event_count?: number; effective_seasons?: number; signal_distribution?: Record<string, number>; bias_disclosure?: string };
+  _meta: { generated_at: string; source: string; benchmark?: string; benchmarks?: Record<string, string>; methodology?: string; cost_note?: string; event_count?: number; effective_seasons?: number; signal_distribution?: Record<string, number>; bias_disclosure?: string };
   matrices: Record<string, Record<'season_clustered' | 'all_events' | 'capex_up' | 'nvda_only', EventCarGroup>>;
   divergence_summary: { asof_date: string; kc50_d60_pct: number | null; items: DivergenceItem[]; note: string };
 }
