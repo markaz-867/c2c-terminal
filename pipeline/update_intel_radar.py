@@ -166,6 +166,33 @@ def hard_match(title: str) -> List[str]:
     return [k for k in HARD if k.lower() in low]
 
 
+def is_mostly_english(text: str) -> bool:
+    raw = str(text or "").strip()
+    if not raw:
+        return False
+    zh_chars = len(re.findall(r"[\u4e00-\u9fff]", raw))
+    en_chars = len(re.findall(r"[A-Za-z]", raw))
+    return zh_chars < 3 and en_chars > 8
+
+
+def translate_en_to_zh(text: str) -> str:
+    """将英文标题翻译为简体中文；仅在需要时调用免费公共端点，失败则优雅保留原文。"""
+    raw = str(text or "").strip()
+    if not is_mostly_english(raw):
+        return raw
+    url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-CN&dt=t&q={urllib.parse.quote(raw)}"
+    proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("HTTP_PROXY") or "http://127.0.0.1:7897"
+    for p in (proxy, None):
+        try:
+            data = json.loads(get_bytes(url, proxy=p, timeout=8).decode("utf-8", "replace"))
+            translated = "".join(seg[0] for seg in (data[0] or []) if isinstance(seg, list) and seg and seg[0]).strip()
+            if translated:
+                return translated
+        except Exception:
+            continue
+    return raw
+
+
 def deterministic_item(row: Dict[str, str], matches: List[str], rank: int) -> Dict[str, Any]:
     score = min(5, 2 + len(matches) + (1 if rank == 0 else 0))
     bucket = "domestic" if any(x in row["title"] for x in ("昇腾", "国产", "芯片", "晶圆")) else ("resource" if any(x in row["title"].lower() for x in ("hbm", "hbm", "hbm")) else ("macro" if any(x in row["title"].lower() for x in ("关税", "出口管制")) else "overseas"))
@@ -301,6 +328,11 @@ def review_proposal(pid: str, status: str, proposals_path: Path = PROPOSALS_FILE
 def run(dry_run: bool = False) -> int:
     errors: List[str] = []; names = collect_codes(); announcements = fetch_announcements(names, errors); candidates, cn_ok, us_ok = fetch_intel(errors); enriched, llm_mode = llm_enrich(candidates, errors)
     intel = [x for x in enriched if int(x.get("importance", 0)) >= 4][:3]
+    if llm_mode == "deterministic":
+        for item in intel:
+            zh_title = translate_en_to_zh(item.get("title_zh") or item.get("title") or "")
+            item["title_zh"] = zh_title
+            item["summary_zh"] = zh_title
     old = read_json(INTEL_FILE, {})
     if not announcements and not intel and (old.get("stock_announcements") or old.get("industry_intel")):
         announcements = old.get("stock_announcements", []); intel = old.get("industry_intel", [])
@@ -317,6 +349,7 @@ def self_test() -> int:
     rss = b'<rss><channel><item><title>NVIDIA Blackwell HBM</title><link>https://x.test/a</link><pubDate>2026-12-18</pubDate></item></channel></rss>'
     atom = b'<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>TSMC CoWoS</title><link href="https://x.test/b"/><updated>2026-12-18</updated></entry></feed>'
     assert parse_feed(rss, "x")[0]["url"] == "https://x.test/a"; assert parse_feed(atom, "x")[0]["url"] == "https://x.test/b"; assert hard_match("AMD HBM capex")
+    assert is_mostly_english("NVIDIA Blackwell HBM") and not is_mostly_english("国产算力芯片突破")
     with tempfile.TemporaryDirectory() as td:
         p = Path(td) / "p.json"; c = Path(td) / "c.json"; test_item = deterministic_item({"title": "2027 Q1 Blackwell 投产", "url": "https://x", "source": "x", "published_at": ""}, ["blackwell"], 0); saved_key = os.environ.pop("C2C_INTEL_LLM_API_KEY", None)
         try: assert llm_enrich([test_item], [])[1] == "deterministic"
