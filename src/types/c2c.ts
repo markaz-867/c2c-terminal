@@ -333,7 +333,7 @@ export interface SignalRecord {
   sector_regimes: Array<{ name: string; layer: 'L2' | 'L3'; regime: Regime; breadth_ma20_pct: number | null }>;
 }
 export interface BacktestSummary {
-  _meta: { generated_at: string; source: string };
+  _meta: { generated_at: string; source: string; entry_price_basis?: string; zero_lookahead?: boolean };
   horizons: Record<'T+5' | 'T+20' | 'T+60', BacktestHorizonStats>;
   regime_transitions: SignalTransition[];
   recent_records: SignalRecord[];
@@ -350,6 +350,9 @@ export interface AlertMarketGate {
   s0_count: number;
   total_sectors: number;
   s0_ratio: number;
+  stock_s0_count?: number;
+  stock_total?: number;
+  stock_s0_ratio?: number;
   gross_cap?: number;
   ma60_up_cnt?: number | null;
   ma20_up_cnt?: number | null;
@@ -372,6 +375,7 @@ export interface AlertInvalidatedItem {
 export interface AlertTrackingItem {
   code: string; name: string; sector: string; primary_pool: AlertPoolType;
   date: string; entry_price: number | null; current_price: number | null;
+  signal_price?: number | null; fill_price?: number | null; fill_status?: string | null;
   current_ret_pct: number | null; days_held: number | null;
   current_regime: Regime; invalidation: string;
   suggested_min_hold_days?: number;
@@ -409,12 +413,24 @@ export interface AlertRulesConfig {
 }
 
 export interface QuantLabMetric { days: number; total_ret_pct: number; cagr_pct: number; vol_ann_pct: number; sharpe: number; max_dd_pct: number; calmar: number; excess_cagr_vs_csi300_pct: number; ir_vs_csi300: number; excess_cagr_vs_pool_pct: number; ir_vs_pool: number }
-export interface QuantLabStrategy { execution?: { turnover_ann: number; missed_limit_buys: number; blocked_limit_sells: number; total_trades: number }; full: QuantLabMetric; train: QuantLabMetric; valid: QuantLabMetric; oos: QuantLabMetric }
+export interface QuantLabStrategy { execution?: { turnover_ann: number; missed_limit_buys: number; blocked_limit_sells: number; total_trades: number }; full: QuantLabMetric; train: QuantLabMetric; valid: QuantLabMetric; oos: QuantLabMetric; pre_freeze?: QuantLabMetric; post_freeze?: QuantLabMetric }
+export interface QuantLabSurvivorshipControl {
+  freeze_date: string;
+  control_stocks_covered: number;
+  control_trading_days: number;
+  control_stock_days: number;
+  methodology: string;
+  verdict: string;
+  Control_EW: Partial<Record<'full' | 'oos' | 'pre_freeze' | 'post_freeze', QuantLabMetric>>;
+  V3_4_TrendPullback_On_Control?: never;
+  ['V3.4_TrendPullback_On_Control']: { execution?: { turnover_ann: number; total_trades: number } } & Partial<Record<'full' | 'oos' | 'pre_freeze' | 'post_freeze', QuantLabMetric>>;
+}
 export interface QuantLabReport {
-  _meta: { generated_at: string; stocks_covered: number; trading_days: number; stock_days: number; date_range: [string, string]; splits: Record<'full' | 'train' | 'valid' | 'oos', [string, string, number]>; execution_assumptions: string; bias_disclosure: string };
+  _meta: { generated_at: string; stocks_covered: number; trading_days: number; stock_days: number; date_range: [string, string]; freeze_date?: string; splits: Record<string, [string, string, number]>; execution_assumptions: string; bias_disclosure: string };
   regime_audit: Record<'raw_0d' | 'confirmed_2d', { transitions_per_stock_year: number; states: Record<Regime, { share_pct: number; active_days: number; avg_fwd_5d_pct: number; avg_fwd_20d_pct: number; excess_vs_pool_20d_pct: number; win_rate_20d_pct: number }> }>;
   dual_engine_audit: { days: number; correlation_matrix: Record<'overseas' | 'domestic' | 'resource' | 'app', Record<'overseas' | 'domestic' | 'resource' | 'app', number>>; overseas_drawdown_stress_test: { n_episodes: number; avg_overseas_20d_pct: number; avg_domestic_20d_pct: number; avg_resource_20d_pct: number; domestic_outperform_rate_pct: number; resource_outperform_rate_pct: number; episodes_sample: Array<{ end_date: string; overseas_20d: number; domestic_20d: number; resource_20d: number; app_20d: number; domestic_minus_overseas: number; resource_minus_overseas: number }> } };
   backtest_strategies: Record<string, QuantLabStrategy>;
+  survivorship_control?: QuantLabSurvivorshipControl | null;
   factor_ic_20d: Record<string, unknown>;
 }
 export interface DynamicUniverseMeta { version: string; asof_date: string; base_pool_count: number; challenger_count: number; demotion_count: number; warnings: string[] }

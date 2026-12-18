@@ -614,8 +614,12 @@ def compute_fields(
         regime, raw_regime, regime_confirmed = confirm_regime(prior_series + [raw_today])
     else:
         regime, raw_regime, regime_confirmed = raw_today, raw_today, True
+    open_val = finite(quote.get("open"))
+    if open_val is None and bars:
+        open_val = finite(bars[-1].get("open"))
     return {
         "last": last,
+        "open": round(open_val, 4) if open_val is not None else None,
         "prev_close": prev_close,
         "chg_pct": pct(last, prev_close),
         "ytd_pct": pct(last, ytd_base),
@@ -659,6 +663,13 @@ def compute_fields(
         "raw_regime": raw_regime,
         "regime_confirmed": regime_confirmed,
     }
+
+
+def build_sources_meta(source_counts: Dict[str, int]) -> List[str]:
+    return [
+        f"历史日 K：腾讯/东财双源前复权（QFQ），本轮源计数 {json.dumps(source_counts, ensure_ascii=False)}，严禁不复权混源",
+        "实时行情：腾讯行情源；历史字段缺失保留 None，不穿越未来数据。",
+    ]
 
 
 def build_sector_regimes(snap: Dict[str, Any], prev_sector_regimes: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
@@ -750,12 +761,16 @@ def validate(
     errors: List[str] = []
     meta = fresh.get("_meta", {})
     if str(meta.get("asof_date", "")) > "2026-12-01":
-        for key in ("reuse_caliber", "window_caliber", "l3_caliber", "no_fabrication"):
-            value = str(meta.get(key, ""))
-            if key in ("reuse_caliber", "window_caliber") and "新浪不复权" in value:
-                errors.append(f"元数据 {key} 残留新浪不复权")
-            if key in ("reuse_caliber", "window_caliber", "l3_caliber", "no_fabrication") and "2026-12-01" in value:
-                errors.append(f"元数据 {key} 残留归档日期 2026-12-01")
+        def scan(value: Any, path: str = "_meta") -> None:
+            if isinstance(value, dict):
+                for key, child in value.items():
+                    if key != "asof_date": scan(child, f"{path}.{key}")
+            elif isinstance(value, list):
+                for idx, child in enumerate(value): scan(child, f"{path}[{idx}]")
+            elif isinstance(value, str):
+                if "新浪不复权" in value: errors.append(f"元数据 {path} 残留新浪不复权")
+                if "2026-12-01" in value: errors.append(f"元数据 {path} 残留归档日期 2026-12-01")
+        scan(meta)
     for bucket_kind, row in snapshot_rows_tagged(fresh):
         if bucket_kind == "stock":
             a1 = finite(row.get("amount_yi"))
@@ -891,6 +906,7 @@ def build_historical_snapshot(
         source = (bars[-1].get("source") if bars else KLINE_SRC_LABEL)
         source_counts[source] = source_counts.get(source, 0) + 1
     snap["_meta"]["kline_sources"] = source_counts
+    snap["_meta"]["sources"] = build_sources_meta(source_counts)
     snap["_meta"]["reuse_caliber"] = f"截至 {day_str}（asof_date）与 {day_str}（kline_last_date）的腾讯/东财前复权日 K（同源 QFQ，消除送转/拆分失真）。"
     snap["_meta"]["l3_caliber"] = f"L3 口径截至 {day_str}，仅使用当期快照可得字段。"
     snap["_meta"]["no_fabrication"] = f"截至 {day_str} 缺失字段保留 None，不穿越未来数据。"
@@ -1015,7 +1031,7 @@ def self_test() -> int:
     check("两日防抖单日尖刺", confirm_regime(["S0", "S1", "S0"])[0] == "S0")
     check("两日防抖连续切换", confirm_regime(["S0", "S1", "S1"])[0] == "S1")
     meta_prev = {"_meta": {"asof_date": "2026-12-01"}}
-    meta_fresh = {"_meta": {"asof_date": "2026-12-02", "reuse_caliber": "新浪不复权"}}
+    meta_fresh = {"_meta": {"asof_date": "2026-12-02", "reuse_caliber": "洁净", "sources": ["新浪不复权"]}}
     check("元数据残留门禁", any("新浪不复权" in e for e in validate(meta_prev, meta_fresh, set(), allow_missing_quote_name=True)))
     check("S2 边界", s2 == "S2", s2)
     check("S3 边界", s3 == "S3", s3)
@@ -1027,6 +1043,7 @@ def self_test() -> int:
     clean_old["_meta"]["reuse_caliber"] = "截至 2026-12-11 的腾讯/东财前复权日 K。"
     clean_old["_meta"]["l3_caliber"] = "L3 口径截至 2026-12-11。"
     clean_old["_meta"]["no_fabrication"] = "截至 2026-12-11 缺失字段保留 None。"
+    clean_old["_meta"]["sources"] = build_sources_meta({"腾讯/东财": 1})
     check("洁净归档全树日期与元数据通过校验", not validate(clean_old, clean_old, set(), allow_missing_quote_name=True))
 
     print("=== 离线自测：universe 结构与数量 ===")
@@ -1047,7 +1064,7 @@ def self_test() -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="C2C 日更行情抓取与历史日 K 回填（新浪不复权日 K + 腾讯实时行情）")
+    parser = argparse.ArgumentParser(description="C2C 日更行情抓取与历史日 K 回填（腾讯/东财双源前复权日 K + 腾讯实时行情）")
     parser.add_argument("--out", default="", help="输出快照路径；默认 public/data/snapshots/<date>.json")
     parser.add_argument("--date", default="", help="目标交易日 YYYY-MM-DD；默认按腾讯行情时间戳自动判定")
     parser.add_argument("--backfill-since", default="", help="用同批新浪日K回填 >= 该日期且 < 今日的历史收盘快照（如 2026-12-02）")
@@ -1142,6 +1159,7 @@ def main() -> int:
         source = (klines_by_sym.get(sym) or [{}])[-1].get("source", KLINE_SRC_LABEL)
         source_counts[source] = source_counts.get(source, 0) + 1
     fresh["_meta"]["kline_sources"] = source_counts
+    fresh["_meta"]["sources"] = build_sources_meta(source_counts)
     fresh["_meta"]["reuse_caliber"] = f"截至 {target_date}（asof_date）与 {kline_last_day}（kline_last_date）的腾讯/东财前复权日 K（同源 QFQ，消除送转/拆分失真）。"
     fresh["_meta"]["l3_caliber"] = f"L3 口径截至 {target_date}，仅使用当期快照可得字段。"
     fresh["_meta"]["no_fabrication"] = f"截至 {target_date} 缺失字段保留 None，不穿越未来数据。"

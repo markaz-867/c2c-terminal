@@ -14,11 +14,8 @@
     "quote_kind": "抓取时点 2026-12-17 16:14 BJT；全日收盘行情",
     "state": "[L] LIVE 行情快照（独立于 C2C 账本）",
     "sources": [
-      "历史日 K：本轮盘中刷新统一使用新浪不复权日 K money.finance.sina.com.cn（只到上一完整收盘日）；腾讯前复权 web.ifzq.gtimg.cn 保留给收盘后刷新，盘中会带出当日未完成 K 故不启用；源计数见 kline_sources",
-      "腾讯自选股实时行情 qt.gtimg.cn（现价/涨跌幅/PE(TTM)/PB/总市值/真实名称）",
-      "L2 标的清单骨架：data/c2c_stock_universe.json（源自参考看板 2026-09-04 [S]，仅名称与代码）",
-      "L3 标的清单：data/c2c_l3_universe.json（页面主题编排观察池，逐只经腾讯实时行情核验；非参考看板原文、非账本观测、非投资建议）",
-      "第八赛道小金属标的清单：data/c2c_metal_universe.json（12 种金属页面主题编排观察池，逐只经腾讯实时行情核验；非参考看板原文、非账本观测、非投资建议）"
+      "历史日 K：腾讯/东财双源前复权（QFQ），本轮源计数 {\"腾讯前复权日K\": 157}，严禁不复权混源",
+      "实时行情：腾讯行情源；历史字段缺失保留 None，不穿越未来数据。"
     ],
     "l3_universe": {
       "state": "[L] 页面主题编排观察池（清单骨架，非账本观测）",
@@ -166,7 +163,8 @@
       "low_10d": 387.58,
       "high_20d": 542.51,
       "raw_regime": "S2",
-      "regime_confirmed": false
+      "regime_confirmed": false,
+      "open": 454.95
     },
     {
       "name": "新易盛",
@@ -239,7 +237,8 @@
       "low_10d": 169.49,
       "high_20d": 247.37,
       "raw_regime": "S2",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 200.0
     },
     {
       "name": "天孚通信",
@@ -312,7 +311,8 @@
       "low_10d": 127.36,
       "high_20d": 171.0,
       "raw_regime": "S2",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 155.2
     },
     {
       "name": "光迅科技",
@@ -385,7 +385,8 @@
       "low_10d": 96.69,
       "high_20d": 127.46,
       "raw_regime": "S2",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 106.51
     },
     {
       "name": "源杰科技",
@@ -458,7 +459,8 @@
       "low_10d": 690.0,
       "high_20d": 912.68,
       "raw_regime": "S2",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 818.0
     },
     {
       "name": "华工科技",
@@ -531,7 +533,8 @@
       "low_10d": 65.92,
       "high_20d": 82.5,
       "raw_regime": "S2",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 70.05
     },
     {
       "name": "剑桥科技",
@@ -604,7 +607,8 @@
       "low_10d": 93.1,
       "high_20d": 126.68,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 109.0
     },
     {
       "name": "仕佳光子",
@@ -677,7 +681,8 @@
       "low_10d": 82.2,
       "high_20d": 108.46,
       "raw_regime": "S2",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 95.65
     },
     {
       "name": "长电科技",
@@ -750,7 +755,8 @@
       "low_10d": 54.14,
       "high_20d": 63.7,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 56.2
     },
     {
       "name": "通富微电",
@@ -823,7 +829,8 @@
       "low_10d": 40.88,
       "high_20d": 46.4,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 43.31
     },
     {
       "name": "华天科技",
@@ -896,7 +903,8 @@
       "low_10d": 13.43,
       "high_20d": 15.25,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 13.87
     },
     {
       "name": "甬矽电子",
@@ -969,7 +977,8 @@
       "low_10d": 36.9,
       "high_20d": 45.45,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 38.67
     },
     {
       "name": "晶方科技",
@@ -1042,7 +1051,8 @@
       "low_10d": 20.21,
       "high_20d": 22.8,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 21.32
     },
     {
       "name": "深科技",
@@ -1115,7 +1125,8 @@
       "low_10d": 25.1,
       "high_20d": 28.75,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 26.23
     },
     {
       "name": "太极实业",
@@ -1188,7 +1199,8 @@
       "low_10d": 11.54,
       "high_20d": 14.1,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 12.33
     },
     {
       "name": "兴森科技",
@@ -1261,7 +1273,8 @@
       "low_10d": 29.41,
       "high_20d": 36.43,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 30.76
     },
     {
       "name": "彤程新材",
@@ -1334,7 +1347,8 @@
       "low_10d": 46.8,
       "high_20d": 57.5,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 48.84
     },
     {
       "name": "南大光电",
@@ -1407,7 +1421,8 @@
       "low_10d": 43.58,
       "high_20d": 55.7,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 44.9
     },
     {
       "name": "晶瑞电材",
@@ -1480,7 +1495,8 @@
       "low_10d": 10.06,
       "high_20d": 12.3,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 10.66
     },
     {
       "name": "上海新阳",
@@ -1553,7 +1569,8 @@
       "low_10d": 71.01,
       "high_20d": 84.02,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 75.86
     },
     {
       "name": "华懋科技",
@@ -1626,7 +1643,8 @@
       "low_10d": 41.11,
       "high_20d": 50.68,
       "raw_regime": "S2",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 45.0
     },
     {
       "name": "鼎龙股份",
@@ -1699,7 +1717,8 @@
       "low_10d": 60.88,
       "high_20d": 70.88,
       "raw_regime": "S0",
-      "regime_confirmed": false
+      "regime_confirmed": false,
+      "open": 64.5
     },
     {
       "name": "安集科技",
@@ -1772,7 +1791,8 @@
       "low_10d": 225.01,
       "high_20d": 272.0,
       "raw_regime": "S3",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 245.0
     },
     {
       "name": "华特气体",
@@ -1845,7 +1865,8 @@
       "low_10d": 87.77,
       "high_20d": 120.29,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 94.5
     },
     {
       "name": "寒武纪",
@@ -1918,7 +1939,8 @@
       "low_10d": 909.99,
       "high_20d": 1149.8,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 942.85
     },
     {
       "name": "海光信息",
@@ -1991,7 +2013,8 @@
       "low_10d": 186.64,
       "high_20d": 223.88,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 195.42
     },
     {
       "name": "芯原股份",
@@ -2064,7 +2087,8 @@
       "low_10d": 87.49,
       "high_20d": 105.05,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 94.8
     },
     {
       "name": "中芯国际",
@@ -2137,7 +2161,8 @@
       "low_10d": 117.15,
       "high_20d": 139.98,
       "raw_regime": "S3",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 120.0
     },
     {
       "name": "中科曙光",
@@ -2210,7 +2235,8 @@
       "low_10d": 79.14,
       "high_20d": 88.0,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 81.3
     },
     {
       "name": "瑞芯微",
@@ -2283,7 +2309,8 @@
       "low_10d": 206.67,
       "high_20d": 245.8,
       "raw_regime": "S4",
-      "regime_confirmed": false
+      "regime_confirmed": false,
+      "open": 226.0
     },
     {
       "name": "龙芯中科",
@@ -2356,7 +2383,8 @@
       "low_10d": 83.89,
       "high_20d": 100.65,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 85.99
     },
     {
       "name": "景嘉微",
@@ -2429,7 +2457,8 @@
       "low_10d": 43.07,
       "high_20d": 50.63,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 44.57
     },
     {
       "name": "香农芯创",
@@ -2502,7 +2531,8 @@
       "low_10d": 93.72,
       "high_20d": 117.32,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 99.8
     },
     {
       "name": "雅克科技",
@@ -2575,7 +2605,8 @@
       "low_10d": 82.0,
       "high_20d": 97.22,
       "raw_regime": "S0",
-      "regime_confirmed": false
+      "regime_confirmed": false,
+      "open": 87.96
     },
     {
       "name": "华海诚科",
@@ -2648,7 +2679,8 @@
       "low_10d": 91.0,
       "high_20d": 118.8,
       "raw_regime": "S0",
-      "regime_confirmed": false
+      "regime_confirmed": false,
+      "open": 94.64
     },
     {
       "name": "通富微电",
@@ -2721,7 +2753,8 @@
       "low_10d": 40.88,
       "high_20d": 46.4,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 43.31
     },
     {
       "name": "深科技",
@@ -2794,7 +2827,8 @@
       "low_10d": 25.1,
       "high_20d": 28.75,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 26.23
     },
     {
       "name": "长电科技",
@@ -2867,7 +2901,8 @@
       "low_10d": 54.14,
       "high_20d": 63.7,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 56.2
     },
     {
       "name": "联瑞新材",
@@ -2940,7 +2975,8 @@
       "low_10d": 76.01,
       "high_20d": 94.67,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 80.85
     },
     {
       "name": "兆易创新",
@@ -3013,7 +3049,8 @@
       "low_10d": 213.02,
       "high_20d": 259.43,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 228.02
     },
     {
       "name": "中船特气",
@@ -3086,7 +3123,8 @@
       "low_10d": 131.92,
       "high_20d": 179.76,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 139.05
     },
     {
       "name": "华特气体",
@@ -3159,7 +3197,8 @@
       "low_10d": 87.77,
       "high_20d": 120.29,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 94.5
     },
     {
       "name": "金宏气体",
@@ -3232,7 +3271,8 @@
       "low_10d": 17.3,
       "high_20d": 22.51,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 18.28
     },
     {
       "name": "南大光电",
@@ -3305,7 +3345,8 @@
       "low_10d": 43.58,
       "high_20d": 55.7,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 44.9
     },
     {
       "name": "昊华科技",
@@ -3378,7 +3419,8 @@
       "low_10d": 28.46,
       "high_20d": 37.0,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 30.08
     },
     {
       "name": "凯美特气",
@@ -3451,7 +3493,8 @@
       "low_10d": 10.6,
       "high_20d": 12.6,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 10.91
     },
     {
       "name": "广钢气体",
@@ -3524,7 +3567,8 @@
       "low_10d": 21.56,
       "high_20d": 27.16,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 23.41
     },
     {
       "name": "中巨芯-U",
@@ -3597,7 +3641,8 @@
       "low_10d": 15.67,
       "high_20d": 20.5,
       "raw_regime": "S0",
-      "regime_confirmed": false
+      "regime_confirmed": false,
+      "open": 17.24
     },
     {
       "name": "中国巨石",
@@ -3670,7 +3715,8 @@
       "low_10d": 27.66,
       "high_20d": 32.3,
       "raw_regime": "S2",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 28.8
     },
     {
       "name": "宏和科技",
@@ -3743,7 +3789,8 @@
       "low_10d": 68.22,
       "high_20d": 91.5,
       "raw_regime": "S2",
-      "regime_confirmed": false
+      "regime_confirmed": false,
+      "open": 73.22
     },
     {
       "name": "国际复材",
@@ -3816,7 +3863,8 @@
       "low_10d": 17.53,
       "high_20d": 21.5,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 18.31
     },
     {
       "name": "中材科技",
@@ -3889,7 +3937,8 @@
       "low_10d": 31.89,
       "high_20d": 38.18,
       "raw_regime": "S0",
-      "regime_confirmed": true
+      "regime_confirmed": true,
+      "open": 33.44
     },
     {
       "name": "菲利华",
@@ -3962,7 +4011,8 @@
       "low_10d": 62.33,
       "high_20d": 72.25,
       "raw_regime": "S2",
-      "regime_confirmed": false
+      "regime_confirmed": false,
+      "open": 65.9
     }
   ],
   "etfs": [
@@ -6031,7 +6081,8 @@
         "low_10d": 207.9,
         "high_20d": 237.0,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 209.5
       },
       {
         "name": "科大讯飞",
@@ -6104,7 +6155,8 @@
         "low_10d": 34.81,
         "high_20d": 37.44,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 35.39
       },
       {
         "name": "用友网络",
@@ -6177,7 +6229,8 @@
         "low_10d": 8.02,
         "high_20d": 9.09,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 8.56
       },
       {
         "name": "泛微网络",
@@ -6250,7 +6303,8 @@
         "low_10d": 31.06,
         "high_20d": 37.16,
         "raw_regime": "S2",
-        "regime_confirmed": false
+        "regime_confirmed": false,
+        "open": 32.56
       },
       {
         "name": "福昕软件",
@@ -6323,7 +6377,8 @@
         "low_10d": 49.98,
         "high_20d": 55.68,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 53.52
       },
       {
         "name": "万兴科技",
@@ -6396,7 +6451,8 @@
         "low_10d": 39.8,
         "high_20d": 46.81,
         "raw_regime": "S1",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 42.42
       },
       {
         "name": "三六零",
@@ -6469,7 +6525,8 @@
         "low_10d": 7.94,
         "high_20d": 9.0,
         "raw_regime": "S2",
-        "regime_confirmed": false
+        "regime_confirmed": false,
+        "open": 8.1
       },
       {
         "name": "昆仑万维",
@@ -6542,7 +6599,8 @@
         "low_10d": 32.61,
         "high_20d": 37.62,
         "raw_regime": "S1",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 33.85
       },
       {
         "name": "恒生电子",
@@ -6615,7 +6673,8 @@
         "low_10d": 20.6,
         "high_20d": 24.3,
         "raw_regime": "S3",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 22.76
       },
       {
         "name": "同花顺",
@@ -6688,7 +6747,8 @@
         "low_10d": 193.33,
         "high_20d": 212.1,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 196.01
       },
       {
         "name": "东方财富",
@@ -6761,7 +6821,8 @@
         "low_10d": 17.85,
         "high_20d": 19.28,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 18.09
       },
       {
         "name": "财富趋势",
@@ -6834,7 +6895,8 @@
         "low_10d": 56.51,
         "high_20d": 63.95,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 57.92
       },
       {
         "name": "指南针",
@@ -6907,7 +6969,8 @@
         "low_10d": 42.28,
         "high_20d": 47.83,
         "raw_regime": "S2",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 44.32
       },
       {
         "name": "大智慧",
@@ -6980,7 +7043,8 @@
         "low_10d": 6.88,
         "high_20d": 7.64,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 7.03
       },
       {
         "name": "顶点软件",
@@ -7053,7 +7117,8 @@
         "low_10d": 25.37,
         "high_20d": 27.48,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 25.69
       },
       {
         "name": "蓝色光标",
@@ -7126,7 +7191,8 @@
         "low_10d": 11.36,
         "high_20d": 13.01,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 12.3
       },
       {
         "name": "分众传媒",
@@ -7199,7 +7265,8 @@
         "low_10d": 5.26,
         "high_20d": 5.78,
         "raw_regime": "S3",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 5.64
       },
       {
         "name": "易点天下",
@@ -7272,7 +7339,8 @@
         "low_10d": 26.95,
         "high_20d": 31.65,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 29.43
       },
       {
         "name": "值得买",
@@ -7345,7 +7413,8 @@
         "low_10d": 27.43,
         "high_20d": 34.96,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 29.6
       },
       {
         "name": "焦点科技",
@@ -7418,7 +7487,8 @@
         "low_10d": 25.78,
         "high_20d": 27.92,
         "raw_regime": "S3",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 27.38
       },
       {
         "name": "天下秀",
@@ -7491,7 +7561,8 @@
         "low_10d": 3.85,
         "high_20d": 4.24,
         "raw_regime": "S1",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 4.04
       },
       {
         "name": "引力传媒",
@@ -7564,7 +7635,8 @@
         "low_10d": 16.98,
         "high_20d": 20.13,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 18.48
       },
       {
         "name": "三七互娱",
@@ -7637,7 +7709,8 @@
         "low_10d": 13.7,
         "high_20d": 15.3,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 14.45
       },
       {
         "name": "恺英网络",
@@ -7710,7 +7783,8 @@
         "low_10d": 14.0,
         "high_20d": 15.98,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 14.96
       },
       {
         "name": "巨人网络",
@@ -7783,7 +7857,8 @@
         "low_10d": 18.06,
         "high_20d": 20.61,
         "raw_regime": "S2",
-        "regime_confirmed": false
+        "regime_confirmed": false,
+        "open": 18.96
       },
       {
         "name": "吉比特",
@@ -7856,7 +7931,8 @@
         "low_10d": 311.68,
         "high_20d": 351.8,
         "raw_regime": "S2",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 331.08
       },
       {
         "name": "完美世界",
@@ -7929,7 +8005,8 @@
         "low_10d": 8.66,
         "high_20d": 10.24,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 9.23
       },
       {
         "name": "芒果超媒",
@@ -8002,7 +8079,8 @@
         "low_10d": 22.72,
         "high_20d": 33.33,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 23.87
       },
       {
         "name": "中文在线",
@@ -8075,7 +8153,8 @@
         "low_10d": 21.72,
         "high_20d": 26.27,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 22.77
       },
       {
         "name": "卫宁健康",
@@ -8148,7 +8227,8 @@
         "low_10d": 5.76,
         "high_20d": 6.55,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 5.87
       },
       {
         "name": "创业慧康",
@@ -8221,7 +8301,8 @@
         "low_10d": 2.86,
         "high_20d": 3.25,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 2.91
       },
       {
         "name": "东软集团",
@@ -8294,7 +8375,8 @@
         "low_10d": 8.17,
         "high_20d": 8.68,
         "raw_regime": "S3",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 8.46
       },
       {
         "name": "嘉和美康",
@@ -8367,7 +8449,8 @@
         "low_10d": 9.24,
         "high_20d": 12.45,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 9.4
       },
       {
         "name": "久远银海",
@@ -8440,7 +8523,8 @@
         "low_10d": 11.14,
         "high_20d": 12.1,
         "raw_regime": "S2",
-        "regime_confirmed": false
+        "regime_confirmed": false,
+        "open": 11.49
       },
       {
         "name": "药明康德",
@@ -8513,7 +8597,8 @@
         "low_10d": 143.8,
         "high_20d": 158.85,
         "raw_regime": "S2",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 150.51
       },
       {
         "name": "泰格医药",
@@ -8586,7 +8671,8 @@
         "low_10d": 40.38,
         "high_20d": 47.05,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 41.65
       },
       {
         "name": "宝信软件",
@@ -8659,7 +8745,8 @@
         "low_10d": 16.03,
         "high_20d": 17.2,
         "raw_regime": "S2",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 16.73
       },
       {
         "name": "中控技术",
@@ -8732,7 +8819,8 @@
         "low_10d": 55.97,
         "high_20d": 63.59,
         "raw_regime": "S2",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 60.01
       },
       {
         "name": "广联达",
@@ -8805,7 +8893,8 @@
         "low_10d": 7.74,
         "high_20d": 8.24,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 7.86
       },
       {
         "name": "太极股份",
@@ -8878,7 +8967,8 @@
         "low_10d": 11.58,
         "high_20d": 13.4,
         "raw_regime": "S2",
-        "regime_confirmed": false
+        "regime_confirmed": false,
+        "open": 11.85
       },
       {
         "name": "深信服",
@@ -8951,7 +9041,8 @@
         "low_10d": 125.5,
         "high_20d": 150.18,
         "raw_regime": "S3",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 141.35
       },
       {
         "name": "用友网络",
@@ -9024,7 +9115,8 @@
         "low_10d": 8.02,
         "high_20d": 9.09,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 8.56
       },
       {
         "name": "科大讯飞",
@@ -9097,7 +9189,8 @@
         "low_10d": 34.81,
         "high_20d": 37.44,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 35.39
       },
       {
         "name": "金山办公",
@@ -9170,7 +9263,8 @@
         "low_10d": 207.9,
         "high_20d": 237.0,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 209.5
       }
     ],
     "etfs": [
@@ -20205,7 +20299,8 @@
         "low_10d": 7.57,
         "high_20d": 7.95,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 7.77
       },
       {
         "name": "云南锗业",
@@ -20279,7 +20374,8 @@
         "low_10d": 67.35,
         "high_20d": 78.5,
         "raw_regime": "S2",
-        "regime_confirmed": false
+        "regime_confirmed": false,
+        "open": 72.86
       },
       {
         "name": "中金岭南",
@@ -20353,7 +20449,8 @@
         "low_10d": 4.55,
         "high_20d": 4.8,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 4.73
       },
       {
         "name": "驰宏锌锗",
@@ -20427,7 +20524,8 @@
         "low_10d": 6.56,
         "high_20d": 7.05,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 6.95
       },
       {
         "name": "南大光电",
@@ -20501,7 +20599,8 @@
         "low_10d": 43.58,
         "high_20d": 55.7,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 44.9
       },
       {
         "name": "三安光电",
@@ -20575,7 +20674,8 @@
         "low_10d": 7.59,
         "high_20d": 8.71,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 8.02
       },
       {
         "name": "云南锗业",
@@ -20649,7 +20749,8 @@
         "low_10d": 67.35,
         "high_20d": 78.5,
         "raw_regime": "S2",
-        "regime_confirmed": false
+        "regime_confirmed": false,
+        "open": 72.86
       },
       {
         "name": "驰宏锌锗",
@@ -20723,7 +20824,8 @@
         "low_10d": 6.56,
         "high_20d": 7.05,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 6.95
       },
       {
         "name": "中金岭南",
@@ -20797,7 +20899,8 @@
         "low_10d": 4.55,
         "high_20d": 4.8,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 4.73
       },
       {
         "name": "云南锗业",
@@ -20871,7 +20974,8 @@
         "low_10d": 67.35,
         "high_20d": 78.5,
         "raw_regime": "S2",
-        "regime_confirmed": false
+        "regime_confirmed": false,
+        "open": 72.86
       },
       {
         "name": "锡业股份",
@@ -20945,7 +21049,8 @@
         "low_10d": 20.3,
         "high_20d": 22.87,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 21.51
       },
       {
         "name": "有研新材",
@@ -21019,7 +21124,8 @@
         "low_10d": 39.82,
         "high_20d": 48.0,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 42.0
       },
       {
         "name": "源杰科技",
@@ -21093,7 +21199,8 @@
         "low_10d": 690.0,
         "high_20d": 912.68,
         "raw_regime": "S2",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 818.0
       },
       {
         "name": "阿石创",
@@ -21167,7 +21274,8 @@
         "low_10d": 35.01,
         "high_20d": 40.45,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 38.12
       },
       {
         "name": "锡业股份",
@@ -21241,7 +21349,8 @@
         "low_10d": 20.3,
         "high_20d": 22.87,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 21.51
       },
       {
         "name": "兴业银锡",
@@ -21315,7 +21424,8 @@
         "low_10d": 20.23,
         "high_20d": 22.8,
         "raw_regime": "S2",
-        "regime_confirmed": false
+        "regime_confirmed": false,
+        "open": 21.74
       },
       {
         "name": "华锡有色",
@@ -21389,7 +21499,8 @@
         "low_10d": 44.0,
         "high_20d": 46.33,
         "raw_regime": "S0",
-        "regime_confirmed": false
+        "regime_confirmed": false,
+        "open": 45.19
       },
       {
         "name": "湖南黄金",
@@ -21463,7 +21574,8 @@
         "low_10d": 17.18,
         "high_20d": 18.7,
         "raw_regime": "S2",
-        "regime_confirmed": false
+        "regime_confirmed": false,
+        "open": 18.09
       },
       {
         "name": "华锡有色",
@@ -21537,7 +21649,8 @@
         "low_10d": 44.0,
         "high_20d": 46.33,
         "raw_regime": "S0",
-        "regime_confirmed": false
+        "regime_confirmed": false,
+        "open": 45.19
       },
       {
         "name": "华钰矿业",
@@ -21611,7 +21724,8 @@
         "low_10d": 11.35,
         "high_20d": 12.83,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 12.19
       },
       {
         "name": "光智科技",
@@ -21685,7 +21799,8 @@
         "low_10d": 147.55,
         "high_20d": 191.99,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 168.0
       },
       {
         "name": "中船特气",
@@ -21759,7 +21874,8 @@
         "low_10d": 131.92,
         "high_20d": 179.76,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 139.05
       },
       {
         "name": "厦门钨业",
@@ -21833,7 +21949,8 @@
         "low_10d": 31.72,
         "high_20d": 38.21,
         "raw_regime": "S2",
-        "regime_confirmed": false
+        "regime_confirmed": false,
+        "open": 33.69
       },
       {
         "name": "中钨高新",
@@ -21907,7 +22024,8 @@
         "low_10d": 34.57,
         "high_20d": 42.69,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 36.65
       },
       {
         "name": "章源钨业",
@@ -21981,7 +22099,8 @@
         "low_10d": 15.1,
         "high_20d": 18.08,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 15.95
       },
       {
         "name": "昊华科技",
@@ -22055,7 +22174,8 @@
         "low_10d": 28.46,
         "high_20d": 37.0,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 30.08
       },
       {
         "name": "江丰电子",
@@ -22129,7 +22249,8 @@
         "low_10d": 214.0,
         "high_20d": 256.88,
         "raw_regime": "S0",
-        "regime_confirmed": false
+        "regime_confirmed": false,
+        "open": 231.83
       },
       {
         "name": "金钼股份",
@@ -22203,7 +22324,8 @@
         "low_10d": 15.36,
         "high_20d": 16.68,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 15.98
       },
       {
         "name": "洛阳钼业",
@@ -22277,7 +22399,8 @@
         "low_10d": 12.08,
         "high_20d": 12.85,
         "raw_regime": "S2",
-        "regime_confirmed": false
+        "regime_confirmed": false,
+        "open": 12.44
       },
       {
         "name": "江丰电子",
@@ -22351,7 +22474,8 @@
         "low_10d": 214.0,
         "high_20d": 256.88,
         "raw_regime": "S0",
-        "regime_confirmed": false
+        "regime_confirmed": false,
+        "open": 231.83
       },
       {
         "name": "东方钽业",
@@ -22425,7 +22549,8 @@
         "low_10d": 33.6,
         "high_20d": 38.93,
         "raw_regime": "S2",
-        "regime_confirmed": false
+        "regime_confirmed": false,
+        "open": 35.45
       },
       {
         "name": "中矿资源",
@@ -22499,7 +22624,8 @@
         "low_10d": 31.01,
         "high_20d": 34.28,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 33.88
       },
       {
         "name": "江丰电子",
@@ -22573,7 +22699,8 @@
         "low_10d": 214.0,
         "high_20d": 256.88,
         "raw_regime": "S0",
-        "regime_confirmed": false
+        "regime_confirmed": false,
+        "open": 231.83
       },
       {
         "name": "有研新材",
@@ -22647,7 +22774,8 @@
         "low_10d": 39.82,
         "high_20d": 48.0,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 42.0
       },
       {
         "name": "三祥新材",
@@ -22721,7 +22849,8 @@
         "low_10d": 26.07,
         "high_20d": 30.7,
         "raw_regime": "S2",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 30.5
       },
       {
         "name": "东方锆业",
@@ -22795,7 +22924,8 @@
         "low_10d": 11.13,
         "high_20d": 12.58,
         "raw_regime": "S1",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 11.9
       },
       {
         "name": "有研新材",
@@ -22869,7 +22999,8 @@
         "low_10d": 39.82,
         "high_20d": 48.0,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 42.0
       },
       {
         "name": "阿石创",
@@ -22943,7 +23074,8 @@
         "low_10d": 35.01,
         "high_20d": 40.45,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 38.12
       },
       {
         "name": "有研新材",
@@ -23017,7 +23149,8 @@
         "low_10d": 39.82,
         "high_20d": 48.0,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 42.0
       },
       {
         "name": "阿石创",
@@ -23091,7 +23224,8 @@
         "low_10d": 35.01,
         "high_20d": 40.45,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 38.12
       },
       {
         "name": "光智科技",
@@ -23165,7 +23299,8 @@
         "low_10d": 147.55,
         "high_20d": 191.99,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 168.0
       },
       {
         "name": "安集科技",
@@ -23239,7 +23374,8 @@
         "low_10d": 225.01,
         "high_20d": 272.0,
         "raw_regime": "S3",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 245.0
       },
       {
         "name": "鼎龙股份",
@@ -23313,7 +23449,8 @@
         "low_10d": 60.88,
         "high_20d": 70.88,
         "raw_regime": "S0",
-        "regime_confirmed": false
+        "regime_confirmed": false,
+        "open": 64.5
       },
       {
         "name": "北方稀土",
@@ -23387,7 +23524,8 @@
         "low_10d": 32.74,
         "high_20d": 36.98,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 33.38
       },
       {
         "name": "盛和资源",
@@ -23461,7 +23599,8 @@
         "low_10d": 13.82,
         "high_20d": 16.77,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 14.25
       },
       {
         "name": "兴业银锡",
@@ -23535,7 +23674,8 @@
         "low_10d": 20.23,
         "high_20d": 22.8,
         "raw_regime": "S2",
-        "regime_confirmed": false
+        "regime_confirmed": false,
+        "open": 21.74
       },
       {
         "name": "盛达资源",
@@ -23609,7 +23749,8 @@
         "low_10d": 25.19,
         "high_20d": 29.36,
         "raw_regime": "S2",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 27.65
       },
       {
         "name": "湖南黄金",
@@ -23683,7 +23824,8 @@
         "low_10d": 17.18,
         "high_20d": 18.7,
         "raw_regime": "S2",
-        "regime_confirmed": false
+        "regime_confirmed": false,
+        "open": 18.09
       },
       {
         "name": "帝科股份",
@@ -23757,7 +23899,8 @@
         "low_10d": 36.12,
         "high_20d": 42.98,
         "raw_regime": "S0",
-        "regime_confirmed": true
+        "regime_confirmed": true,
+        "open": 38.29
       }
     ],
     "etfs": [

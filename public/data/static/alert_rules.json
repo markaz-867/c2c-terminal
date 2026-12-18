@@ -1,8 +1,8 @@
 {
   "_meta": {
-    "version": "3.4",
+    "version": "3.5.1",
     "updated_at": "2026-12-17",
-    "note": "C2C 3.4 主升回踩买点池、独立大盘闸门与相关性去重规则"
+    "note": "C2C 3.5.1 洁净口径：催化确定性门禁、停牌防雷、次日开盘零前视成交"
   },
   "market_gate": {
     "s0_ratio_defensive": 0.70,
@@ -60,9 +60,11 @@
       "min_cap_yi": 80,
       "exclude_losses": true,
       "min_score": 58,
-      "max_bias_ma20_z": 1.6,
+      "allowed_regimes": ["S3", "S4"],
+      "max_bias_ma20_z": 1.2,
       "catalyst_window_days": 10,
-      "min_sector_car_pct": 0.0
+      "use_car_gate": false,
+      "min_sector_car_pct": null
     }
   }
 }

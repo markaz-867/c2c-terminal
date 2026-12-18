@@ -1,6 +1,7 @@
 {
   "asof_date": "2026-12-17",
   "is_intraday": false,
+  "entry_price_basis": "next_open",
   "market_gate": {
     "mode": "cautious",
     "label": "⚡ 谨慎半仓 0.6×",
@@ -8,37 +9,14 @@
     "s0_count": 7,
     "total_sectors": 15,
     "s0_ratio": 0.4667,
+    "stock_s0_count": 81,
+    "stock_total": 116,
+    "stock_s0_ratio": 0.6983,
     "gross_cap": 0.6,
     "ma60_up_cnt": 0,
     "ma20_up_cnt": 3
   },
-  "new_alerts": [
-    {
-      "code": "688981",
-      "name": "中芯国际",
-      "sector": "国产AI芯片",
-      "sector_regime": "S1",
-      "track_tier": "core",
-      "primary_pool": "trend_pullback",
-      "matched_pools": [
-        "trend_pullback"
-      ],
-      "score": 50.55,
-      "tp_score": 77.0,
-      "engine_bucket": "domestic",
-      "regime": "S3",
-      "last": 119.25,
-      "chg_pct": -0.39,
-      "avg_amount_20d_yi": 67.2501,
-      "stop_price": 114.632,
-      "invalidation": "跌破 MA60（114.63）或跌破20日高回撤2.5×ATR（124.93）（任一触发即失效）",
-      "atr14_pct": 4.3,
-      "trigger_reasons": [
-        "S3 主升回踩，V3.4 评分 77.0，MA20乖离Z -1.23"
-      ],
-      "suggested_weight_pct": 20.0
-    }
-  ],
+  "new_alerts": [],
   "corr_deduped": [],
   "invalidated_today": [],
   "tracking_watchlist": [
@@ -67,8 +45,11 @@
         "S1 深跌回撤 -56.69%",
         "现价距近10日低点 4.30%"
       ],
+      "fill_price": 11.55,
+      "fill_date": "2026-12-15",
+      "fill_status": "filled_next_open",
       "current_price": 11.83,
-      "current_ret_pct": 1.72,
+      "current_ret_pct": 2.42,
       "days_held": 3,
       "suggested_min_hold_days": 15,
       "current_regime": "S1"
@@ -198,6 +179,41 @@
       "days_held": 0,
       "suggested_min_hold_days": 15,
       "current_regime": "S2"
+    },
+    {
+      "atr14_pct": 4.3,
+      "avg_amount_20d_yi": 67.2501,
+      "chg_pct": -0.39,
+      "code": "688981",
+      "date": "2026-12-17",
+      "engine_bucket": "domestic",
+      "entry_price": 119.25,
+      "entry_regime": "S3",
+      "entry_stop_price": 114.632,
+      "event": "new_alert",
+      "invalidation": "跌破 MA60（114.63）或跌破20日高回撤2.5×ATR（124.93）（任一触发即失效）",
+      "last": 119.25,
+      "matched_pools": [
+        "trend_pullback"
+      ],
+      "name": "中芯国际",
+      "primary_pool": "trend_pullback",
+      "regime": "S3",
+      "score": 50.55,
+      "sector": "国产AI芯片",
+      "sector_regime": "S1",
+      "stop_price": 114.632,
+      "suggested_weight_pct": 20.0,
+      "tp_score": 77.0,
+      "track_tier": "core",
+      "trigger_reasons": [
+        "S3 主升回踩，V3.4 评分 77.0，MA20乖离Z -1.23"
+      ],
+      "current_price": 119.25,
+      "current_ret_pct": 0.0,
+      "days_held": 0,
+      "suggested_min_hold_days": 15,
+      "current_regime": "S3"
     }
   ],
   "disclaimer": "量化观察候选，不构成投资建议",
