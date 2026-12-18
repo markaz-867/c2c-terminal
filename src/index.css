@@ -56,38 +56,49 @@ body {
 .text-down { color: var(--down) !important; }
 .text-flat { color: var(--ink-2) !important; }
 
-.card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
-}
-.divider { border-color: var(--line); }
-.section-anchor { scroll-margin-top: 118px; }
+@layer components {
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+  }
+  .divider { border-color: var(--line); }
+  .section-anchor { scroll-margin-top: 118px; }
 
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 7px;
-  border-radius: 5px;
-  font-size: 11px;
-  line-height: 18px;
-  border: 1px solid var(--line);
-  background: var(--surface-2);
-  color: var(--ink-2);
-  white-space: nowrap;
-}
-.chip-c { color: var(--accent); border-color: var(--accent); }
-.chip-s { color: var(--purple); border-color: var(--purple); }
-.chip-l { color: var(--amber); border-color: var(--amber); }
-.chip-na { color: var(--ink-3); font-style: italic; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 11px;
+    line-height: 18px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink-2);
+    white-space: nowrap;
+    transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+  }
+  button.chip { cursor: pointer; }
+  button.chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip-active {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .chip-c { color: var(--accent); border-color: var(--accent); }
+  .chip-s { color: var(--purple); border-color: var(--purple); }
+  .chip-l { color: var(--amber); border-color: var(--amber); }
+  .chip-na { color: var(--ink-3); font-style: italic; }
 
-.matrix-cell { border: 1px solid var(--line); background: var(--surface-2); }
-.matrix-green { border-left: 3px solid var(--down); }
-.matrix-amber { border-left: 3px solid var(--amber); }
-.matrix-red { border-left: 3px solid var(--up); }
-.matrix-gray { border-left: 3px solid var(--ink-3); opacity: .8; }
+  .matrix-cell { border: 1px solid var(--line); background: var(--surface-2); }
+  .matrix-green { border-left: 3px solid var(--down); }
+  .matrix-amber { border-left: 3px solid var(--amber); }
+  .matrix-red { border-left: 3px solid var(--up); }
+  .matrix-gray { border-left: 3px solid var(--ink-3); opacity: .8; }
+}
 
 .databar-track {
   position: relative;
