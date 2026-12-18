@@ -1,0 +1,1851 @@
+{
+  "_meta": {
+    "experiment_id": "EXP-05",
+    "generated_at": "2026-12-18T04:02:16+00:00",
+    "description": "券商金工 5 大免费日频因子在 C2C 116 池 + 117 只未入选同行池的双池单因子消融证伪实验",
+    "freeze_date": "2026-09-04",
+    "execution_assumptions": "次日开盘成交(零前视) · T+1 · 涨跌停锁定 · 双边0.31%费率 · 20日调仓"
+  },
+  "c2c_116": {
+    "label": "C2C_116_Pool",
+    "stocks": 116,
+    "days": 735,
+    "ic_all": {
+      "amt_cv_20d": {
+        "label": "方正·20日成交稳定性(CV)",
+        "full": {
+          "days": 714,
+          "mean_ic": -0.0286,
+          "icir_ann": -3.05,
+          "t_nw_approx": -1.15,
+          "q5_minus_q1_pct": -0.69
+        },
+        "train": {
+          "days": 367,
+          "mean_ic": -0.0213,
+          "icir_ann": -2.75,
+          "t_nw_approx": -0.74,
+          "q5_minus_q1_pct": -0.51
+        },
+        "valid": {
+          "days": 184,
+          "mean_ic": -0.0823,
+          "icir_ann": -8.61,
+          "t_nw_approx": -1.65,
+          "q5_minus_q1_pct": -2.89
+        },
+        "oos": {
+          "days": 163,
+          "mean_ic": 0.0153,
+          "icir_ann": 1.36,
+          "t_nw_approx": 0.24,
+          "q5_minus_q1_pct": 1.4
+        },
+        "post_freeze": {
+          "days": 48,
+          "mean_ic": 0.0357,
+          "icir_ann": 2.43,
+          "t_nw_approx": 0.24,
+          "q5_minus_q1_pct": 3.53
+        }
+      },
+      "shrink_5_20": {
+        "label": "开源/方正·5/20日缩量回踩比",
+        "full": {
+          "days": 714,
+          "mean_ic": -0.04,
+          "icir_ann": -3.49,
+          "t_nw_approx": -1.31,
+          "q5_minus_q1_pct": -0.8
+        },
+        "train": {
+          "days": 367,
+          "mean_ic": -0.0365,
+          "icir_ann": -3.57,
+          "t_nw_approx": -0.96,
+          "q5_minus_q1_pct": -0.86
+        },
+        "valid": {
+          "days": 184,
+          "mean_ic": -0.0631,
+          "icir_ann": -5.86,
+          "t_nw_approx": -1.12,
+          "q5_minus_q1_pct": -2.33
+        },
+        "oos": {
+          "days": 163,
+          "mean_ic": -0.0217,
+          "icir_ann": -1.51,
+          "t_nw_approx": -0.27,
+          "q5_minus_q1_pct": 1.09
+        },
+        "post_freeze": {
+          "days": 48,
+          "mean_ic": -0.0296,
+          "icir_ann": -1.72,
+          "t_nw_approx": -0.17,
+          "q5_minus_q1_pct": -1.49
+        }
+      },
+      "corr_close_amt_20d": {
+        "label": "开源·20日价量相关性",
+        "full": {
+          "days": 714,
+          "mean_ic": -0.0276,
+          "icir_ann": -2.68,
+          "t_nw_approx": -1.01,
+          "q5_minus_q1_pct": 0.03
+        },
+        "train": {
+          "days": 367,
+          "mean_ic": -0.0324,
+          "icir_ann": -3.31,
+          "t_nw_approx": -0.89,
+          "q5_minus_q1_pct": -0.56
+        },
+        "valid": {
+          "days": 184,
+          "mean_ic": -0.0654,
+          "icir_ann": -8.32,
+          "t_nw_approx": -1.59,
+          "q5_minus_q1_pct": -1.76
+        },
+        "oos": {
+          "days": 163,
+          "mean_ic": 0.026,
+          "icir_ann": 2.05,
+          "t_nw_approx": 0.37,
+          "q5_minus_q1_pct": 3.37
+        },
+        "post_freeze": {
+          "days": 48,
+          "mean_ic": -0.0502,
+          "icir_ann": -6.14,
+          "t_nw_approx": -0.6,
+          "q5_minus_q1_pct": -1.0
+        }
+      },
+      "sector_crowd_pct": {
+        "label": "广发/兴业·赛道拥挤度分位",
+        "full": {
+          "days": 656,
+          "mean_ic": -0.0162,
+          "icir_ann": -1.01,
+          "t_nw_approx": -0.36,
+          "q5_minus_q1_pct": 0.37
+        },
+        "train": {
+          "days": 309,
+          "mean_ic": -0.0492,
+          "icir_ann": -3.6,
+          "t_nw_approx": -0.89,
+          "q5_minus_q1_pct": -1.98
+        },
+        "valid": {
+          "days": 184,
+          "mean_ic": 0.0424,
+          "icir_ann": 3.43,
+          "t_nw_approx": 0.66,
+          "q5_minus_q1_pct": 2.77
+        },
+        "oos": {
+          "days": 163,
+          "mean_ic": -0.02,
+          "icir_ann": -0.9,
+          "t_nw_approx": -0.16,
+          "q5_minus_q1_pct": 2.95
+        },
+        "post_freeze": {
+          "days": 48,
+          "mean_ic": -0.142,
+          "icir_ann": -12.1,
+          "t_nw_approx": -1.18,
+          "q5_minus_q1_pct": -5.68
+        }
+      },
+      "unfilled_gap_20d": {
+        "label": "天风/东北·放量跳空未补缺口(PEAD)",
+        "full": {
+          "active_days": 714,
+          "gap_avg_20d_pct": 2.91,
+          "non_gap_avg_20d_pct": 2.93,
+          "excess_pct": -0.01
+        },
+        "train": {
+          "active_days": 367,
+          "gap_avg_20d_pct": 1.11,
+          "non_gap_avg_20d_pct": 2.56,
+          "excess_pct": -1.45
+        },
+        "valid": {
+          "active_days": 184,
+          "gap_avg_20d_pct": 6.86,
+          "non_gap_avg_20d_pct": 6.52,
+          "excess_pct": 0.34
+        },
+        "oos": {
+          "active_days": 163,
+          "gap_avg_20d_pct": 2.51,
+          "non_gap_avg_20d_pct": -0.31,
+          "excess_pct": 2.82
+        }
+      }
+    },
+    "ic_s34": {
+      "amt_cv_20d": {
+        "label": "方正·20日成交稳定性(CV)",
+        "full": {
+          "days": 665,
+          "mean_ic": -0.013,
+          "icir_ann": -0.9,
+          "t_nw_approx": -0.33,
+          "q5_minus_q1_pct": 0.13
+        },
+        "train": {
+          "days": 333,
+          "mean_ic": 0.0087,
+          "icir_ann": 0.6,
+          "t_nw_approx": 0.15,
+          "q5_minus_q1_pct": 0.12
+        },
+        "valid": {
+          "days": 184,
+          "mean_ic": -0.1178,
+          "icir_ann": -10.27,
+          "t_nw_approx": -1.96,
+          "q5_minus_q1_pct": -4.2
+        },
+        "oos": {
+          "days": 148,
+          "mean_ic": 0.0687,
+          "icir_ann": 4.65,
+          "t_nw_approx": 0.8,
+          "q5_minus_q1_pct": 5.54
+        },
+        "post_freeze": {
+          "days": 33,
+          "mean_ic": 0.1746,
+          "icir_ann": 11.7,
+          "t_nw_approx": 0.95,
+          "q5_minus_q1_pct": 9.9
+        }
+      },
+      "shrink_5_20": {
+        "label": "开源/方正·5/20日缩量回踩比",
+        "full": {
+          "days": 665,
+          "mean_ic": -0.0578,
+          "icir_ann": -4.11,
+          "t_nw_approx": -1.49,
+          "q5_minus_q1_pct": -2.28
+        },
+        "train": {
+          "days": 333,
+          "mean_ic": -0.0352,
+          "icir_ann": -2.4,
+          "t_nw_approx": -0.62,
+          "q5_minus_q1_pct": -1.32
+        },
+        "valid": {
+          "days": 184,
+          "mean_ic": -0.0873,
+          "icir_ann": -7.15,
+          "t_nw_approx": -1.37,
+          "q5_minus_q1_pct": -4.4
+        },
+        "oos": {
+          "days": 148,
+          "mean_ic": -0.072,
+          "icir_ann": -4.96,
+          "t_nw_approx": -0.85,
+          "q5_minus_q1_pct": -1.82
+        },
+        "post_freeze": {
+          "days": 33,
+          "mean_ic": -0.081,
+          "icir_ann": -4.73,
+          "t_nw_approx": -0.38,
+          "q5_minus_q1_pct": -2.56
+        }
+      },
+      "corr_close_amt_20d": {
+        "label": "开源·20日价量相关性",
+        "full": {
+          "days": 665,
+          "mean_ic": -0.0382,
+          "icir_ann": -2.58,
+          "t_nw_approx": -0.94,
+          "q5_minus_q1_pct": -1.08
+        },
+        "train": {
+          "days": 333,
+          "mean_ic": -0.0065,
+          "icir_ann": -0.41,
+          "t_nw_approx": -0.1,
+          "q5_minus_q1_pct": -0.98
+        },
+        "valid": {
+          "days": 184,
+          "mean_ic": -0.1158,
+          "icir_ann": -10.79,
+          "t_nw_approx": -2.06,
+          "q5_minus_q1_pct": -3.71
+        },
+        "oos": {
+          "days": 148,
+          "mean_ic": -0.0131,
+          "icir_ann": -0.84,
+          "t_nw_approx": -0.14,
+          "q5_minus_q1_pct": 1.95
+        },
+        "post_freeze": {
+          "days": 33,
+          "mean_ic": 0.0012,
+          "icir_ann": 0.06,
+          "t_nw_approx": 0.0,
+          "q5_minus_q1_pct": 4.38
+        }
+      },
+      "sector_crowd_pct": {
+        "label": "广发/兴业·赛道拥挤度分位",
+        "full": {
+          "days": 623,
+          "mean_ic": -0.0408,
+          "icir_ann": -2.52,
+          "t_nw_approx": -0.89,
+          "q5_minus_q1_pct": -1.54
+        },
+        "train": {
+          "days": 291,
+          "mean_ic": -0.0347,
+          "icir_ann": -2.23,
+          "t_nw_approx": -0.54,
+          "q5_minus_q1_pct": -3.06
+        },
+        "valid": {
+          "days": 184,
+          "mean_ic": -0.0262,
+          "icir_ann": -1.79,
+          "t_nw_approx": -0.34,
+          "q5_minus_q1_pct": 0.1
+        },
+        "oos": {
+          "days": 148,
+          "mean_ic": -0.0709,
+          "icir_ann": -3.77,
+          "t_nw_approx": -0.65,
+          "q5_minus_q1_pct": -0.15
+        },
+        "post_freeze": {
+          "days": 33,
+          "mean_ic": -0.1238,
+          "icir_ann": -5.39,
+          "t_nw_approx": -0.44,
+          "q5_minus_q1_pct": -3.38
+        }
+      },
+      "unfilled_gap_20d": {
+        "label": "天风/东北·放量跳空未补缺口(PEAD)",
+        "full": {
+          "active_days": 689,
+          "gap_avg_20d_pct": 4.53,
+          "non_gap_avg_20d_pct": 3.41,
+          "excess_pct": 1.12
+        },
+        "train": {
+          "active_days": 344,
+          "gap_avg_20d_pct": 1.68,
+          "non_gap_avg_20d_pct": 1.42,
+          "excess_pct": 0.26
+        },
+        "valid": {
+          "active_days": 184,
+          "gap_avg_20d_pct": 7.64,
+          "non_gap_avg_20d_pct": 7.54,
+          "excess_pct": 0.11
+        },
+        "oos": {
+          "active_days": 161,
+          "gap_avg_20d_pct": 7.08,
+          "non_gap_avg_20d_pct": 2.97,
+          "excess_pct": 4.11
+        }
+      }
+    },
+    "backtests": {
+      "Baseline_V3.4_TP": {
+        "turnover_ann": 15.17,
+        "total_trades": 454,
+        "full": {
+          "days": 735,
+          "total_ret_pct": 239.58,
+          "cagr_pct": 52.15,
+          "vol_ann_pct": 32.29,
+          "sharpe": 1.62,
+          "max_dd_pct": -37.6,
+          "calmar": 1.39,
+          "excess_cagr_vs_csi300_pct": 46.48,
+          "ir_vs_csi300": 1.59,
+          "excess_cagr_vs_pool_pct": 20.65,
+          "ir_vs_pool": 0.49
+        },
+        "train": {
+          "days": 367,
+          "total_ret_pct": 12.4,
+          "cagr_pct": 8.38,
+          "vol_ann_pct": 26.04,
+          "sharpe": 0.32,
+          "max_dd_pct": -20.44,
+          "calmar": 0.41,
+          "excess_cagr_vs_csi300_pct": -1.02,
+          "ir_vs_csi300": 0.03,
+          "excess_cagr_vs_pool_pct": -12.79,
+          "ir_vs_pool": -0.59
+        },
+        "valid": {
+          "days": 184,
+          "total_ret_pct": 134.37,
+          "cagr_pct": 223.13,
+          "vol_ann_pct": 32.25,
+          "sharpe": 6.92,
+          "max_dd_pct": -14.47,
+          "calmar": 15.42,
+          "excess_cagr_vs_csi300_pct": 196.92,
+          "ir_vs_csi300": 3.87,
+          "excess_cagr_vs_pool_pct": 99.81,
+          "ir_vs_pool": 1.88
+        },
+        "oos": {
+          "days": 184,
+          "total_ret_pct": 30.74,
+          "cagr_pct": 44.64,
+          "vol_ann_pct": 42.0,
+          "sharpe": 1.06,
+          "max_dd_pct": -37.6,
+          "calmar": 1.19,
+          "excess_cagr_vs_csi300_pct": 61.54,
+          "ir_vs_csi300": 1.92,
+          "excess_cagr_vs_pool_pct": 49.95,
+          "ir_vs_pool": 1.18
+        },
+        "post_freeze": {
+          "days": 69,
+          "total_ret_pct": -7.6,
+          "cagr_pct": -25.38,
+          "vol_ann_pct": 12.92,
+          "sharpe": -1.96,
+          "max_dd_pct": -10.47,
+          "calmar": -2.42,
+          "excess_cagr_vs_csi300_pct": 12.91,
+          "ir_vs_csi300": 1.25,
+          "excess_cagr_vs_pool_pct": 31.15,
+          "ir_vs_pool": 1.04
+        }
+      },
+      "JGG1_Crowd_Filter_S4": {
+        "turnover_ann": 15.17,
+        "total_trades": 454,
+        "full": {
+          "days": 735,
+          "total_ret_pct": 234.2,
+          "cagr_pct": 51.32,
+          "vol_ann_pct": 32.22,
+          "sharpe": 1.59,
+          "max_dd_pct": -35.5,
+          "calmar": 1.45,
+          "excess_cagr_vs_csi300_pct": 45.65,
+          "ir_vs_csi300": 1.56,
+          "excess_cagr_vs_pool_pct": 19.82,
+          "ir_vs_pool": 0.47
+        },
+        "train": {
+          "days": 367,
+          "total_ret_pct": 11.34,
+          "cagr_pct": 7.68,
+          "vol_ann_pct": 26.2,
+          "sharpe": 0.29,
+          "max_dd_pct": -20.44,
+          "calmar": 0.38,
+          "excess_cagr_vs_csi300_pct": -1.73,
+          "ir_vs_csi300": -0.0,
+          "excess_cagr_vs_pool_pct": -13.49,
+          "ir_vs_pool": -0.62
+        },
+        "valid": {
+          "days": 184,
+          "total_ret_pct": 125.29,
+          "cagr_pct": 206.02,
+          "vol_ann_pct": 31.48,
+          "sharpe": 6.54,
+          "max_dd_pct": -14.4,
+          "calmar": 14.3,
+          "excess_cagr_vs_csi300_pct": 179.81,
+          "ir_vs_csi300": 3.74,
+          "excess_cagr_vs_pool_pct": 82.7,
+          "ir_vs_pool": 1.65
+        },
+        "oos": {
+          "days": 184,
+          "total_ret_pct": 35.14,
+          "cagr_pct": 51.39,
+          "vol_ann_pct": 42.2,
+          "sharpe": 1.22,
+          "max_dd_pct": -35.5,
+          "calmar": 1.45,
+          "excess_cagr_vs_csi300_pct": 68.29,
+          "ir_vs_csi300": 2.04,
+          "excess_cagr_vs_pool_pct": 56.69,
+          "ir_vs_pool": 1.3
+        },
+        "post_freeze": {
+          "days": 69,
+          "total_ret_pct": -7.6,
+          "cagr_pct": -25.38,
+          "vol_ann_pct": 12.92,
+          "sharpe": -1.96,
+          "max_dd_pct": -10.47,
+          "calmar": -2.42,
+          "excess_cagr_vs_csi300_pct": 12.91,
+          "ir_vs_csi300": 1.25,
+          "excess_cagr_vs_pool_pct": 31.15,
+          "ir_vs_pool": 1.04
+        }
+      },
+      "JGG1b_Crowd_Halve_S4": {
+        "turnover_ann": 15.05,
+        "total_trades": 454,
+        "full": {
+          "days": 735,
+          "total_ret_pct": 233.75,
+          "cagr_pct": 51.25,
+          "vol_ann_pct": 32.08,
+          "sharpe": 1.6,
+          "max_dd_pct": -37.6,
+          "calmar": 1.36,
+          "excess_cagr_vs_csi300_pct": 45.58,
+          "ir_vs_csi300": 1.57,
+          "excess_cagr_vs_pool_pct": 19.75,
+          "ir_vs_pool": 0.46
+        },
+        "train": {
+          "days": 367,
+          "total_ret_pct": 12.98,
+          "cagr_pct": 8.77,
+          "vol_ann_pct": 26.03,
+          "sharpe": 0.34,
+          "max_dd_pct": -20.44,
+          "calmar": 0.43,
+          "excess_cagr_vs_csi300_pct": -0.64,
+          "ir_vs_csi300": 0.04,
+          "excess_cagr_vs_pool_pct": -12.4,
+          "ir_vs_pool": -0.58
+        },
+        "valid": {
+          "days": 184,
+          "total_ret_pct": 129.09,
+          "cagr_pct": 213.14,
+          "vol_ann_pct": 31.47,
+          "sharpe": 6.77,
+          "max_dd_pct": -14.47,
+          "calmar": 14.73,
+          "excess_cagr_vs_csi300_pct": 186.93,
+          "ir_vs_csi300": 3.86,
+          "excess_cagr_vs_pool_pct": 89.83,
+          "ir_vs_pool": 1.75
+        },
+        "oos": {
+          "days": 184,
+          "total_ret_pct": 30.74,
+          "cagr_pct": 44.64,
+          "vol_ann_pct": 42.0,
+          "sharpe": 1.06,
+          "max_dd_pct": -37.6,
+          "calmar": 1.19,
+          "excess_cagr_vs_csi300_pct": 61.54,
+          "ir_vs_csi300": 1.92,
+          "excess_cagr_vs_pool_pct": 49.95,
+          "ir_vs_pool": 1.18
+        },
+        "post_freeze": {
+          "days": 69,
+          "total_ret_pct": -7.6,
+          "cagr_pct": -25.38,
+          "vol_ann_pct": 12.92,
+          "sharpe": -1.96,
+          "max_dd_pct": -10.47,
+          "calmar": -2.42,
+          "excess_cagr_vs_csi300_pct": 12.91,
+          "ir_vs_csi300": 1.25,
+          "excess_cagr_vs_pool_pct": 31.15,
+          "ir_vs_pool": 1.04
+        }
+      },
+      "JGG2a_AmtCV_Stability": {
+        "turnover_ann": 15.25,
+        "total_trades": 460,
+        "full": {
+          "days": 735,
+          "total_ret_pct": 212.98,
+          "cagr_pct": 47.95,
+          "vol_ann_pct": 32.85,
+          "sharpe": 1.46,
+          "max_dd_pct": -38.04,
+          "calmar": 1.26,
+          "excess_cagr_vs_csi300_pct": 42.28,
+          "ir_vs_csi300": 1.46,
+          "excess_cagr_vs_pool_pct": 16.45,
+          "ir_vs_pool": 0.38
+        },
+        "train": {
+          "days": 367,
+          "total_ret_pct": 9.64,
+          "cagr_pct": 6.54,
+          "vol_ann_pct": 25.22,
+          "sharpe": 0.26,
+          "max_dd_pct": -19.8,
+          "calmar": 0.33,
+          "excess_cagr_vs_csi300_pct": -2.87,
+          "ir_vs_csi300": -0.07,
+          "excess_cagr_vs_pool_pct": -14.63,
+          "ir_vs_pool": -0.66
+        },
+        "valid": {
+          "days": 184,
+          "total_ret_pct": 119.27,
+          "cagr_pct": 194.81,
+          "vol_ann_pct": 33.05,
+          "sharpe": 5.89,
+          "max_dd_pct": -14.44,
+          "calmar": 13.49,
+          "excess_cagr_vs_csi300_pct": 168.59,
+          "ir_vs_csi300": 3.53,
+          "excess_cagr_vs_pool_pct": 71.49,
+          "ir_vs_pool": 1.43
+        },
+        "oos": {
+          "days": 184,
+          "total_ret_pct": 32.08,
+          "cagr_pct": 46.68,
+          "vol_ann_pct": 44.12,
+          "sharpe": 1.06,
+          "max_dd_pct": -38.04,
+          "calmar": 1.23,
+          "excess_cagr_vs_csi300_pct": 63.58,
+          "ir_vs_csi300": 1.87,
+          "excess_cagr_vs_pool_pct": 51.99,
+          "ir_vs_pool": 1.2
+        },
+        "post_freeze": {
+          "days": 69,
+          "total_ret_pct": -7.6,
+          "cagr_pct": -25.38,
+          "vol_ann_pct": 12.92,
+          "sharpe": -1.96,
+          "max_dd_pct": -10.47,
+          "calmar": -2.42,
+          "excess_cagr_vs_csi300_pct": 12.91,
+          "ir_vs_csi300": 1.25,
+          "excess_cagr_vs_pool_pct": 31.15,
+          "ir_vs_pool": 1.04
+        }
+      },
+      "JGG2b_Shrink_Pullback": {
+        "turnover_ann": 15.28,
+        "total_trades": 458,
+        "full": {
+          "days": 735,
+          "total_ret_pct": 224.59,
+          "cagr_pct": 49.81,
+          "vol_ann_pct": 32.82,
+          "sharpe": 1.52,
+          "max_dd_pct": -38.53,
+          "calmar": 1.29,
+          "excess_cagr_vs_csi300_pct": 44.14,
+          "ir_vs_csi300": 1.5,
+          "excess_cagr_vs_pool_pct": 18.31,
+          "ir_vs_pool": 0.43
+        },
+        "train": {
+          "days": 367,
+          "total_ret_pct": 2.75,
+          "cagr_pct": 1.88,
+          "vol_ann_pct": 25.82,
+          "sharpe": 0.07,
+          "max_dd_pct": -23.96,
+          "calmar": 0.08,
+          "excess_cagr_vs_csi300_pct": -7.52,
+          "ir_vs_csi300": -0.28,
+          "excess_cagr_vs_pool_pct": -19.29,
+          "ir_vs_pool": -0.84
+        },
+        "valid": {
+          "days": 184,
+          "total_ret_pct": 148.64,
+          "cagr_pct": 250.52,
+          "vol_ann_pct": 33.03,
+          "sharpe": 7.59,
+          "max_dd_pct": -13.71,
+          "calmar": 18.27,
+          "excess_cagr_vs_csi300_pct": 224.31,
+          "ir_vs_csi300": 4.12,
+          "excess_cagr_vs_pool_pct": 127.2,
+          "ir_vs_pool": 2.21
+        },
+        "oos": {
+          "days": 184,
+          "total_ret_pct": 29.16,
+          "cagr_pct": 42.25,
+          "vol_ann_pct": 43.19,
+          "sharpe": 0.98,
+          "max_dd_pct": -38.53,
+          "calmar": 1.1,
+          "excess_cagr_vs_csi300_pct": 59.15,
+          "ir_vs_csi300": 1.81,
+          "excess_cagr_vs_pool_pct": 47.55,
+          "ir_vs_pool": 1.11
+        },
+        "post_freeze": {
+          "days": 69,
+          "total_ret_pct": -7.6,
+          "cagr_pct": -25.38,
+          "vol_ann_pct": 12.92,
+          "sharpe": -1.96,
+          "max_dd_pct": -10.47,
+          "calmar": -2.42,
+          "excess_cagr_vs_csi300_pct": 12.91,
+          "ir_vs_csi300": 1.25,
+          "excess_cagr_vs_pool_pct": 31.15,
+          "ir_vs_pool": 1.04
+        }
+      },
+      "JGG3_PriceVol_Corr": {
+        "turnover_ann": 15.53,
+        "total_trades": 465,
+        "full": {
+          "days": 735,
+          "total_ret_pct": 239.24,
+          "cagr_pct": 52.1,
+          "vol_ann_pct": 32.06,
+          "sharpe": 1.63,
+          "max_dd_pct": -38.06,
+          "calmar": 1.37,
+          "excess_cagr_vs_csi300_pct": 46.43,
+          "ir_vs_csi300": 1.59,
+          "excess_cagr_vs_pool_pct": 20.6,
+          "ir_vs_pool": 0.48
+        },
+        "train": {
+          "days": 367,
+          "total_ret_pct": 15.25,
+          "cagr_pct": 10.27,
+          "vol_ann_pct": 24.97,
+          "sharpe": 0.41,
+          "max_dd_pct": -21.09,
+          "calmar": 0.49,
+          "excess_cagr_vs_csi300_pct": 0.86,
+          "ir_vs_csi300": 0.1,
+          "excess_cagr_vs_pool_pct": -10.9,
+          "ir_vs_pool": -0.53
+        },
+        "valid": {
+          "days": 184,
+          "total_ret_pct": 129.35,
+          "cagr_pct": 213.64,
+          "vol_ann_pct": 31.33,
+          "sharpe": 6.82,
+          "max_dd_pct": -12.38,
+          "calmar": 17.25,
+          "excess_cagr_vs_csi300_pct": 187.42,
+          "ir_vs_csi300": 3.91,
+          "excess_cagr_vs_pool_pct": 90.32,
+          "ir_vs_pool": 1.72
+        },
+        "oos": {
+          "days": 184,
+          "total_ret_pct": 30.4,
+          "cagr_pct": 44.13,
+          "vol_ann_pct": 43.29,
+          "sharpe": 1.02,
+          "max_dd_pct": -38.06,
+          "calmar": 1.16,
+          "excess_cagr_vs_csi300_pct": 61.03,
+          "ir_vs_csi300": 1.86,
+          "excess_cagr_vs_pool_pct": 49.43,
+          "ir_vs_pool": 1.16
+        },
+        "post_freeze": {
+          "days": 69,
+          "total_ret_pct": -7.6,
+          "cagr_pct": -25.38,
+          "vol_ann_pct": 12.92,
+          "sharpe": -1.96,
+          "max_dd_pct": -10.47,
+          "calmar": -2.42,
+          "excess_cagr_vs_csi300_pct": 12.91,
+          "ir_vs_csi300": 1.25,
+          "excess_cagr_vs_pool_pct": 31.15,
+          "ir_vs_pool": 1.04
+        }
+      },
+      "JGG4_PEAD_Gap_Boost": {
+        "turnover_ann": 15.16,
+        "total_trades": 456,
+        "full": {
+          "days": 735,
+          "total_ret_pct": 201.16,
+          "cagr_pct": 46.01,
+          "vol_ann_pct": 32.93,
+          "sharpe": 1.4,
+          "max_dd_pct": -38.23,
+          "calmar": 1.2,
+          "excess_cagr_vs_csi300_pct": 40.34,
+          "ir_vs_csi300": 1.4,
+          "excess_cagr_vs_pool_pct": 14.51,
+          "ir_vs_pool": 0.34
+        },
+        "train": {
+          "days": 367,
+          "total_ret_pct": 5.78,
+          "cagr_pct": 3.95,
+          "vol_ann_pct": 26.55,
+          "sharpe": 0.15,
+          "max_dd_pct": -22.04,
+          "calmar": 0.18,
+          "excess_cagr_vs_csi300_pct": -5.46,
+          "ir_vs_csi300": -0.17,
+          "excess_cagr_vs_pool_pct": -17.22,
+          "ir_vs_pool": -0.76
+        },
+        "valid": {
+          "days": 184,
+          "total_ret_pct": 118.06,
+          "cagr_pct": 192.57,
+          "vol_ann_pct": 32.29,
+          "sharpe": 5.96,
+          "max_dd_pct": -14.29,
+          "calmar": 13.47,
+          "excess_cagr_vs_csi300_pct": 166.36,
+          "ir_vs_csi300": 3.54,
+          "excess_cagr_vs_pool_pct": 69.25,
+          "ir_vs_pool": 1.41
+        },
+        "oos": {
+          "days": 184,
+          "total_ret_pct": 32.43,
+          "cagr_pct": 47.23,
+          "vol_ann_pct": 43.34,
+          "sharpe": 1.09,
+          "max_dd_pct": -38.23,
+          "calmar": 1.24,
+          "excess_cagr_vs_csi300_pct": 64.13,
+          "ir_vs_csi300": 1.89,
+          "excess_cagr_vs_pool_pct": 52.54,
+          "ir_vs_pool": 1.2
+        },
+        "post_freeze": {
+          "days": 69,
+          "total_ret_pct": -7.6,
+          "cagr_pct": -25.38,
+          "vol_ann_pct": 12.92,
+          "sharpe": -1.96,
+          "max_dd_pct": -10.47,
+          "calmar": -2.42,
+          "excess_cagr_vs_csi300_pct": 12.91,
+          "ir_vs_csi300": 1.25,
+          "excess_cagr_vs_pool_pct": 31.15,
+          "ir_vs_pool": 1.04
+        }
+      },
+      "JGG5_TechStyle_VolGate": {
+        "turnover_ann": 15.17,
+        "total_trades": 454,
+        "full": {
+          "days": 735,
+          "total_ret_pct": 239.58,
+          "cagr_pct": 52.15,
+          "vol_ann_pct": 32.29,
+          "sharpe": 1.62,
+          "max_dd_pct": -37.6,
+          "calmar": 1.39,
+          "excess_cagr_vs_csi300_pct": 46.48,
+          "ir_vs_csi300": 1.59,
+          "excess_cagr_vs_pool_pct": 20.65,
+          "ir_vs_pool": 0.49
+        },
+        "train": {
+          "days": 367,
+          "total_ret_pct": 12.4,
+          "cagr_pct": 8.38,
+          "vol_ann_pct": 26.04,
+          "sharpe": 0.32,
+          "max_dd_pct": -20.44,
+          "calmar": 0.41,
+          "excess_cagr_vs_csi300_pct": -1.02,
+          "ir_vs_csi300": 0.03,
+          "excess_cagr_vs_pool_pct": -12.79,
+          "ir_vs_pool": -0.59
+        },
+        "valid": {
+          "days": 184,
+          "total_ret_pct": 134.37,
+          "cagr_pct": 223.13,
+          "vol_ann_pct": 32.25,
+          "sharpe": 6.92,
+          "max_dd_pct": -14.47,
+          "calmar": 15.42,
+          "excess_cagr_vs_csi300_pct": 196.92,
+          "ir_vs_csi300": 3.87,
+          "excess_cagr_vs_pool_pct": 99.81,
+          "ir_vs_pool": 1.88
+        },
+        "oos": {
+          "days": 184,
+          "total_ret_pct": 30.74,
+          "cagr_pct": 44.64,
+          "vol_ann_pct": 42.0,
+          "sharpe": 1.06,
+          "max_dd_pct": -37.6,
+          "calmar": 1.19,
+          "excess_cagr_vs_csi300_pct": 61.54,
+          "ir_vs_csi300": 1.92,
+          "excess_cagr_vs_pool_pct": 49.95,
+          "ir_vs_pool": 1.18
+        },
+        "post_freeze": {
+          "days": 69,
+          "total_ret_pct": -7.6,
+          "cagr_pct": -25.38,
+          "vol_ann_pct": 12.92,
+          "sharpe": -1.96,
+          "max_dd_pct": -10.47,
+          "calmar": -2.42,
+          "excess_cagr_vs_csi300_pct": 12.91,
+          "ir_vs_csi300": 1.25,
+          "excess_cagr_vs_pool_pct": 31.15,
+          "ir_vs_pool": 1.04
+        }
+      }
+    }
+  },
+  "control_117": {
+    "label": "Control_117_Peers",
+    "stocks": 117,
+    "days": 735,
+    "ic_all": {
+      "amt_cv_20d": {
+        "label": "方正·20日成交稳定性(CV)",
+        "full": {
+          "days": 714,
+          "mean_ic": -0.0214,
+          "icir_ann": -2.4,
+          "t_nw_approx": -0.91,
+          "q5_minus_q1_pct": 0.26
+        },
+        "train": {
+          "days": 367,
+          "mean_ic": -0.0337,
+          "icir_ann": -4.44,
+          "t_nw_approx": -1.2,
+          "q5_minus_q1_pct": -0.43
+        },
+        "valid": {
+          "days": 184,
+          "mean_ic": -0.0489,
+          "icir_ann": -6.77,
+          "t_nw_approx": -1.29,
+          "q5_minus_q1_pct": -0.24
+        },
+        "oos": {
+          "days": 163,
+          "mean_ic": 0.0374,
+          "icir_ann": 3.15,
+          "t_nw_approx": 0.57,
+          "q5_minus_q1_pct": 2.36
+        },
+        "post_freeze": {
+          "days": 48,
+          "mean_ic": 0.0713,
+          "icir_ann": 4.9,
+          "t_nw_approx": 0.48,
+          "q5_minus_q1_pct": 3.66
+        }
+      },
+      "shrink_5_20": {
+        "label": "开源/方正·5/20日缩量回踩比",
+        "full": {
+          "days": 714,
+          "mean_ic": -0.0198,
+          "icir_ann": -1.9,
+          "t_nw_approx": -0.72,
+          "q5_minus_q1_pct": 0.18
+        },
+        "train": {
+          "days": 367,
+          "mean_ic": -0.0253,
+          "icir_ann": -2.38,
+          "t_nw_approx": -0.64,
+          "q5_minus_q1_pct": -0.05
+        },
+        "valid": {
+          "days": 184,
+          "mean_ic": -0.0164,
+          "icir_ann": -1.7,
+          "t_nw_approx": -0.32,
+          "q5_minus_q1_pct": 1.46
+        },
+        "oos": {
+          "days": 163,
+          "mean_ic": -0.0113,
+          "icir_ann": -1.04,
+          "t_nw_approx": -0.19,
+          "q5_minus_q1_pct": -0.78
+        },
+        "post_freeze": {
+          "days": 48,
+          "mean_ic": -0.0429,
+          "icir_ann": -5.63,
+          "t_nw_approx": -0.55,
+          "q5_minus_q1_pct": -2.2
+        }
+      },
+      "corr_close_amt_20d": {
+        "label": "开源·20日价量相关性",
+        "full": {
+          "days": 714,
+          "mean_ic": -0.019,
+          "icir_ann": -2.08,
+          "t_nw_approx": -0.78,
+          "q5_minus_q1_pct": 0.49
+        },
+        "train": {
+          "days": 367,
+          "mean_ic": -0.0349,
+          "icir_ann": -3.87,
+          "t_nw_approx": -1.04,
+          "q5_minus_q1_pct": -0.22
+        },
+        "valid": {
+          "days": 184,
+          "mean_ic": -0.0181,
+          "icir_ann": -2.36,
+          "t_nw_approx": -0.45,
+          "q5_minus_q1_pct": 0.76
+        },
+        "oos": {
+          "days": 163,
+          "mean_ic": 0.0158,
+          "icir_ann": 1.51,
+          "t_nw_approx": 0.27,
+          "q5_minus_q1_pct": 1.8
+        },
+        "post_freeze": {
+          "days": 48,
+          "mean_ic": -0.1038,
+          "icir_ann": -19.09,
+          "t_nw_approx": -1.86,
+          "q5_minus_q1_pct": -3.68
+        }
+      },
+      "sector_crowd_pct": {
+        "label": "广发/兴业·赛道拥挤度分位",
+        "full": {
+          "days": 656,
+          "mean_ic": -0.0169,
+          "icir_ann": -1.89,
+          "t_nw_approx": -0.68,
+          "q5_minus_q1_pct": -0.37
+        },
+        "train": {
+          "days": 309,
+          "mean_ic": -0.0345,
+          "icir_ann": -3.72,
+          "t_nw_approx": -0.92,
+          "q5_minus_q1_pct": -1.35
+        },
+        "valid": {
+          "days": 184,
+          "mean_ic": 0.0054,
+          "icir_ann": 0.72,
+          "t_nw_approx": 0.14,
+          "q5_minus_q1_pct": 0.6
+        },
+        "oos": {
+          "days": 163,
+          "mean_ic": -0.0086,
+          "icir_ann": -0.92,
+          "t_nw_approx": -0.16,
+          "q5_minus_q1_pct": 0.76
+        },
+        "post_freeze": {
+          "days": 48,
+          "mean_ic": 0.057,
+          "icir_ann": 6.64,
+          "t_nw_approx": 0.65,
+          "q5_minus_q1_pct": 2.83
+        }
+      },
+      "unfilled_gap_20d": {
+        "label": "天风/东北·放量跳空未补缺口(PEAD)",
+        "full": {
+          "active_days": 692,
+          "gap_avg_20d_pct": 4.57,
+          "non_gap_avg_20d_pct": 3.51,
+          "excess_pct": 1.07
+        },
+        "train": {
+          "active_days": 351,
+          "gap_avg_20d_pct": 3.12,
+          "non_gap_avg_20d_pct": 2.41,
+          "excess_pct": 0.72
+        },
+        "valid": {
+          "active_days": 184,
+          "gap_avg_20d_pct": 9.24,
+          "non_gap_avg_20d_pct": 6.92,
+          "excess_pct": 2.31
+        },
+        "oos": {
+          "active_days": 157,
+          "gap_avg_20d_pct": 2.35,
+          "non_gap_avg_20d_pct": 1.95,
+          "excess_pct": 0.4
+        }
+      }
+    },
+    "ic_s34": {
+      "amt_cv_20d": {
+        "label": "方正·20日成交稳定性(CV)",
+        "full": {
+          "days": 657,
+          "mean_ic": 0.0146,
+          "icir_ann": 1.08,
+          "t_nw_approx": 0.39,
+          "q5_minus_q1_pct": 0.88
+        },
+        "train": {
+          "days": 332,
+          "mean_ic": 0.039,
+          "icir_ann": 3.01,
+          "t_nw_approx": 0.77,
+          "q5_minus_q1_pct": 1.39
+        },
+        "valid": {
+          "days": 184,
+          "mean_ic": -0.0653,
+          "icir_ann": -6.52,
+          "t_nw_approx": -1.24,
+          "q5_minus_q1_pct": -0.9
+        },
+        "oos": {
+          "days": 141,
+          "mean_ic": 0.0613,
+          "icir_ann": 3.73,
+          "t_nw_approx": 0.62,
+          "q5_minus_q1_pct": 2.01
+        },
+        "post_freeze": {
+          "days": 29,
+          "mean_ic": 0.326,
+          "icir_ann": 30.32,
+          "t_nw_approx": 2.3,
+          "q5_minus_q1_pct": 13.17
+        }
+      },
+      "shrink_5_20": {
+        "label": "开源/方正·5/20日缩量回踩比",
+        "full": {
+          "days": 657,
+          "mean_ic": -0.0303,
+          "icir_ann": -2.31,
+          "t_nw_approx": -0.83,
+          "q5_minus_q1_pct": 0.04
+        },
+        "train": {
+          "days": 332,
+          "mean_ic": -0.0436,
+          "icir_ann": -3.08,
+          "t_nw_approx": -0.79,
+          "q5_minus_q1_pct": 0.02
+        },
+        "valid": {
+          "days": 184,
+          "mean_ic": -0.0184,
+          "icir_ann": -1.78,
+          "t_nw_approx": -0.34,
+          "q5_minus_q1_pct": 1.84
+        },
+        "oos": {
+          "days": 141,
+          "mean_ic": -0.0143,
+          "icir_ann": -1.05,
+          "t_nw_approx": -0.18,
+          "q5_minus_q1_pct": -2.26
+        },
+        "post_freeze": {
+          "days": 29,
+          "mean_ic": -0.0222,
+          "icir_ann": -1.64,
+          "t_nw_approx": -0.12,
+          "q5_minus_q1_pct": 0.77
+        }
+      },
+      "corr_close_amt_20d": {
+        "label": "开源·20日价量相关性",
+        "full": {
+          "days": 657,
+          "mean_ic": -0.0133,
+          "icir_ann": -1.01,
+          "t_nw_approx": -0.36,
+          "q5_minus_q1_pct": -0.37
+        },
+        "train": {
+          "days": 332,
+          "mean_ic": -0.0066,
+          "icir_ann": -0.54,
+          "t_nw_approx": -0.14,
+          "q5_minus_q1_pct": -0.51
+        },
+        "valid": {
+          "days": 184,
+          "mean_ic": -0.0419,
+          "icir_ann": -4.18,
+          "t_nw_approx": -0.8,
+          "q5_minus_q1_pct": 0.11
+        },
+        "oos": {
+          "days": 141,
+          "mean_ic": 0.0086,
+          "icir_ann": 0.48,
+          "t_nw_approx": 0.08,
+          "q5_minus_q1_pct": -0.69
+        },
+        "post_freeze": {
+          "days": 29,
+          "mean_ic": 0.0163,
+          "icir_ann": 0.61,
+          "t_nw_approx": 0.05,
+          "q5_minus_q1_pct": 1.56
+        }
+      },
+      "sector_crowd_pct": {
+        "label": "广发/兴业·赛道拥挤度分位",
+        "full": {
+          "days": 622,
+          "mean_ic": -0.0178,
+          "icir_ann": -1.57,
+          "t_nw_approx": -0.55,
+          "q5_minus_q1_pct": -0.74
+        },
+        "train": {
+          "days": 297,
+          "mean_ic": -0.0109,
+          "icir_ann": -0.97,
+          "t_nw_approx": -0.23,
+          "q5_minus_q1_pct": -0.6
+        },
+        "valid": {
+          "days": 184,
+          "mean_ic": 0.0099,
+          "icir_ann": 1.22,
+          "t_nw_approx": 0.23,
+          "q5_minus_q1_pct": 0.75
+        },
+        "oos": {
+          "days": 141,
+          "mean_ic": -0.0683,
+          "icir_ann": -4.86,
+          "t_nw_approx": -0.81,
+          "q5_minus_q1_pct": -3.0
+        },
+        "post_freeze": {
+          "days": 29,
+          "mean_ic": -0.2277,
+          "icir_ann": -14.45,
+          "t_nw_approx": -1.1,
+          "q5_minus_q1_pct": -13.47
+        }
+      },
+      "unfilled_gap_20d": {
+        "label": "天风/东北·放量跳空未补缺口(PEAD)",
+        "full": {
+          "active_days": 652,
+          "gap_avg_20d_pct": 4.67,
+          "non_gap_avg_20d_pct": 3.68,
+          "excess_pct": 0.99
+        },
+        "train": {
+          "active_days": 321,
+          "gap_avg_20d_pct": 2.19,
+          "non_gap_avg_20d_pct": 1.7,
+          "excess_pct": 0.49
+        },
+        "valid": {
+          "active_days": 184,
+          "gap_avg_20d_pct": 9.19,
+          "non_gap_avg_20d_pct": 7.39,
+          "excess_pct": 1.79
+        },
+        "oos": {
+          "active_days": 147,
+          "gap_avg_20d_pct": 4.41,
+          "non_gap_avg_20d_pct": 3.35,
+          "excess_pct": 1.06
+        }
+      }
+    },
+    "backtests": {
+      "Baseline_V3.4_TP": {
+        "turnover_ann": 15.04,
+        "total_trades": 483,
+        "full": {
+          "days": 735,
+          "total_ret_pct": 89.57,
+          "cagr_pct": 24.56,
+          "vol_ann_pct": 31.86,
+          "sharpe": 0.77,
+          "max_dd_pct": -41.32,
+          "calmar": 0.59,
+          "excess_cagr_vs_csi300_pct": 18.88,
+          "ir_vs_csi300": 0.79,
+          "excess_cagr_vs_pool_pct": -15.81,
+          "ir_vs_pool": -0.56
+        },
+        "train": {
+          "days": 367,
+          "total_ret_pct": -1.4,
+          "cagr_pct": -0.97,
+          "vol_ann_pct": 26.47,
+          "sharpe": -0.04,
+          "max_dd_pct": -26.63,
+          "calmar": -0.04,
+          "excess_cagr_vs_csi300_pct": -10.37,
+          "ir_vs_csi300": -0.41,
+          "excess_cagr_vs_pool_pct": -21.59,
+          "ir_vs_pool": -0.91
+        },
+        "valid": {
+          "days": 184,
+          "total_ret_pct": 97.74,
+          "cagr_pct": 155.7,
+          "vol_ann_pct": 30.88,
+          "sharpe": 5.04,
+          "max_dd_pct": -11.4,
+          "calmar": 13.66,
+          "excess_cagr_vs_csi300_pct": 129.49,
+          "ir_vs_csi300": 3.06,
+          "excess_cagr_vs_pool_pct": 7.23,
+          "ir_vs_pool": 0.18
+        },
+        "oos": {
+          "days": 184,
+          "total_ret_pct": -3.19,
+          "cagr_pct": -4.37,
+          "vol_ann_pct": 41.23,
+          "sharpe": -0.11,
+          "max_dd_pct": -41.32,
+          "calmar": -0.11,
+          "excess_cagr_vs_csi300_pct": 12.53,
+          "ir_vs_csi300": 0.64,
+          "excess_cagr_vs_pool_pct": -14.73,
+          "ir_vs_pool": -0.55
+        },
+        "post_freeze": {
+          "days": 69,
+          "total_ret_pct": -6.66,
+          "cagr_pct": -22.53,
+          "vol_ann_pct": 16.75,
+          "sharpe": -1.35,
+          "max_dd_pct": -10.35,
+          "calmar": -2.18,
+          "excess_cagr_vs_csi300_pct": 15.76,
+          "ir_vs_csi300": 1.63,
+          "excess_cagr_vs_pool_pct": 32.92,
+          "ir_vs_pool": 1.03
+        }
+      },
+      "JGG1_Crowd_Filter_S4": {
+        "turnover_ann": 15.02,
+        "total_trades": 480,
+        "full": {
+          "days": 735,
+          "total_ret_pct": 88.5,
+          "cagr_pct": 24.31,
+          "vol_ann_pct": 32.2,
+          "sharpe": 0.76,
+          "max_dd_pct": -41.75,
+          "calmar": 0.58,
+          "excess_cagr_vs_csi300_pct": 18.64,
+          "ir_vs_csi300": 0.78,
+          "excess_cagr_vs_pool_pct": -16.05,
+          "ir_vs_pool": -0.56
+        },
+        "train": {
+          "days": 367,
+          "total_ret_pct": 0.38,
+          "cagr_pct": 0.26,
+          "vol_ann_pct": 26.83,
+          "sharpe": 0.01,
+          "max_dd_pct": -26.63,
+          "calmar": 0.01,
+          "excess_cagr_vs_csi300_pct": -9.15,
+          "ir_vs_csi300": -0.34,
+          "excess_cagr_vs_pool_pct": -20.36,
+          "ir_vs_pool": -0.86
+        },
+        "valid": {
+          "days": 184,
+          "total_ret_pct": 93.63,
+          "cagr_pct": 148.41,
+          "vol_ann_pct": 30.93,
+          "sharpe": 4.8,
+          "max_dd_pct": -11.4,
+          "calmar": 13.02,
+          "excess_cagr_vs_csi300_pct": 122.19,
+          "ir_vs_csi300": 2.93,
+          "excess_cagr_vs_pool_pct": -0.07,
+          "ir_vs_pool": 0.02
+        },
+        "oos": {
+          "days": 184,
+          "total_ret_pct": -3.7,
+          "cagr_pct": -5.05,
+          "vol_ann_pct": 41.83,
+          "sharpe": -0.12,
+          "max_dd_pct": -41.75,
+          "calmar": -0.12,
+          "excess_cagr_vs_csi300_pct": 11.85,
+          "ir_vs_csi300": 0.61,
+          "excess_cagr_vs_pool_pct": -15.42,
+          "ir_vs_pool": -0.57
+        },
+        "post_freeze": {
+          "days": 69,
+          "total_ret_pct": -6.12,
+          "cagr_pct": -20.88,
+          "vol_ann_pct": 20.57,
+          "sharpe": -1.01,
+          "max_dd_pct": -11.17,
+          "calmar": -1.87,
+          "excess_cagr_vs_csi300_pct": 17.42,
+          "ir_vs_csi300": 1.46,
+          "excess_cagr_vs_pool_pct": 34.57,
+          "ir_vs_pool": 1.09
+        }
+      },
+      "JGG1b_Crowd_Halve_S4": {
+        "turnover_ann": 14.85,
+        "total_trades": 483,
+        "full": {
+          "days": 735,
+          "total_ret_pct": 88.15,
+          "cagr_pct": 24.23,
+          "vol_ann_pct": 31.69,
+          "sharpe": 0.76,
+          "max_dd_pct": -41.32,
+          "calmar": 0.59,
+          "excess_cagr_vs_csi300_pct": 18.56,
+          "ir_vs_csi300": 0.78,
+          "excess_cagr_vs_pool_pct": -16.13,
+          "ir_vs_pool": -0.56
+        },
+        "train": {
+          "days": 367,
+          "total_ret_pct": -1.39,
+          "cagr_pct": -0.96,
+          "vol_ann_pct": 26.28,
+          "sharpe": -0.04,
+          "max_dd_pct": -26.63,
+          "calmar": -0.04,
+          "excess_cagr_vs_csi300_pct": -10.37,
+          "ir_vs_csi300": -0.41,
+          "excess_cagr_vs_pool_pct": -21.58,
+          "ir_vs_pool": -0.91
+        },
+        "valid": {
+          "days": 184,
+          "total_ret_pct": 96.47,
+          "cagr_pct": 153.45,
+          "vol_ann_pct": 30.83,
+          "sharpe": 4.98,
+          "max_dd_pct": -11.4,
+          "calmar": 13.46,
+          "excess_cagr_vs_csi300_pct": 127.24,
+          "ir_vs_csi300": 3.03,
+          "excess_cagr_vs_pool_pct": 4.98,
+          "ir_vs_pool": 0.13
+        },
+        "oos": {
+          "days": 184,
+          "total_ret_pct": -3.23,
+          "cagr_pct": -4.42,
+          "vol_ann_pct": 41.02,
+          "sharpe": -0.11,
+          "max_dd_pct": -41.32,
+          "calmar": -0.11,
+          "excess_cagr_vs_csi300_pct": 12.48,
+          "ir_vs_csi300": 0.63,
+          "excess_cagr_vs_pool_pct": -14.78,
+          "ir_vs_pool": -0.55
+        },
+        "post_freeze": {
+          "days": 69,
+          "total_ret_pct": -6.69,
+          "cagr_pct": -22.64,
+          "vol_ann_pct": 15.31,
+          "sharpe": -1.48,
+          "max_dd_pct": -10.32,
+          "calmar": -2.19,
+          "excess_cagr_vs_csi300_pct": 15.66,
+          "ir_vs_csi300": 1.65,
+          "excess_cagr_vs_pool_pct": 32.81,
+          "ir_vs_pool": 0.99
+        }
+      },
+      "JGG2a_AmtCV_Stability": {
+        "turnover_ann": 15.02,
+        "total_trades": 478,
+        "full": {
+          "days": 735,
+          "total_ret_pct": 87.83,
+          "cagr_pct": 24.16,
+          "vol_ann_pct": 33.85,
+          "sharpe": 0.71,
+          "max_dd_pct": -41.64,
+          "calmar": 0.58,
+          "excess_cagr_vs_csi300_pct": 18.49,
+          "ir_vs_csi300": 0.75,
+          "excess_cagr_vs_pool_pct": -16.21,
+          "ir_vs_pool": -0.53
+        },
+        "train": {
+          "days": 367,
+          "total_ret_pct": -3.19,
+          "cagr_pct": -2.21,
+          "vol_ann_pct": 27.38,
+          "sharpe": -0.08,
+          "max_dd_pct": -30.57,
+          "calmar": -0.07,
+          "excess_cagr_vs_csi300_pct": -11.62,
+          "ir_vs_csi300": -0.43,
+          "excess_cagr_vs_pool_pct": -22.83,
+          "ir_vs_pool": -0.93
+        },
+        "valid": {
+          "days": 184,
+          "total_ret_pct": 100.08,
+          "cagr_pct": 159.87,
+          "vol_ann_pct": 33.47,
+          "sharpe": 4.78,
+          "max_dd_pct": -12.91,
+          "calmar": 12.38,
+          "excess_cagr_vs_csi300_pct": 133.66,
+          "ir_vs_csi300": 2.89,
+          "excess_cagr_vs_pool_pct": 11.4,
+          "ir_vs_pool": 0.29
+        },
+        "oos": {
+          "days": 184,
+          "total_ret_pct": -3.57,
+          "cagr_pct": -4.88,
+          "vol_ann_pct": 44.3,
+          "sharpe": -0.11,
+          "max_dd_pct": -41.64,
+          "calmar": -0.12,
+          "excess_cagr_vs_csi300_pct": 12.02,
+          "ir_vs_csi300": 0.61,
+          "excess_cagr_vs_pool_pct": -15.25,
+          "ir_vs_pool": -0.52
+        },
+        "post_freeze": {
+          "days": 69,
+          "total_ret_pct": -8.06,
+          "cagr_pct": -26.75,
+          "vol_ann_pct": 16.43,
+          "sharpe": -1.63,
+          "max_dd_pct": -11.26,
+          "calmar": -2.38,
+          "excess_cagr_vs_csi300_pct": 11.54,
+          "ir_vs_csi300": 1.27,
+          "excess_cagr_vs_pool_pct": 28.7,
+          "ir_vs_pool": 0.9
+        }
+      },
+      "JGG2b_Shrink_Pullback": {
+        "turnover_ann": 15.52,
+        "total_trades": 491,
+        "full": {
+          "days": 735,
+          "total_ret_pct": 72.38,
+          "cagr_pct": 20.56,
+          "vol_ann_pct": 32.46,
+          "sharpe": 0.63,
+          "max_dd_pct": -40.5,
+          "calmar": 0.51,
+          "excess_cagr_vs_csi300_pct": 14.88,
+          "ir_vs_csi300": 0.66,
+          "excess_cagr_vs_pool_pct": -19.81,
+          "ir_vs_pool": -0.66
+        },
+        "train": {
+          "days": 367,
+          "total_ret_pct": -3.2,
+          "cagr_pct": -2.21,
+          "vol_ann_pct": 27.44,
+          "sharpe": -0.08,
+          "max_dd_pct": -27.92,
+          "calmar": -0.08,
+          "excess_cagr_vs_csi300_pct": -11.62,
+          "ir_vs_csi300": -0.44,
+          "excess_cagr_vs_pool_pct": -22.83,
+          "ir_vs_pool": -0.94
+        },
+        "valid": {
+          "days": 184,
+          "total_ret_pct": 71.05,
+          "cagr_pct": 109.43,
+          "vol_ann_pct": 30.99,
+          "sharpe": 3.53,
+          "max_dd_pct": -12.45,
+          "calmar": 8.79,
+          "excess_cagr_vs_csi300_pct": 83.21,
+          "ir_vs_csi300": 2.25,
+          "excess_cagr_vs_pool_pct": -39.05,
+          "ir_vs_pool": -0.84
+        },
+        "oos": {
+          "days": 184,
+          "total_ret_pct": 3.88,
+          "cagr_pct": 5.38,
+          "vol_ann_pct": 41.92,
+          "sharpe": 0.13,
+          "max_dd_pct": -40.5,
+          "calmar": 0.13,
+          "excess_cagr_vs_csi300_pct": 22.28,
+          "ir_vs_csi300": 0.93,
+          "excess_cagr_vs_pool_pct": -4.98,
+          "ir_vs_pool": -0.26
+        },
+        "post_freeze": {
+          "days": 69,
+          "total_ret_pct": -8.06,
+          "cagr_pct": -26.75,
+          "vol_ann_pct": 16.43,
+          "sharpe": -1.63,
+          "max_dd_pct": -11.26,
+          "calmar": -2.38,
+          "excess_cagr_vs_csi300_pct": 11.54,
+          "ir_vs_csi300": 1.27,
+          "excess_cagr_vs_pool_pct": 28.7,
+          "ir_vs_pool": 0.9
+        }
+      },
+      "JGG3_PriceVol_Corr": {
+        "turnover_ann": 15.19,
+        "total_trades": 487,
+        "full": {
+          "days": 735,
+          "total_ret_pct": 79.29,
+          "cagr_pct": 22.19,
+          "vol_ann_pct": 33.22,
+          "sharpe": 0.67,
+          "max_dd_pct": -41.91,
+          "calmar": 0.53,
+          "excess_cagr_vs_csi300_pct": 16.52,
+          "ir_vs_csi300": 0.7,
+          "excess_cagr_vs_pool_pct": -18.17,
+          "ir_vs_pool": -0.6
+        },
+        "train": {
+          "days": 367,
+          "total_ret_pct": -5.13,
+          "cagr_pct": -3.56,
+          "vol_ann_pct": 27.33,
+          "sharpe": -0.13,
+          "max_dd_pct": -30.06,
+          "calmar": -0.12,
+          "excess_cagr_vs_csi300_pct": -12.97,
+          "ir_vs_csi300": -0.5,
+          "excess_cagr_vs_pool_pct": -24.18,
+          "ir_vs_pool": -0.97
+        },
+        "valid": {
+          "days": 184,
+          "total_ret_pct": 91.15,
+          "cagr_pct": 144.04,
+          "vol_ann_pct": 31.47,
+          "sharpe": 4.58,
+          "max_dd_pct": -13.03,
+          "calmar": 11.05,
+          "excess_cagr_vs_csi300_pct": 117.82,
+          "ir_vs_csi300": 2.85,
+          "excess_cagr_vs_pool_pct": -4.43,
+          "ir_vs_pool": -0.07
+        },
+        "oos": {
+          "days": 184,
+          "total_ret_pct": -1.56,
+          "cagr_pct": -2.14,
+          "vol_ann_pct": 43.93,
+          "sharpe": -0.05,
+          "max_dd_pct": -41.91,
+          "calmar": -0.05,
+          "excess_cagr_vs_csi300_pct": 14.76,
+          "ir_vs_csi300": 0.69,
+          "excess_cagr_vs_pool_pct": -12.5,
+          "ir_vs_pool": -0.45
+        },
+        "post_freeze": {
+          "days": 69,
+          "total_ret_pct": -5.52,
+          "cagr_pct": -18.98,
+          "vol_ann_pct": 16.52,
+          "sharpe": -1.15,
+          "max_dd_pct": -10.66,
+          "calmar": -1.78,
+          "excess_cagr_vs_csi300_pct": 19.31,
+          "ir_vs_csi300": 2.03,
+          "excess_cagr_vs_pool_pct": 36.47,
+          "ir_vs_pool": 1.14
+        }
+      },
+      "JGG4_PEAD_Gap_Boost": {
+        "turnover_ann": 15.16,
+        "total_trades": 487,
+        "full": {
+          "days": 735,
+          "total_ret_pct": 55.57,
+          "cagr_pct": 16.38,
+          "vol_ann_pct": 31.7,
+          "sharpe": 0.52,
+          "max_dd_pct": -45.31,
+          "calmar": 0.36,
+          "excess_cagr_vs_csi300_pct": 10.71,
+          "ir_vs_csi300": 0.53,
+          "excess_cagr_vs_pool_pct": -23.98,
+          "ir_vs_pool": -0.81
+        },
+        "train": {
+          "days": 367,
+          "total_ret_pct": -6.04,
+          "cagr_pct": -4.2,
+          "vol_ann_pct": 26.89,
+          "sharpe": -0.16,
+          "max_dd_pct": -29.49,
+          "calmar": -0.14,
+          "excess_cagr_vs_csi300_pct": -13.61,
+          "ir_vs_csi300": -0.55,
+          "excess_cagr_vs_pool_pct": -24.82,
+          "ir_vs_pool": -1.03
+        },
+        "valid": {
+          "days": 184,
+          "total_ret_pct": 79.54,
+          "cagr_pct": 123.86,
+          "vol_ann_pct": 30.58,
+          "sharpe": 4.05,
+          "max_dd_pct": -11.09,
+          "calmar": 11.17,
+          "excess_cagr_vs_csi300_pct": 97.65,
+          "ir_vs_csi300": 2.52,
+          "excess_cagr_vs_pool_pct": -24.61,
+          "ir_vs_pool": -0.54
+        },
+        "oos": {
+          "days": 184,
+          "total_ret_pct": -8.18,
+          "cagr_pct": -11.09,
+          "vol_ann_pct": 40.49,
+          "sharpe": -0.27,
+          "max_dd_pct": -45.31,
+          "calmar": -0.24,
+          "excess_cagr_vs_csi300_pct": 5.81,
+          "ir_vs_csi300": 0.42,
+          "excess_cagr_vs_pool_pct": -21.46,
+          "ir_vs_pool": -0.78
+        },
+        "post_freeze": {
+          "days": 69,
+          "total_ret_pct": -7.68,
+          "cagr_pct": -25.62,
+          "vol_ann_pct": 16.62,
+          "sharpe": -1.54,
+          "max_dd_pct": -10.41,
+          "calmar": -2.46,
+          "excess_cagr_vs_csi300_pct": 12.67,
+          "ir_vs_csi300": 1.37,
+          "excess_cagr_vs_pool_pct": 29.83,
+          "ir_vs_pool": 0.93
+        }
+      },
+      "JGG5_TechStyle_VolGate": {
+        "turnover_ann": 15.04,
+        "total_trades": 483,
+        "full": {
+          "days": 735,
+          "total_ret_pct": 89.57,
+          "cagr_pct": 24.56,
+          "vol_ann_pct": 31.86,
+          "sharpe": 0.77,
+          "max_dd_pct": -41.32,
+          "calmar": 0.59,
+          "excess_cagr_vs_csi300_pct": 18.88,
+          "ir_vs_csi300": 0.79,
+          "excess_cagr_vs_pool_pct": -15.81,
+          "ir_vs_pool": -0.56
+        },
+        "train": {
+          "days": 367,
+          "total_ret_pct": -1.4,
+          "cagr_pct": -0.97,
+          "vol_ann_pct": 26.47,
+          "sharpe": -0.04,
+          "max_dd_pct": -26.63,
+          "calmar": -0.04,
+          "excess_cagr_vs_csi300_pct": -10.37,
+          "ir_vs_csi300": -0.41,
+          "excess_cagr_vs_pool_pct": -21.59,
+          "ir_vs_pool": -0.91
+        },
+        "valid": {
+          "days": 184,
+          "total_ret_pct": 97.74,
+          "cagr_pct": 155.7,
+          "vol_ann_pct": 30.88,
+          "sharpe": 5.04,
+          "max_dd_pct": -11.4,
+          "calmar": 13.66,
+          "excess_cagr_vs_csi300_pct": 129.49,
+          "ir_vs_csi300": 3.06,
+          "excess_cagr_vs_pool_pct": 7.23,
+          "ir_vs_pool": 0.18
+        },
+        "oos": {
+          "days": 184,
+          "total_ret_pct": -3.19,
+          "cagr_pct": -4.37,
+          "vol_ann_pct": 41.23,
+          "sharpe": -0.11,
+          "max_dd_pct": -41.32,
+          "calmar": -0.11,
+          "excess_cagr_vs_csi300_pct": 12.53,
+          "ir_vs_csi300": 0.64,
+          "excess_cagr_vs_pool_pct": -14.73,
+          "ir_vs_pool": -0.55
+        },
+        "post_freeze": {
+          "days": 69,
+          "total_ret_pct": -6.66,
+          "cagr_pct": -22.53,
+          "vol_ann_pct": 16.75,
+          "sharpe": -1.35,
+          "max_dd_pct": -10.35,
+          "calmar": -2.18,
+          "excess_cagr_vs_csi300_pct": 15.76,
+          "ir_vs_csi300": 1.63,
+          "excess_cagr_vs_pool_pct": 32.92,
+          "ir_vs_pool": 1.03
+        }
+      }
+    }
+  }
+}
