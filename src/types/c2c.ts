@@ -397,8 +397,8 @@ export interface AlertsLatestData {
   asof_date: string; is_intraday: boolean; market_gate: AlertMarketGate;
   new_alerts: AlertCandidateItem[]; invalidated_today: AlertInvalidatedItem[];
   tracking_watchlist: AlertTrackingItem[];
-  history_stats: { 'T+5': AlertHistoryStat; 'T+20': AlertHistoryStat };
-  recent_history: AlertHistoryItem[]; disclaimer: string;
+  history_stats?: { 'T+5'?: AlertHistoryStat; 'T+20'?: AlertHistoryStat };
+  recent_history?: AlertHistoryItem[]; disclaimer: string;
   corr_deduped?: Array<{ code: string; name?: string; sector?: string; conflict_with?: string; corr: number }>;
   crowd_blocked?: Array<{ code: string; name?: string; sector?: string; regime?: string; crowd_pct?: number; reason?: string }>;
 }
