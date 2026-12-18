@@ -144,8 +144,9 @@ def fetch_announcements(names: Dict[str, str], errors: List[str]) -> List[Dict[s
     return list(all_rows.values())
 
 
-def clean_summary(raw: str, limit: int = 480) -> str:
+def clean_summary(raw: str, limit: int = 420) -> str:
     text = html.unescape(re.sub(r"<[^>]+>", " ", str(raw or "")))
+    text = re.sub(r"\s*The post\s+.+?\s+appeared first on\s+.+?\.\s*$", "", text, flags=re.I)
     text = re.sub(r"\s+", " ", text).strip()
     if len(text) <= limit:
         return text
@@ -186,20 +187,29 @@ def is_mostly_english(text: str) -> bool:
 
 
 def translate_en_to_zh(text: str) -> str:
-    """将英文标题翻译为简体中文；仅在需要时调用免费公共端点，失败则优雅保留原文。"""
+    """将英文标题/摘要翻译为简体中文：MyMemory 主源 + Google 备源，失败优雅保留原文。"""
     raw = str(text or "").strip()
     if not is_mostly_english(raw):
         return raw
-    url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-CN&dt=t&q={urllib.parse.quote(raw)}"
     proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("HTTP_PROXY") or "http://127.0.0.1:7897"
-    for p in (proxy, None):
-        try:
-            data = json.loads(get_bytes(url, proxy=p, timeout=8).decode("utf-8", "replace"))
-            translated = "".join(seg[0] for seg in (data[0] or []) if isinstance(seg, list) and seg and seg[0]).strip()
-            if translated:
-                return translated
-        except Exception:
-            continue
+    encoded = urllib.parse.quote(raw[:480])
+    endpoints = [
+        ("mymemory", f"https://api.mymemory.translated.net/get?q={encoded}&langpair=en|zh-CN"),
+        ("google", f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-CN&dt=t&q={encoded}"),
+    ]
+    for kind, url in endpoints:
+        for p in (proxy, None):
+            try:
+                data = json.loads(get_bytes(url, proxy=p, timeout=8).decode("utf-8", "replace"))
+                if kind == "mymemory":
+                    translated = str((data.get("responseData") or {}).get("translatedText") or "").strip()
+                else:
+                    translated = "".join(seg[0] for seg in (data[0] or []) if isinstance(seg, list) and seg and seg[0]).strip()
+                if translated and not is_mostly_english(translated):
+                    time.sleep(0.3)
+                    return translated
+            except Exception:
+                continue
     return raw
 
 
@@ -338,16 +348,21 @@ def review_proposal(pid: str, status: str, proposals_path: Path = PROPOSALS_FILE
 def run(dry_run: bool = False) -> int:
     errors: List[str] = []; names = collect_codes(); announcements = fetch_announcements(names, errors); candidates, cn_ok, us_ok = fetch_intel(errors); enriched, llm_mode = llm_enrich(candidates, errors)
     intel = [x for x in enriched if int(x.get("importance", 0)) >= 4][:3]
+    old = read_json(INTEL_FILE, {})
+    old_by_id = {x.get("id"): x for x in (old.get("industry_intel") or []) if isinstance(x, dict) and x.get("id")}
     if llm_mode == "deterministic":
         for item in intel:
-            zh_title = translate_en_to_zh(item.get("title_zh") or item.get("title") or "")
-            item["title_zh"] = zh_title
+            cached = old_by_id.get(item.get("id"), {})
+            cached_title = str(cached.get("title_zh") or "")
+            item["title_zh"] = cached_title if (cached_title and not is_mostly_english(cached_title)) else translate_en_to_zh(item.get("title_zh") or item.get("title") or "")
             raw_summary = str(item.get("summary_zh") or "").strip()
-            if raw_summary and raw_summary != item.get("title"):
+            cached_sum = str(cached.get("summary_zh") or "")
+            if cached_sum and not is_mostly_english(cached_sum):
+                item["summary_zh"] = cached_sum
+            elif raw_summary and raw_summary != item.get("title"):
                 item["summary_zh"] = translate_en_to_zh(raw_summary)
             else:
                 item["summary_zh"] = ""
-    old = read_json(INTEL_FILE, {})
     if not announcements and not intel and (old.get("stock_announcements") or old.get("industry_intel")):
         announcements = old.get("stock_announcements", []); intel = old.get("industry_intel", [])
     created = now_bjt().isoformat(); pending, new = (0, 0) if dry_run else update_proposals(intel)
