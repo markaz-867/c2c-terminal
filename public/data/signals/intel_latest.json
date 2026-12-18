@@ -1,7 +1,7 @@
 {
   "_meta": {
     "asof_date": "2026-12-18",
-    "generated_at_bjt": "2026-12-18T13:31:39.844029+08:00",
+    "generated_at_bjt": "2026-12-18T13:57:05.537996+08:00",
     "state_note": "[L] 公告为官方事实；[O] 情报仅供观察，零污染量化评分与正式催化剂日历。",
     "llm_mode": "deterministic",
     "source_health": {
@@ -39,8 +39,8 @@
     {
       "id": "intel-d780ae7cb4b3aa54",
       "title": "Breaking The Memory Wall: How HBM Powers AI Data Centers",
-      "title_zh": "打破内存墙：HBM 如何为 AI 数据中心提供动力",
-      "summary_zh": "打破内存墙：HBM 如何为 AI 数据中心提供动力",
+      "title_zh": "Breaking The Memory Wall: How HBM Powers AI Data Centers",
+      "summary_zh": "AI workloads are pushing system performance limits, making memory bandwidth a bottleneck. The post Breaking The Memory Wall: How HBM Powers AI Data Centers appeared first on Semiconductor Engineering .",
       "impact_zh": "关注hbm, data center对产业链供需、资本开支或国产替代预期的影响。",
       "future_event": "",
       "layer": "L2",
@@ -59,8 +59,8 @@
     {
       "id": "intel-7e38a7942843868b",
       "title": "High-NA EUV: The Next Generation Of AI Chipmaking Emerges",
-      "title_zh": "高数值孔径 EUV：下一代人工智能芯片制造出现",
-      "summary_zh": "高数值孔径 EUV：下一代人工智能芯片制造出现",
+      "title_zh": "High-NA EUV: The Next Generation Of AI Chipmaking Emerges",
+      "summary_zh": "Finer features, simpler patterning, and new design possibilities could reshape the AI chip race, but bringing them into high-volume manufacturing will require changes across the semiconductor ecosystem. The post High-NA EUV: The Next Generation Of AI Chipmaking Emerges appeared first on Semiconductor Engineering .",
       "impact_zh": "关注high-na, euv对产业链供需、资本开支或国产替代预期的影响。",
       "future_event": "",
       "layer": "L2",
@@ -79,8 +79,8 @@
     {
       "id": "intel-30f6ca8a5a030b89",
       "title": "High-NA EUV: Up In Stitches",
-      "title_zh": "高数值孔径 EUV：一针见血",
-      "summary_zh": "高数值孔径 EUV：一针见血",
+      "title_zh": "High-NA EUV: Up In Stitches",
+      "summary_zh": "New mask sizes, design rules, and ILT aim to address high-NA EUV's half-field stitching challenge. The post High-NA EUV: Up In Stitches appeared first on Semiconductor Engineering .",
       "impact_zh": "关注high-na, euv对产业链供需、资本开支或国产替代预期的影响。",
       "future_event": "",
       "layer": "L2",

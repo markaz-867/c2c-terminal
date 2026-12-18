@@ -148,7 +148,19 @@ function IntelRadar({ intelLatest, catalystProposals }: { intelLatest: IntelLate
   </section>;
 }
 
-function IntelCard({ item }: { item: IndustryIntelItem }) { return <article className="rounded border border-line p-2 text-[10px]"><div className="flex flex-wrap gap-1"><span className="chip border-purple text-purple">[O] 情报观察</span><span className="chip">{item.layer}</span><span className="chip">{item.engine_bucket}</span></div><div className="mt-1 font-semibold">{item.title_zh}</div>{item.title && item.title_zh !== item.title && <div className="mt-0.5 text-[9px] text-ink-3">{item.title}</div>}<div className="mt-1 text-ink-2">{item.impact_zh || item.summary_zh}</div><div className="mt-1 text-ink-3">{item.source} · <a href={item.url} target="_blank" rel="noreferrer" className="text-accent hover:underline">原文</a></div></article>; }
+function IntelCard({ item }: { item: IndustryIntelItem }) {
+  const hasSummary = Boolean(item.summary_zh && item.summary_zh.trim() && item.summary_zh !== item.title_zh);
+  return <article className="flex flex-col justify-between rounded border border-line p-2.5 text-[10px]">
+    <div>
+      <div className="flex flex-wrap gap-1"><span className="chip border-purple text-purple">[O] 情报观察</span><span className="chip">{item.layer}</span><span className="chip">{item.engine_bucket}</span></div>
+      <div className="mt-1.5 font-semibold text-ink">{item.title_zh}</div>
+      {item.title && item.title_zh !== item.title && <div className="mt-0.5 text-[9px] text-ink-3">{item.title}</div>}
+      {hasSummary && <p className="mt-1.5 leading-relaxed text-ink-2">{item.summary_zh}</p>}
+      {item.impact_zh && <div className="mt-1.5 rounded bg-surface-2 px-2 py-1 text-[9.5px] text-ink-2">{item.impact_zh}</div>}
+    </div>
+    <div className="mt-2 flex items-center justify-between border-t border-line pt-1.5 text-ink-3"><span>{item.source}</span><a href={item.url} target="_blank" rel="noreferrer" className="text-accent hover:underline">原文直链 ↗</a></div>
+  </article>;
+}
 
 function AlertsTab({ alerts, rules, snapshot, onOpen, intelLatest, catalystProposals }: { alerts: AlertsLatestData | null; rules: AlertRulesConfig | null; snapshot: SnapshotData; onOpen: Props['onOpen']; intelLatest: IntelLatestData | null; catalystProposals: CatalystProposalsData | null }) {
   if (!alerts) return <div className="card p-5 text-center text-[11px] text-ink-3">潜力推送数据暂不可用，已保持主工作台可用。</div>;

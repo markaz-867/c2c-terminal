@@ -144,6 +144,15 @@ def fetch_announcements(names: Dict[str, str], errors: List[str]) -> List[Dict[s
     return list(all_rows.values())
 
 
+def clean_summary(raw: str, limit: int = 480) -> str:
+    text = html.unescape(re.sub(r"<[^>]+>", " ", str(raw or "")))
+    text = re.sub(r"\s+", " ", text).strip()
+    if len(text) <= limit:
+        return text
+    cut = text[:limit].rsplit(" ", 1)[0].strip()
+    return (cut or text[:limit]).rstrip(".,;:") + "..."
+
+
 def parse_feed(raw: bytes, source: str) -> List[Dict[str, str]]:
     root = ET.fromstring(raw)
     out = []
@@ -157,7 +166,8 @@ def parse_feed(raw: bytes, source: str) -> List[Dict[str, str]]:
         link_el = next((c for c in list(el) if c.tag.rsplit("}", 1)[-1] == "link" and c is not None), None)
         if link_el is not None: link = link_el.attrib.get("href") or link or (link_el.text or "").strip()
         title = txt({"title"})
-        if title and link: out.append({"title": title, "url": link, "published_at": txt({"pubDate", "published", "updated", "date"}), "source": source})
+        summary = clean_summary(txt({"description", "summary", "encoded", "content"}))
+        if title and link: out.append({"title": title, "summary": summary, "url": link, "published_at": txt({"pubDate", "published", "updated", "date"}), "source": source})
     return out
 
 
@@ -197,7 +207,7 @@ def deterministic_item(row: Dict[str, str], matches: List[str], rank: int) -> Di
     score = min(5, 2 + len(matches) + (1 if rank == 0 else 0))
     bucket = "domestic" if any(x in row["title"] for x in ("昇腾", "国产", "芯片", "晶圆")) else ("resource" if any(x in row["title"].lower() for x in ("hbm", "hbm", "hbm")) else ("macro" if any(x in row["title"].lower() for x in ("关税", "出口管制")) else "overseas"))
     digest = hashlib.sha256((row["url"] + row["title"]).encode()).hexdigest()[:16]
-    return {"id": f"intel-{digest}", "title": row["title"], "title_zh": row["title"], "summary_zh": row["title"], "impact_zh": f"关注{', '.join(matches[:3])}对产业链供需、资本开支或国产替代预期的影响。", "future_event": "", "layer": "地缘" if bucket == "macro" else ("国产" if bucket == "domestic" else "L2"), "sector": "算力产业链", "engine_bucket": bucket, "importance": score, "source": row["source"], "published_at": row.get("published_at", ""), "url": row["url"], "matched_keywords": matches, "state": "O"}
+    return {"id": f"intel-{digest}", "title": row["title"], "title_zh": row["title"], "summary_zh": row.get("summary") or "", "impact_zh": f"关注{', '.join(matches[:3])}对产业链供需、资本开支或国产替代预期的影响。", "future_event": "", "layer": "地缘" if bucket == "macro" else ("国产" if bucket == "domestic" else "L2"), "sector": "算力产业链", "engine_bucket": bucket, "importance": score, "source": row["source"], "published_at": row.get("published_at", ""), "url": row["url"], "matched_keywords": matches, "state": "O"}
 
 
 def llm_enrich(items: List[Dict[str, Any]], errors: List[str]) -> Tuple[List[Dict[str, Any]], str]:
@@ -267,13 +277,13 @@ def fetch_intel(errors: List[str]) -> Tuple[List[Dict[str, Any]], bool, bool]:
                             code = str(x.get("code") or "")
                             item_url = f"https://finance.eastmoney.com/a/{code}.html" if code else url
                             if title:
-                                parsed.append({"title": title, "url": item_url, "published_at": str(x.get("showTime") or ""), "source": source})
+                                parsed.append({"title": title, "summary": clean_summary(str(x.get("summary") or "")), "url": item_url, "published_at": str(x.get("showTime") or ""), "source": source})
                     elif isinstance(obj, dict) and isinstance(obj.get("result"), dict):
                         feed_list = (obj.get("result", {}).get("data") or {}).get("feed", {}).get("list", [])
                         for x in feed_list if isinstance(feed_list, list) else []:
                             title = html.unescape(str(x.get("rich_text") or x.get("content") or x.get("title") or "")).strip()
                             if title:
-                                parsed.append({"title": title, "url": str(x.get("docurl") or x.get("url") or url), "published_at": str(x.get("create_time") or ""), "source": source})
+                                parsed.append({"title": title, "summary": clean_summary(title), "url": str(x.get("docurl") or x.get("url") or url), "published_at": str(x.get("create_time") or ""), "source": source})
                 rows += parsed; health[group] = True
             except Exception as exc: errors.append(f"{source}: {exc}")
     chosen: List[Dict[str, Any]] = []; seen = set()
@@ -332,7 +342,11 @@ def run(dry_run: bool = False) -> int:
         for item in intel:
             zh_title = translate_en_to_zh(item.get("title_zh") or item.get("title") or "")
             item["title_zh"] = zh_title
-            item["summary_zh"] = zh_title
+            raw_summary = str(item.get("summary_zh") or "").strip()
+            if raw_summary and raw_summary != item.get("title"):
+                item["summary_zh"] = translate_en_to_zh(raw_summary)
+            else:
+                item["summary_zh"] = ""
     old = read_json(INTEL_FILE, {})
     if not announcements and not intel and (old.get("stock_announcements") or old.get("industry_intel")):
         announcements = old.get("stock_announcements", []); intel = old.get("industry_intel", [])
@@ -346,9 +360,10 @@ def run(dry_run: bool = False) -> int:
 
 def self_test() -> int:
     assert classify_notice("关于业绩预亏的公告")[0] == "risk"; assert classify_notice("重大合同中标公告")[0] == "positive"; assert classify_notice("可转债发行公告")[0] == "neutral"; assert classify_notice("日常经营公告") is None
-    rss = b'<rss><channel><item><title>NVIDIA Blackwell HBM</title><link>https://x.test/a</link><pubDate>2026-12-18</pubDate></item></channel></rss>'
-    atom = b'<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>TSMC CoWoS</title><link href="https://x.test/b"/><updated>2026-12-18</updated></entry></feed>'
-    assert parse_feed(rss, "x")[0]["url"] == "https://x.test/a"; assert parse_feed(atom, "x")[0]["url"] == "https://x.test/b"; assert hard_match("AMD HBM capex")
+    rss = b'<rss><channel><item><title>NVIDIA Blackwell HBM</title><description>&lt;p&gt;New HBM3E bandwidth.&lt;/p&gt;</description><link>https://x.test/a</link><pubDate>2026-12-18</pubDate></item></channel></rss>'
+    atom = b'<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>TSMC CoWoS</title><summary>CoWoS capacity expands.</summary><link href="https://x.test/b"/><updated>2026-12-18</updated></entry></feed>'
+    assert parse_feed(rss, "x")[0]["url"] == "https://x.test/a"; assert parse_feed(rss, "x")[0]["summary"] == "New HBM3E bandwidth."
+    assert parse_feed(atom, "x")[0]["url"] == "https://x.test/b"; assert parse_feed(atom, "x")[0]["summary"] == "CoWoS capacity expands."; assert hard_match("AMD HBM capex")
     assert is_mostly_english("NVIDIA Blackwell HBM") and not is_mostly_english("国产算力芯片突破")
     with tempfile.TemporaryDirectory() as td:
         p = Path(td) / "p.json"; c = Path(td) / "c.json"; test_item = deterministic_item({"title": "2027 Q1 Blackwell 投产", "url": "https://x", "source": "x", "published_at": ""}, ["blackwell"], 0); saved_key = os.environ.pop("C2C_INTEL_LLM_API_KEY", None)

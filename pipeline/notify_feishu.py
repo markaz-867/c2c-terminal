@@ -233,10 +233,13 @@ def _intel_panel(intel_path: Path = SIGNALS_DIR / "intel_latest.json", proposals
     lines: List[Dict[str, Any]] = []
     for item in industry[:3]:
         title = item.get("title_zh") or item.get("title") or "—"
-        impact = item.get("impact_zh") or item.get("summary_zh") or "—"
+        summary = str(item.get("summary_zh") or "").strip()
+        impact = item.get("impact_zh") or "—"
         url = item.get("url") or ""
         link = f" [原文]({url})" if url else ""
-        lines.append(_md(f"**[O] {title}** · {impact}{link}"))
+        detail = f"{summary[:110]}..." if len(summary) > 110 else summary
+        body_text = f"{detail}｜{impact}" if detail and detail != title else impact
+        lines.append(_md(f"**[O] {title}**\n{body_text}{link}"))
     summaries = [x for x in announcements if x.get("risk_level") in ("positive", "neutral")]
     if summaries:
         lines.append(_md("**公告摘要**：" + "；".join(f"{x.get('name')}（{x.get('badge')}）{x.get('title')}" for x in summaries[:5])))
