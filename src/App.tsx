@@ -198,6 +198,8 @@ export default function App() {
             alertRules={data.alertRules}
             quantLab={data.quantLab}
             dynamicUniverse={data.dynamicUniverse}
+            intelLatest={data.intelLatest}
+            catalystProposals={data.catalystProposals}
             theme={theme}
             onOpen={onOpen}
             onNavigate={navigateTo}

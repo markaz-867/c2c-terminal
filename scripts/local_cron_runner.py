@@ -242,6 +242,7 @@ def run_close(env: Dict[str, str], dry_run: bool = False) -> int:
 
     if already_closed_on_remote:
         log(f"远端已包含今日 ({today}) 正式收盘快照（云端已先完成推送），本地同步重建离线版后静默退出以防重复发飞书。")
+        run_step(["python3", "pipeline/update_intel_radar.py"], REPO_DIR, env, "更新 V3.7 情报与公告雷达", check=False)
         run_step(["npm", "run", "build:offline"], REPO_DIR, env, "同步重建本地离线 C2C.html", check=False)
         state["last_close_pushed_date"] = today
         state["last_close_pushed_at"] = now_bjt().strftime("%Y-%m-%d %H:%M:%S BJT (synced from remote)")
@@ -263,6 +264,7 @@ def run_close(env: Dict[str, str], dry_run: bool = False) -> int:
     run_step(["python3", "pipeline/update_trend_12m.py"], REPO_DIR, env, "更新真实月末指数趋势", check=False)
     if now.weekday() == 4:
         run_step(["python3", "pipeline/update_dynamic_universe.py"], REPO_DIR, env, "每周五刷新 V3.5 动态个股池", check=False)
+    run_step(["python3", "pipeline/update_intel_radar.py"], REPO_DIR, env, "更新 V3.7 情报与公告雷达", check=False)
     run_step(["npm", "run", "build:offline"], REPO_DIR, env, "同步重建本地双击版 C2C.html", check=False)
 
     # 提交并推送到 GitHub（自动触发 GitHub Pages 部署，且令云端 daily-update 见 changed=false 自动防重）

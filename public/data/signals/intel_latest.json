@@ -1,0 +1,104 @@
+{
+  "_meta": {
+    "asof_date": "2026-12-18",
+    "generated_at_bjt": "2026-12-18T13:12:46.107811+08:00",
+    "state_note": "[L] 公告为官方事实；[O] 情报仅供观察，零污染量化评分与正式催化剂日历。",
+    "llm_mode": "deterministic",
+    "source_health": {
+      "announcements_ok": true,
+      "cn_feeds_ok": true,
+      "us_feeds_ok": true,
+      "errors": []
+    }
+  },
+  "stock_announcements": [
+    {
+      "code": "603236",
+      "name": "移远通信",
+      "risk_level": "risk",
+      "badge": "🔴 风险警示",
+      "notice_date": "2026-12-17",
+      "title": "移远通信:关于重大诉讼的公告",
+      "url": "https://data.eastmoney.com/notices/detail/603236/AN202612161832782558.html",
+      "art_code": "AN202612161832782558",
+      "state": "L"
+    },
+    {
+      "code": "603306",
+      "name": "华懋科技",
+      "risk_level": "positive",
+      "badge": "🟢 积极催化",
+      "notice_date": "2026-12-15",
+      "title": "华懋科技:关于2026年第二次以集中竞价交易方式回购公司股份的回购报告书",
+      "url": "https://data.eastmoney.com/notices/detail/603306/AN202612141832690939.html",
+      "art_code": "AN202612141832690939",
+      "state": "L"
+    }
+  ],
+  "industry_intel": [
+    {
+      "id": "intel-d780ae7cb4b3aa54",
+      "title": "Breaking The Memory Wall: How HBM Powers AI Data Centers",
+      "title_zh": "Breaking The Memory Wall: How HBM Powers AI Data Centers",
+      "summary_zh": "Breaking The Memory Wall: How HBM Powers AI Data Centers",
+      "impact_zh": "关注hbm, data center对产业链供需、资本开支或国产替代预期的影响。",
+      "future_event": "",
+      "layer": "L2",
+      "sector": "算力产业链",
+      "engine_bucket": "resource",
+      "importance": 5,
+      "source": "SemiEngineering",
+      "published_at": "Thu, 17 Dec 2026 08:03:18 +0000",
+      "url": "https://semiengineering.com/breaking-the-memory-wall-how-hbm-powers-ai-data-centers/",
+      "matched_keywords": [
+        "hbm",
+        "data center"
+      ],
+      "state": "O"
+    },
+    {
+      "id": "intel-7e38a7942843868b",
+      "title": "High-NA EUV: The Next Generation Of AI Chipmaking Emerges",
+      "title_zh": "High-NA EUV: The Next Generation Of AI Chipmaking Emerges",
+      "summary_zh": "High-NA EUV: The Next Generation Of AI Chipmaking Emerges",
+      "impact_zh": "关注high-na, euv对产业链供需、资本开支或国产替代预期的影响。",
+      "future_event": "",
+      "layer": "L2",
+      "sector": "算力产业链",
+      "engine_bucket": "overseas",
+      "importance": 5,
+      "source": "SemiEngineering",
+      "published_at": "Thu, 17 Dec 2026 08:01:31 +0000",
+      "url": "https://semiengineering.com/high-na-euv-the-next-generation-of-ai-chipmaking-emerges/",
+      "matched_keywords": [
+        "high-na",
+        "euv"
+      ],
+      "state": "O"
+    },
+    {
+      "id": "intel-30f6ca8a5a030b89",
+      "title": "High-NA EUV: Up In Stitches",
+      "title_zh": "High-NA EUV: Up In Stitches",
+      "summary_zh": "High-NA EUV: Up In Stitches",
+      "impact_zh": "关注high-na, euv对产业链供需、资本开支或国产替代预期的影响。",
+      "future_event": "",
+      "layer": "L2",
+      "sector": "算力产业链",
+      "engine_bucket": "overseas",
+      "importance": 5,
+      "source": "SemiEngineering",
+      "published_at": "Thu, 17 Dec 2026 08:07:26 +0000",
+      "url": "https://semiengineering.com/high-na-euv-up-in-stitches/",
+      "matched_keywords": [
+        "high-na",
+        "euv"
+      ],
+      "state": "O"
+    }
+  ],
+  "proposal_summary": {
+    "pending_count": 0,
+    "new_today_count": 0
+  }
+}

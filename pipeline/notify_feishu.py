@@ -31,6 +31,7 @@ from record_signals import compute_top_candidates
 ROOT = Path(__file__).resolve().parent.parent
 SNAPSHOT_DIR = ROOT / "public" / "data" / "snapshots"
 STATIC_DIR = ROOT / "public" / "data" / "static"
+SIGNALS_DIR = ROOT / "public" / "data" / "signals"
 
 
 def load_json(path: Path) -> Dict[str, Any]:
@@ -223,6 +224,40 @@ def _dynamic_panel(path: Path = STATIC_DIR / "dynamic_universe.json") -> Any:
     return _card_panel(f"**🆕 动态池雷达：新晋黑马 {len(challengers)} / 休眠 {len(demotions)}（点击展开）**", lines or [_md("—")])
 
 
+def _intel_panel(intel_path: Path = SIGNALS_DIR / "intel_latest.json", proposals_path: Path = SIGNALS_DIR / "catalyst_proposals.json") -> Any:
+    intel = load_json(intel_path) if intel_path.exists() else {}
+    proposals = load_json(proposals_path) if proposals_path.exists() else {}
+    industry = intel.get("industry_intel") or []
+    announcements = intel.get("stock_announcements") or []
+    pending = sum(1 for x in (proposals.get("proposals") or []) if x.get("status") == "pending_review")
+    lines: List[Dict[str, Any]] = []
+    for item in industry[:3]:
+        title = item.get("title_zh") or item.get("title") or "—"
+        impact = item.get("impact_zh") or item.get("summary_zh") or "—"
+        url = item.get("url") or ""
+        link = f" [原文]({url})" if url else ""
+        lines.append(_md(f"**[O] {title}** · {impact}{link}"))
+    summaries = [x for x in announcements if x.get("risk_level") in ("positive", "neutral")]
+    if summaries:
+        lines.append(_md("**公告摘要**：" + "；".join(f"{x.get('name')}（{x.get('badge')}）{x.get('title')}" for x in summaries[:5])))
+    if pending:
+        lines.append(_md(f"<font color='orange'>待人工审核催化剂提议：{pending} 条</font>"))
+    if not lines:
+        lines.append(_md("<font color='grey'>今日暂无可展示的硬核产业情报或公告摘要。</font>"))
+    return _card_panel("**📡 C2C 硬核产业情报与公告雷达（点击展开）**", lines)
+
+
+def _announcement_alert_panel(intel_path: Path = SIGNALS_DIR / "intel_latest.json") -> Any:
+    if not intel_path.exists():
+        return None
+    data = load_json(intel_path)
+    risks = [x for x in (data.get("stock_announcements") or []) if x.get("risk_level") == "risk"]
+    if not risks:
+        return None
+    lines = "\n".join(f"· **{x.get('name')}**（{x.get('code')}）　{x.get('title')}" for x in risks[:8])
+    return _columns([_col([_md(f"**📢 持仓/观察池公告排雷提醒**\n{lines}")], weight=1, padding="8px 10px 8px 10px")], "orange")
+
+
 def _card_button_row(site_url: str, items: List[Dict[str, Any]]) -> Dict[str, Any]:
     columns = []
     if site_url:
@@ -265,7 +300,7 @@ def _alert_section_v2(alerts: Dict[str, Any]) -> List[Dict[str, Any]]:
     return out
 
 
-def build_card(site_url: str, mode: str = "close", alerts_file: str = "public/data/signals/alerts_latest.json") -> Dict[str, Any]:
+def build_card(site_url: str, mode: str = "close", alerts_file: str = "public/data/signals/alerts_latest.json", intel_file: str = "public/data/signals/intel_latest.json", proposals_file: str = "public/data/signals/catalyst_proposals.json") -> Dict[str, Any]:
     index = load_json(SNAPSHOT_DIR / "index.json")
     delta = load_json(SNAPSHOT_DIR / "delta_latest.json")
     latest_date = index["latest"]
@@ -316,6 +351,10 @@ def build_card(site_url: str, mode: str = "close", alerts_file: str = "public/da
             ], "grey"),
         ])
         elements.extend(_alert_section_v2(alerts))
+        if mode == "close":
+            announcement_alert = _announcement_alert_panel(Path(intel_file))
+            if announcement_alert:
+                elements.append(announcement_alert)
         candidates = compute_top_candidates(snap, load_json(STATIC_DIR / "stock_tags.json"), 3)
         elements.append(_md("**🎯 今日核心候选 Top 3**", size="notation"))
         for x in candidates[:3]:
@@ -344,6 +383,7 @@ def build_card(site_url: str, mode: str = "close", alerts_file: str = "public/da
         dynamic = _dynamic_panel()
         if dynamic:
             elements.append(dynamic)
+        elements.append(_intel_panel(Path(intel_file), Path(proposals_file)))
     elements.append(_card_panel("**📖 状态与评分说明（点击展开）**", [_md("S0下跌 / S1筑底 / S2萌芽 / S3主升 / S4过热；第1行胶囊=个股状态、第2行胶囊=所属赛道状态；综合分为同赛道四维评分 0-100；研究监测口径不构成投资建议。")]))
     if site_url:
         elements.append(_card_button_row(site_url, new_items))
@@ -383,15 +423,21 @@ def main() -> int:
         self_alerts = Path(tempfile.gettempdir()) / "c2c-selftest-alerts.json"
         sample_item = lambda index: {"name": f"测试标的{index}", "code": f"00000{index}", "sector": "光模块", "sector_regime": "S2", "primary_pool": "trend_pullback", "engine_bucket": "overseas" if index % 2 else "domestic", "suggested_weight_pct": 12.5, "tp_score": 60 - index, "score": 60 - index, "regime": "S2", "last": 12.34 + index, "chg_pct": 1.23, "trigger_reasons": ["评分 60"], "invalidation": "收盘跌破 MA20（193.16）连续2日不收回，或跌破2×ATR止损位（166.20），或退回 S0（任一触发即失效）"}
         self_alerts.write_text(json.dumps({"market_gate": {"label": "✅ 顺势活跃期"}, "new_alerts": [sample_item(i) for i in range(1, 5)], "crowd_blocked": [{"name": "过热股", "sector": "光模块"}], "invalidated_today": [{"name": "失效标的", "code": "000009", "ret_pct": -2.5, "exit_reason": "跌破止损"}], "tracking_watchlist": [{"name": "跟踪标的", "current_ret_pct": 0.0, "days_held": 2}]}, ensure_ascii=False), encoding="utf-8")
-        payload = build_card("https://example.invalid/c2c/", "close", str(self_alerts))
+        self_intel = Path(tempfile.gettempdir()) / "c2c-selftest-intel.json"
+        self_proposals = Path(tempfile.gettempdir()) / "c2c-selftest-proposals.json"
+        self_intel.write_text(json.dumps({"stock_announcements": [{"name": "测试标的1", "code": "000001", "risk_level": "risk", "title": "业绩预亏公告"}, {"name": "测试标的2", "code": "000002", "risk_level": "positive", "badge": "🟢 积极催化", "title": "重大合同中标"}], "industry_intel": [{"title_zh": "Blackwell 产业链", "impact_zh": "关注供需变化", "url": "https://example.invalid/intel", "state": "O"}]}, ensure_ascii=False), encoding="utf-8")
+        self_proposals.write_text(json.dumps({"proposals": [{"id": "p1", "status": "pending_review"}]}, ensure_ascii=False), encoding="utf-8")
+        payload = build_card("https://example.invalid/c2c/", "close", str(self_alerts), str(self_intel), str(self_proposals))
         text_blob = json.dumps(payload, ensure_ascii=False)
         assert payload.get("msg_type") == "interactive" and "C2C" in text_blob
         assert payload["card"]["schema"] == "2.0" and "elements" in payload["card"]["body"]
         assert "#code=" in text_blob
-        intraday_payload = build_card("https://example.invalid/c2c/", "intraday", str(self_alerts))
+        intraday_payload = build_card("https://example.invalid/c2c/", "intraday", str(self_alerts), str(self_intel), str(self_proposals))
         intraday_blob = json.dumps(intraday_payload, ensure_ascii=False)
         assert "C2C 盘中快讯" in intraday_blob and "三大宽基" not in intraday_blob
         for needle in ("上证", "创业板", "科创", "今日核心候选", "不构成投资建议", "collapsible_panel", "background_style", "主升回踩", "出海链", "建议", "12.5%"):
+            assert needle in text_blob, needle
+        for needle in ("持仓/观察池公告排雷提醒", "C2C 硬核产业情报与公告雷达", "[O] Blackwell 产业链", "待人工审核催化剂提议"):
             assert needle in text_blob, needle
         for blob in (text_blob, intraday_blob):
             for needle in ("S2萌芽", "C2C", "<text_tag color='blue'>S2萌芽</text_tag>", "<font color='red'>", "<font color='orange'>", "打开 C2C 看板 ↗"):

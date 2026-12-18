@@ -402,6 +402,74 @@ export interface AlertsLatestData {
   corr_deduped?: Array<{ code: string; name?: string; sector?: string; conflict_with?: string; corr: number }>;
   crowd_blocked?: Array<{ code: string; name?: string; sector?: string; regime?: string; crowd_pct?: number; reason?: string }>;
 }
+
+export interface StockAnnouncementItem {
+  code: string;
+  name: string;
+  risk_level: 'risk' | 'positive' | 'neutral';
+  badge: string;
+  notice_date: string;
+  title: string;
+  url: string;
+  art_code: string;
+  state: 'L';
+}
+
+export interface IndustryIntelItem {
+  id: string;
+  title: string;
+  title_zh: string;
+  summary_zh: string;
+  impact_zh: string;
+  future_event?: string;
+  layer: string;
+  sector: string;
+  engine_bucket: 'overseas' | 'domestic' | 'resource' | 'macro' | string;
+  importance: number;
+  source: string;
+  published_at: string;
+  url: string;
+  matched_keywords: string[];
+  state: 'O';
+}
+
+export interface IntelLatestData {
+  _meta: {
+    asof_date: string;
+    generated_at_bjt: string;
+    state_note: string;
+    llm_mode: string;
+    source_health: {
+      announcements_ok: boolean;
+      cn_feeds_ok: boolean;
+      us_feeds_ok: boolean;
+      errors: string[];
+    };
+  };
+  stock_announcements: StockAnnouncementItem[];
+  industry_intel: IndustryIntelItem[];
+  proposal_summary: { pending_count: number; new_today_count: number };
+}
+
+export interface CatalystProposalItem {
+  id: string;
+  title: string;
+  sector: string;
+  layer: string;
+  due_date: string;
+  window: string;
+  source: string;
+  url: string;
+  rationale: string;
+  status: 'pending_review' | 'approved' | 'rejected';
+  created_at: string;
+  reviewed_at: string;
+}
+
+export interface CatalystProposalsData {
+  _meta: { updated_at_bjt: string; note: string };
+  proposals: CatalystProposalItem[];
+}
 export interface AlertPoolRule {
   label: string; enabled: boolean; tiers: TrackTier[]; min_amount_20d_yi: number;
   min_cap_yi: number; exclude_losses: boolean; min_score?: number;
