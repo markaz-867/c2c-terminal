@@ -1,8 +1,8 @@
 {
   "_meta": {
-    "version": "3.5.1",
-    "updated_at": "2026-12-17",
-    "note": "C2C 3.5.1 洁净口径：催化确定性门禁、停牌防雷、次日开盘零前视成交"
+    "version": "3.6",
+    "updated_at": "2026-12-18",
+    "note": "C2C 3.6 双金工实证落地：赛道拥挤度≥90% S4逃顶拦截 + 缩量回踩比≤1.25过滤"
   },
   "market_gate": {
     "s0_ratio_defensive": 0.70,
@@ -28,7 +28,10 @@
       "min_cap_yi": 80,
       "exclude_losses": true,
       "max_bias_ma20_z": 1.0,
-      "min_tp_score": 60
+      "min_tp_score": 60,
+      "block_crowded_s4": true,
+      "max_sector_crowd_pct_for_s4": 90.0,
+      "max_shrink_5_20": 1.25
     },
     "breakout": {
       "label": "右侧拐点启动",

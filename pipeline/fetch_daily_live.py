@@ -527,6 +527,8 @@ def compute_fields(
         historical_amounts.append(amount if amount is not None and amount >= 0 else estimate_amount_yi(bar, code))
     avg_amt_raw = mean(historical_amounts)
     avg_amount_20d_yi = round(avg_amt_raw, 4) if avg_amt_raw is not None else None
+    avg_amt5_raw = mean(historical_amounts[-5:]) if len(historical_amounts) >= 5 else None
+    shrink_5_20 = round(avg_amt5_raw / avg_amt_raw, 4) if avg_amt5_raw is not None and avg_amt_raw not in (None, 0) else None
     amount_yi = finite(quote.get("amount_yi"))
     if amount_yi is None and bars:
         amount_yi = estimate_amount_yi(bars[-1], code)
@@ -652,6 +654,7 @@ def compute_fields(
         "high_20d": high_20d,
         "amount_yi": amount_yi,
         "avg_amount_20d_yi": avg_amount_20d_yi,
+        "shrink_5_20": shrink_5_20,
         "turnover_pct": finite(quote.get("turnover_pct")),
         "vol20_ann_pct": vol20_ann_pct,
         "atr14_pct": atr14_pct,
@@ -672,7 +675,57 @@ def build_sources_meta(source_counts: Dict[str, int]) -> List[str]:
     ]
 
 
-def build_sector_regimes(snap: Dict[str, Any], prev_sector_regimes: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
+def compute_sector_crowding(
+    groups: List[Tuple[str, str, List[Dict[str, Any]]]],
+    klines_by_sym: Optional[Dict[str, List[Dict[str, Any]]]] = None,
+    cutoff_date: Optional[str] = None,
+) -> Dict[str, float]:
+    """V3.6 广发/兴业金工：计算各赛道成交额占比在近 250 个交易日的滚动分位数（0~100）。"""
+    if not klines_by_sym:
+        return {}
+    by_day_sec: Dict[str, Dict[str, float]] = {}
+    by_day_tot: Dict[str, float] = {}
+    seen_code_day: Dict[str, set[str]] = {}
+    for _, name, rows in groups:
+        for row in rows:
+            code = str(row.get("code") or "")
+            if not code:
+                continue
+            sym = exchange_prefix(code, is_index=False)
+            bars = klines_by_sym.get(sym) or []
+            for b in bars[-260:]:
+                d = str(b.get("day") or "")
+                if not d or (cutoff_date and d > cutoff_date):
+                    continue
+                amt = finite(b.get("amount_yi"))
+                if amt is None or amt < 0:
+                    amt = estimate_amount_yi(b, code) or 0.0
+                sec_map = by_day_sec.setdefault(d, {})
+                sec_map[name] = sec_map.get(name, 0.0) + amt
+                seen = seen_code_day.setdefault(d, set())
+                if code not in seen:
+                    seen.add(code)
+                    by_day_tot[d] = by_day_tot.get(d, 0.0) + amt
+    days = sorted(by_day_tot)[-250:]
+    if len(days) < 60:
+        return {}
+    out: Dict[str, float] = {}
+    for _, name, _ in groups:
+        shares: List[float] = []
+        for d in days:
+            tot = by_day_tot.get(d, 0.0)
+            shares.append(by_day_sec.get(d, {}).get(name, 0.0) / tot if tot > 1e-6 else 0.0)
+        cur = shares[-1]
+        out[name] = round(sum(1 for x in shares if x <= cur) / len(shares) * 100.0, 1)
+    return out
+
+
+def build_sector_regimes(
+    snap: Dict[str, Any],
+    prev_sector_regimes: Optional[List[Dict[str, Any]]] = None,
+    klines_by_sym: Optional[Dict[str, List[Dict[str, Any]]]] = None,
+    cutoff_date: Optional[str] = None,
+) -> List[Dict[str, Any]]:
     """由已计算的唯一标的生成 L2 八赛道 + L3 七应用等权状态摘要。"""
     groups: List[Tuple[str, str, List[Dict[str, Any]]]] = []
     l2_rows = snap.get("stocks", [])
@@ -692,6 +745,7 @@ def build_sector_regimes(snap: Dict[str, Any], prev_sector_regimes: Optional[Lis
         if rows:
             groups.append(("L3", app.get("name", f"应用 {idx + 1}"), rows))
 
+    crowd_map = compute_sector_crowding(groups, klines_by_sym, cutoff_date)
     regimes: List[Dict[str, Any]] = []
     for layer, name, rows in groups:
         valid_rows = [r for r in rows if r.get("last") is not None]
@@ -733,13 +787,20 @@ def build_sector_regimes(snap: Dict[str, Any], prev_sector_regimes: Optional[Lis
             "action": REGIME_ACTIONS[confirmed],
             "invalidation": {"S1": "跌破近10日低点或2×ATR止损位，或状态退回 S0（任一触发即失效）", "S2": "收盘跌破 MA20 连续2日不收回，或跌破2×ATR止损位，或退回 S0（任一触发即失效）", "S3": "跌破 MA60 或跌破20日高回撤2.5×ATR（任一触发即失效）", "S4": "过热警戒态不建议新建仓；偏离回落或跌破 MA20 触发止盈", "S0": "S0 左侧下跌趋势仅作观察，未达入场确认条件"}[confirmed],
             "sample_size": len(valid_rows),
+            "crowd_pct": crowd_map.get(name),
+            "crowd_alert": bool(crowd_map.get(name) is not None and crowd_map[name] >= 90.0),
         })
     return regimes
 
 
-def sync_sector_regimes(snap: Dict[str, Any], prev_sector_regimes: Optional[List[Dict[str, Any]]] = None) -> None:
+def sync_sector_regimes(
+    snap: Dict[str, Any],
+    prev_sector_regimes: Optional[List[Dict[str, Any]]] = None,
+    klines_by_sym: Optional[Dict[str, List[Dict[str, Any]]]] = None,
+    cutoff_date: Optional[str] = None,
+) -> None:
     derived = snap.setdefault("_derived", {})
-    derived["sector_regimes"] = build_sector_regimes(snap, prev_sector_regimes)
+    derived["sector_regimes"] = build_sector_regimes(snap, prev_sector_regimes, klines_by_sym=klines_by_sym, cutoff_date=cutoff_date)
     regimes = {item["name"]: item["regime"] for item in derived["sector_regimes"]}
     derived["regime"] = regimes
 
@@ -1146,7 +1207,7 @@ def main() -> int:
 
     sync_derived_subarrays(fresh)
     previous_sector = (prev.get("_derived", {}) or {}).get("sector_regimes")
-    sync_sector_regimes(fresh, previous_sector)
+    sync_sector_regimes(fresh, previous_sector, klines_by_sym=klines_by_sym, cutoff_date=target_date)
     kline_last_day = max(
         (b["day"] for b in klines_by_sym.get("sh000001", []) if (b["day"] < target_date if is_intraday else b["day"] <= target_date)),
         default=target_date,

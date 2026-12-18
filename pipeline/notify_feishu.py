@@ -258,6 +258,10 @@ def _alert_section_v2(alerts: Dict[str, Any]) -> List[Dict[str, Any]]:
     if tracking:
         compact = " ｜ ".join(f"{x.get('name')}({_color_pct(x.get('current_ret_pct'))}·第{x.get('days_held', 0)}天)" for x in tracking[:8])
         out.append(_md(f"<font color='grey'>跟踪中（{len(tracking)} 只）：</font>{compact}", size="notation"))
+    crowd_blocked = alerts.get("crowd_blocked") or []
+    if crowd_blocked:
+        names = "、".join(f"{x.get('name')}({x.get('sector')})" for x in crowd_blocked[:4])
+        out.append(_md(f"<font color='orange'>🔥 V3.6 赛道拥挤度≥90% 已拦截 S4 过热标的：{names}</font>", size="notation"))
     return out
 
 
@@ -378,7 +382,7 @@ def main() -> int:
     if args.self_test:
         self_alerts = Path(tempfile.gettempdir()) / "c2c-selftest-alerts.json"
         sample_item = lambda index: {"name": f"测试标的{index}", "code": f"00000{index}", "sector": "光模块", "sector_regime": "S2", "primary_pool": "trend_pullback", "engine_bucket": "overseas" if index % 2 else "domestic", "suggested_weight_pct": 12.5, "tp_score": 60 - index, "score": 60 - index, "regime": "S2", "last": 12.34 + index, "chg_pct": 1.23, "trigger_reasons": ["评分 60"], "invalidation": "收盘跌破 MA20（193.16）连续2日不收回，或跌破2×ATR止损位（166.20），或退回 S0（任一触发即失效）"}
-        self_alerts.write_text(json.dumps({"market_gate": {"label": "✅ 顺势活跃期"}, "new_alerts": [sample_item(i) for i in range(1, 5)], "invalidated_today": [{"name": "失效标的", "code": "000009", "ret_pct": -2.5, "exit_reason": "跌破止损"}], "tracking_watchlist": [{"name": "跟踪标的", "current_ret_pct": 0.0, "days_held": 2}]}, ensure_ascii=False), encoding="utf-8")
+        self_alerts.write_text(json.dumps({"market_gate": {"label": "✅ 顺势活跃期"}, "new_alerts": [sample_item(i) for i in range(1, 5)], "crowd_blocked": [{"name": "过热股", "sector": "光模块"}], "invalidated_today": [{"name": "失效标的", "code": "000009", "ret_pct": -2.5, "exit_reason": "跌破止损"}], "tracking_watchlist": [{"name": "跟踪标的", "current_ret_pct": 0.0, "days_held": 2}]}, ensure_ascii=False), encoding="utf-8")
         payload = build_card("https://example.invalid/c2c/", "close", str(self_alerts))
         text_blob = json.dumps(payload, ensure_ascii=False)
         assert payload.get("msg_type") == "interactive" and "C2C" in text_blob

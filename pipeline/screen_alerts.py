@@ -23,6 +23,7 @@ LEDGER = SIGNAL_DIR / "alert_ledger.jsonl"
 LATEST = SIGNAL_DIR / "alerts_latest.json"
 UTC8 = dt.timezone(dt.timedelta(hours=8))
 _LAST_CORR_DEDUPED: List[Dict[str, Any]] = []
+_LAST_CROWD_BLOCKED: List[Dict[str, Any]] = []
 
 
 def num(value: Any) -> Optional[float]:
@@ -208,8 +209,9 @@ def _catalyst_reasons(sector: str, asof: dt.date, config: Dict[str, Any], ref: D
 
 
 def screen_three_pools(snap: Dict[str, Any], previous_snap: Optional[Dict[str, Any]], rules: Dict[str, Any], static: Optional[Dict[str, Any]] = None, is_intraday: Optional[bool] = None) -> List[Dict[str, Any]]:
-    global _LAST_CORR_DEDUPED
+    global _LAST_CORR_DEDUPED, _LAST_CROWD_BLOCKED
     _LAST_CORR_DEDUPED = []
+    _LAST_CROWD_BLOCKED = []
     static = static or {}
     tags = static.get("stock_tags") or load_json(STATIC_DIR / "stock_tags.json", {})
     ref = static.get("ref_boards") or load_json(STATIC_DIR / "ref_boards.json", {})
@@ -218,6 +220,11 @@ def screen_three_pools(snap: Dict[str, Any], previous_snap: Optional[Dict[str, A
     car = static.get("event_study_car") or load_json(STATIC_DIR / "event_study_car.json", {})
     sector_regime_map = {
         str(item.get("name")): item.get("regime", "—")
+        for item in ((snap.get("_derived") or {}).get("sector_regimes") or [])
+        if item.get("name")
+    }
+    sector_crowd_map = {
+        str(item.get("name")): num(item.get("crowd_pct"))
         for item in ((snap.get("_derived") or {}).get("sector_regimes") or [])
         if item.get("name")
     }
@@ -263,7 +270,18 @@ def screen_three_pools(snap: Dict[str, Any], previous_snap: Optional[Dict[str, A
                 bias = num(row.get("bias_ma20_z"))
                 if engine not in cfg.get("allowed_engines", []) or regime not in cfg.get("allowed_regimes", []) or bias is None or bias > float(cfg.get("max_bias_ma20_z", 1.0)) or tp_score < float(cfg.get("min_tp_score", 60)):
                     continue
-                pool_reasons = [f"{regime} 主升回踩，V3.4 评分 {tp_score:.1f}，MA20乖离Z {bias:+.2f}"]
+                crowd_pct = sector_crowd_map.get(sector)
+                max_crowd = float(cfg.get("max_sector_crowd_pct_for_s4", 90.0))
+                if cfg.get("block_crowded_s4", True) and regime == "S4" and crowd_pct is not None and crowd_pct >= max_crowd:
+                    _LAST_CROWD_BLOCKED.append({"code": code, "name": row.get("name"), "sector": sector, "regime": regime, "crowd_pct": round(crowd_pct, 1), "reason": f"S4过热且赛道拥挤度{crowd_pct:.0f}%≥{max_crowd:.0f}%"})
+                    continue
+                shrink = num(row.get("shrink_5_20"))
+                max_shrink = cfg.get("max_shrink_5_20")
+                if max_shrink is not None and shrink is not None and shrink > float(max_shrink):
+                    continue
+                extra = f"，缩量比 {shrink:.2f}×" if shrink is not None else ""
+                crowd_note = f"，⚠️赛道高拥挤({crowd_pct:.0f}%)" if (crowd_pct is not None and crowd_pct >= max_crowd) else ""
+                pool_reasons = [f"{regime} 主升回踩，V3.6 评分 {tp_score:.1f}，MA20乖离Z {bias:+.2f}{extra}{crowd_note}"]
             elif pool == "bottoming":
                 dd, low, last = num(row.get("dd_hi52_pct")), num(row.get("low_10d")), num(row.get("last"))
                 if regime != "S1" or dd is None or dd > float(cfg.get("max_dd_hi52_pct", -35)) or low is None or last is None or last == 0:
@@ -287,7 +305,7 @@ def screen_three_pools(snap: Dict[str, Any], previous_snap: Optional[Dict[str, A
         priority = {"trend_pullback": 0, "breakout": 1, "catalyst": 2, "bottoming": 3}
         primary = sorted(matched, key=lambda x: priority[x])[0]
         invalidation, stop = build_invalidation(row, regime)
-        results[code] = {"code": code, "name": row.get("name"), "sector": sector, "sector_regime": sector_regime_map.get(sector, "—"), "track_tier": tag.get("track_tier"), "primary_pool": primary, "matched_pools": matched, "score": score, "tp_score": tp_scores.get(code), "engine_bucket": engine_of_sector(sector), "regime": regime, "last": row.get("last"), "chg_pct": row.get("chg_pct"), "avg_amount_20d_yi": row.get("avg_amount_20d_yi"), "stop_price": stop, "invalidation": invalidation, "ret20_series": row.get("ret20_series"), "atr14_pct": row.get("atr14_pct"), "trigger_reasons": [x for pool in matched for x in reasons[pool]]}
+        results[code] = {"code": code, "name": row.get("name"), "sector": sector, "sector_regime": sector_regime_map.get(sector, "—"), "sector_crowd_pct": sector_crowd_map.get(sector), "shrink_5_20": num(row.get("shrink_5_20")), "track_tier": tag.get("track_tier"), "primary_pool": primary, "matched_pools": matched, "score": score, "tp_score": tp_scores.get(code), "engine_bucket": engine_of_sector(sector), "regime": regime, "last": row.get("last"), "chg_pct": row.get("chg_pct"), "avg_amount_20d_yi": row.get("avg_amount_20d_yi"), "stop_price": stop, "invalidation": invalidation, "ret20_series": row.get("ret20_series"), "atr14_pct": row.get("atr14_pct"), "trigger_reasons": [x for pool in matched for x in reasons[pool]]}
     priority = {"trend_pullback": 0, "breakout": 1, "catalyst": 2, "bottoming": 3}
     ordered = sorted(results.values(), key=lambda x: (priority[x["primary_pool"]], -float(x.get("tp_score") if x["primary_pool"] == "trend_pullback" else x["score"]), x["code"]))
     selected: List[Dict[str, Any]] = []; sector_counts: Dict[str, int] = {}
@@ -309,7 +327,8 @@ def screen_three_pools(snap: Dict[str, Any], previous_snap: Optional[Dict[str, A
         selected.append(item)
     gross = float(gate.get("gross_cap", 1.0)); inverses = [1 / max(num(x.get("atr14_pct")) or 3.5, 1.5) for x in selected]; total_inv = sum(inverses) or 1
     for item, inv in zip(selected, inverses):
-        item["suggested_weight_pct"] = round(min(20.0, inv / total_inv * gross * 100), 1)
+        crowd_mult = 0.75 if (item.get("sector_crowd_pct") is not None and item["sector_crowd_pct"] >= 90.0) else 1.0
+        item["suggested_weight_pct"] = round(min(20.0, inv / total_inv * gross * 100 * crowd_mult), 1)
         item.pop("ret20_series", None)
     return selected
 
@@ -373,7 +392,7 @@ def reconcile_watchlist(snap: Dict[str, Any], candidates: List[Dict[str, Any]], 
         item["entry_price"] = item["signal_price"]
         new_alerts.append(item)
     gate = evaluate_market_gate(snap, rules)
-    return {"asof_date": today, "is_intraday": bool((snap.get("_meta") or {}).get("is_intraday", False)), "entry_price_basis": "next_open", "market_gate": gate, "new_alerts": new_alerts, "corr_deduped": list(_LAST_CORR_DEDUPED), "invalidated_today": invalidated, "tracking_watchlist": tracking, "disclaimer": "量化观察候选，不构成投资建议"}
+    return {"asof_date": today, "is_intraday": bool((snap.get("_meta") or {}).get("is_intraday", False)), "entry_price_basis": "next_open", "market_gate": gate, "new_alerts": new_alerts, "corr_deduped": list(_LAST_CORR_DEDUPED), "crowd_blocked": list(_LAST_CROWD_BLOCKED), "invalidated_today": invalidated, "tracking_watchlist": tracking, "disclaimer": "量化观察候选，不构成投资建议"}
 
 
 def _stats(ledger: List[Dict[str, Any]], dates: List[str], snaps: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
@@ -459,6 +478,12 @@ def self_test() -> None:
     tp2 = dict(row, code="TP2", name="主升二号", sector="国产AI芯片", regime="S3", ret20_series=[-1, 0.1, 1.1, 2.1], rs60_kc50_pct=4, atr14_pct=4.0)
     tp_out = screen_three_pools({"_meta": {"asof_date": "2026-12-14"}, "_derived": {"sector_regimes": [{"name": "光模块", "regime": "S3"}, {"name": "国产AI芯片", "regime": "S3"}]}, "stocks": [tp1, tp2]}, None, tp_rules, {"stock_tags": {"TP1": tags["X"], "TP2": tags["X"]}})
     assert tp_out and tp_out[0]["primary_pool"] == "trend_pullback" and tp_out[0]["suggested_weight_pct"] > 0 and _LAST_CORR_DEDUPED and _LAST_CORR_DEDUPED[0]["corr"] > 0.78
+    # V3.6 双金工规则自测：S4+赛道拥挤≥90%拦截，缩量比>1.25过滤
+    s4_crowded = dict(tp1, code="TP3", name="拥挤过热股", regime="S4", shrink_5_20=0.9)
+    s3_spike = dict(tp1, code="TP4", name="放量砸盘股", regime="S3", shrink_5_20=1.6)
+    s3_calm = dict(tp1, code="TP5", name="健康缩量股", regime="S3", shrink_5_20=0.82)
+    v36_out = screen_three_pools({"_meta": {"asof_date": "2026-12-14"}, "_derived": {"sector_regimes": [{"name": "光模块", "regime": "S4", "crowd_pct": 95.0}]}, "stocks": [s4_crowded, s3_spike, s3_calm]}, None, tp_rules, {"stock_tags": {"TP3": tags["X"], "TP4": tags["X"], "TP5": tags["X"]}})
+    assert [x["code"] for x in v36_out] == ["TP5"] and _LAST_CROWD_BLOCKED and _LAST_CROWD_BLOCKED[0]["code"] == "TP3"
     limited = dict(rules); limited["market_gate"] = dict(rules["market_gate"], max_per_sector=0); assert screen_three_pools(base, None, limited, {"stock_tags": tags}) == []
     ledger = [{"event": "new_alert", "date": "2026-12-13", "code": "X", "entry_price": 10, "entry_stop_price": 9.8, "entry_regime": "S2"}]
     invalid = reconcile_watchlist({"_meta": {"asof_date": "2026-12-14"}, "stocks": [dict(row, last=9.7, regime="S0")]}, [], ledger, rules)

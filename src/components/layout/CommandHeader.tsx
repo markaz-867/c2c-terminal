@@ -43,7 +43,7 @@ export function CommandHeader({
             <span className="hidden sm:inline">C2C 传导台</span>
             <span className="sm:hidden">C2C</span>
           </span>
-          <span className="chip chip-c hidden sm:inline-flex">3.5 · 量化动态池</span>
+          <span className="chip chip-c hidden sm:inline-flex">3.6 · 金工动态池</span>
         </div>
 
         <button

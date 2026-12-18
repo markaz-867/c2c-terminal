@@ -76,6 +76,7 @@ export interface LiveEquityRow {
   vol_ratio_20_60?: number | null;
   amount_yi?: number | null;
   avg_amount_20d_yi?: number | null;
+  shrink_5_20?: number | null;
   turnover_pct?: number | null;
   vol20_ann_pct?: number | null;
   atr14_pct?: number | null;
@@ -103,6 +104,8 @@ export interface SectorRegime {
   action: string;
   invalidation?: string;
   sample_size?: number;
+  crowd_pct?: number | null;
+  crowd_alert?: boolean;
 }
 
 export interface StockTag {
@@ -363,7 +366,7 @@ export interface AlertCandidateItem {
   regime: Regime; last: number | null; chg_pct: number | null;
   avg_amount_20d_yi: number | null; stop_price: number | null;
   invalidation: string; trigger_reasons: string[];
-  sector_regime?: string; tp_score?: number | null;
+  sector_regime?: string; sector_crowd_pct?: number | null; shrink_5_20?: number | null; tp_score?: number | null;
   engine_bucket?: 'overseas' | 'domestic' | 'resource' | 'app';
   suggested_weight_pct?: number | null; atr14_pct?: number | null;
 }
@@ -397,6 +400,7 @@ export interface AlertsLatestData {
   history_stats: { 'T+5': AlertHistoryStat; 'T+20': AlertHistoryStat };
   recent_history: AlertHistoryItem[]; disclaimer: string;
   corr_deduped?: Array<{ code: string; name?: string; sector?: string; conflict_with?: string; corr: number }>;
+  crowd_blocked?: Array<{ code: string; name?: string; sector?: string; regime?: string; crowd_pct?: number; reason?: string }>;
 }
 export interface AlertPoolRule {
   label: string; enabled: boolean; tiers: TrackTier[]; min_amount_20d_yi: number;
@@ -405,6 +409,7 @@ export interface AlertPoolRule {
   max_dd_hi52_pct?: number; max_stop_distance_pct?: number;
   catalyst_window_days?: number; min_sector_car_pct?: number;
   allowed_engines?: string[]; allowed_regimes?: string[]; min_tp_score?: number;
+  block_crowded_s4?: boolean; max_sector_crowd_pct_for_s4?: number; max_shrink_5_20?: number;
 }
 export interface AlertRulesConfig {
   _meta: { version: string; updated_at: string; note: string };

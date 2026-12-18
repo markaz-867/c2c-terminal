@@ -279,7 +279,7 @@ export default function App() {
           </DeferredSection>
 
           <footer className="border-t border-line py-5 text-center text-[10px] leading-relaxed text-ink-3">
-            C2C 传导台 3.5 · 量化择时与动态池 · 数据直读 public/data/ 真实抽取 JSON · [C]/[S]/[L]/[—] 四态隔离 ·
+            C2C 传导台 3.6 · 金工择时与动态池 · 数据直读 public/data/ 真实抽取 JSON · [C]/[S]/[L]/[—] 四态隔离 ·
             研究监测口径与行情整理，不构成投资建议。
           </footer>
         </main>
