@@ -1,26 +1,26 @@
 {
   "asof_date": "2026-12-21",
-  "quote_ts_bjt": "2026-12-21 14:25:06 BJT",
+  "quote_ts_bjt": "2026-12-21 16:14:27 BJT",
   "compare_base": "2026-12-18 收盘",
-  "is_intraday": true,
+  "is_intraday": false,
   "indices": [
     {
       "code": "000001",
       "name": "上证指数",
-      "last": 3624.6,
-      "chg_pct": 0.13
+      "last": 3624.26,
+      "chg_pct": 0.12
     },
     {
       "code": "399006",
       "name": "创业板指",
-      "last": 2363.55,
-      "chg_pct": 1.08
+      "last": 2365.32,
+      "chg_pct": 1.15
     },
     {
       "code": "000688",
       "name": "科创50",
-      "last": 1331.9,
-      "chg_pct": -0.89
+      "last": 1329.98,
+      "chg_pct": -1.04
     }
   ],
   "top_gainers": [
@@ -29,20 +29,30 @@
       "name": "万兴科技",
       "layer": "L3 AI 应用",
       "tag": "AI 办公与通用软件",
-      "last": 46.18,
-      "chg_pct": 12.03,
-      "dd_hi52_pct": -62.39,
-      "pe_ttm": -67.21
+      "last": 46.56,
+      "chg_pct": 12.95,
+      "dd_hi52_pct": -62.08,
+      "pe_ttm": -67.77
     },
     {
       "code": "300253",
       "name": "卫宁健康",
       "layer": "L3 AI 应用",
       "tag": "医疗 IT 与医药研发",
-      "last": 6.38,
-      "chg_pct": 11.34,
-      "dd_hi52_pct": -60.35,
-      "pe_ttm": -37.65
+      "last": 6.4,
+      "chg_pct": 11.69,
+      "dd_hi52_pct": -60.22,
+      "pe_ttm": -37.77
+    },
+    {
+      "code": "688777",
+      "name": "中控技术",
+      "layer": "L3 AI 应用",
+      "tag": "工业软件与政企",
+      "last": 63.3,
+      "chg_pct": 10.09,
+      "dd_hi52_pct": -51.27,
+      "pe_ttm": 322.13
     },
     {
       "code": "601360",
@@ -63,16 +73,6 @@
       "chg_pct": 10.01,
       "dd_hi52_pct": -44.12,
       "pe_ttm": 27.63
-    },
-    {
-      "code": "002368",
-      "name": "太极股份",
-      "layer": "L3 AI 应用",
-      "tag": "工业软件与政企",
-      "last": 15.75,
-      "chg_pct": 9.99,
-      "dd_hi52_pct": -42.96,
-      "pe_ttm": -8.01
     }
   ],
   "top_losers": [
@@ -81,50 +81,50 @@
       "name": "海光信息",
       "layer": "L2 半导体",
       "tag": "国产AI芯片",
-      "last": 190.72,
-      "chg_pct": -3.19,
-      "dd_hi52_pct": -51.74,
-      "pe_ttm": 129.21
+      "last": 189.22,
+      "chg_pct": -3.95,
+      "dd_hi52_pct": -52.12,
+      "pe_ttm": 128.2
     },
     {
       "code": "688256",
       "name": "寒武纪",
       "layer": "L2 半导体",
       "tag": "国产AI芯片",
-      "last": 911.58,
-      "chg_pct": -3.02,
-      "dd_hi52_pct": -43.73,
-      "pe_ttm": 137.5
+      "last": 916.45,
+      "chg_pct": -2.51,
+      "dd_hi52_pct": -43.43,
+      "pe_ttm": 138.23
     },
     {
       "code": "688981",
       "name": "中芯国际",
       "layer": "L2 半导体",
       "tag": "国产AI芯片",
-      "last": 117.41,
-      "chg_pct": -2.28,
-      "dd_hi52_pct": -33.42,
-      "pe_ttm": 117.76
+      "last": 117.25,
+      "chg_pct": -2.41,
+      "dd_hi52_pct": -33.51,
+      "pe_ttm": 117.6
     },
     {
       "code": "000603",
       "name": "盛达资源",
       "layer": "上游小金属",
       "tag": "银",
-      "last": 27.44,
-      "chg_pct": -2.03,
-      "dd_hi52_pct": -62.65,
-      "pe_ttm": 21.17
+      "last": 27.46,
+      "chg_pct": -1.96,
+      "dd_hi52_pct": -62.62,
+      "pe_ttm": 21.18
     },
     {
-      "code": "688498",
-      "name": "源杰科技",
+      "code": "688313",
+      "name": "仕佳光子",
       "layer": "L2 半导体",
       "tag": "光模块",
-      "last": 783.64,
-      "chg_pct": -1.67,
-      "dd_hi52_pct": -60.16,
-      "pe_ttm": 88.1
+      "last": 92.64,
+      "chg_pct": -1.45,
+      "dd_hi52_pct": -55.17,
+      "pe_ttm": 63.61
     }
   ],
   "deepest_drawdown": [
@@ -133,50 +133,50 @@
       "name": "宏和科技",
       "layer": "L2 半导体",
       "tag": "电子布",
-      "last": 71.73,
-      "chg_pct": -0.31,
-      "dd_hi52_pct": -76.4,
-      "pe_ttm": 80.44
+      "last": 71.71,
+      "chg_pct": -0.33,
+      "dd_hi52_pct": -76.41,
+      "pe_ttm": 80.42
     },
     {
       "code": "688521",
       "name": "芯原股份",
       "layer": "L2 半导体",
       "tag": "国产AI芯片",
-      "last": 90.9,
-      "chg_pct": 1.0,
-      "dd_hi52_pct": -75.8,
-      "pe_ttm": -45.51
+      "last": 90.8,
+      "chg_pct": 0.89,
+      "dd_hi52_pct": -75.83,
+      "pe_ttm": -45.46
     },
     {
       "code": "688246",
       "name": "嘉和美康",
       "layer": "L3 AI 应用",
       "tag": "医疗 IT 与医药研发",
-      "last": 10.16,
-      "chg_pct": 9.25,
-      "dd_hi52_pct": -73.95,
-      "pe_ttm": -7.04
+      "last": 10.2,
+      "chg_pct": 9.68,
+      "dd_hi52_pct": -73.85,
+      "pe_ttm": -7.06
     },
     {
       "code": "603986",
       "name": "兆易创新",
       "layer": "L2 半导体",
       "tag": "HBM",
-      "last": 226.18,
-      "chg_pct": 0.47,
-      "dd_hi52_pct": -73.29,
-      "pe_ttm": 13.69
+      "last": 225.73,
+      "chg_pct": 0.27,
+      "dd_hi52_pct": -73.34,
+      "pe_ttm": 13.66
     },
     {
       "code": "601020",
       "name": "华钰矿业",
       "layer": "上游小金属",
       "tag": "锑",
-      "last": 12.01,
-      "chg_pct": 0.42,
-      "dd_hi52_pct": -71.55,
-      "pe_ttm": 48.15
+      "last": 12.05,
+      "chg_pct": 0.75,
+      "dd_hi52_pct": -71.46,
+      "pe_ttm": 48.31
     }
   ]
 }

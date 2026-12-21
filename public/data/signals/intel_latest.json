@@ -1,7 +1,7 @@
 {
   "_meta": {
-    "asof_date": "2026-12-18",
-    "generated_at_bjt": "2026-12-18T16:51:09.708148+08:00",
+    "asof_date": "2026-12-21",
+    "generated_at_bjt": "2026-12-21T16:51:03.910211+08:00",
     "state_note": "[L] 公告为官方事实；[O] 情报仅供观察，零污染量化评分与正式催化剂日历。",
     "llm_mode": "deterministic",
     "source_health": {
@@ -11,88 +11,62 @@
       "errors": []
     }
   },
-  "stock_announcements": [
-    {
-      "code": "603236",
-      "name": "移远通信",
-      "risk_level": "risk",
-      "badge": "🔴 风险警示",
-      "notice_date": "2026-12-17",
-      "title": "移远通信:关于重大诉讼的公告",
-      "url": "https://data.eastmoney.com/notices/detail/603236/AN202612161832782558.html",
-      "art_code": "AN202612161832782558",
-      "state": "L"
-    },
-    {
-      "code": "603306",
-      "name": "华懋科技",
-      "risk_level": "positive",
-      "badge": "🟢 积极催化",
-      "notice_date": "2026-12-15",
-      "title": "华懋科技:关于2026年第二次以集中竞价交易方式回购公司股份的回购报告书",
-      "url": "https://data.eastmoney.com/notices/detail/603306/AN202612141832690939.html",
-      "art_code": "AN202612141832690939",
-      "state": "L"
-    }
-  ],
+  "stock_announcements": [],
   "industry_intel": [
     {
-      "id": "intel-d780ae7cb4b3aa54",
-      "title": "Breaking The Memory Wall: How HBM Powers AI Data Centers",
-      "title_zh": "打破内存墙：HBM 如何为人工智能数据中心提供动力",
-      "summary_zh": "人工智能工作负载正在突破系统性能的极限，使内存带宽成为瓶颈。",
-      "impact_zh": "关注hbm, data center对产业链供需、资本开支或国产替代预期的影响。",
+      "id": "intel-8c3bb20f3b267fcf",
+      "title": "CounterPoint：2027 年三星电子 HBM 出货份额预计达 40%，超越 SK 海力士登顶",
+      "title_zh": "CounterPoint：2027 年三星电子 HBM 出货份额预计达 40%，超越 SK 海力士登顶",
+      "summary_zh": "IT之家 12 月 21 日消息，根据 Counterpoint Research 最新预测，三星电子预计将在 2027 年以 40% 的 HBM（高带宽内存）出货份额超越 SK 海力士（37%）， 登顶全球第一 。而在 2026 年，SK 海力士以 46% 的份额保持领先，三星电子以 31% 紧随其后。 美光科技的份额预计将从 2026 年的 22% 小幅提升至 2027 年的 23%，持续稳居全球第三。 IT之家注意到，三星电子的份额预计将在一年内提升 9 个百分点，而 SK 海力士则预计下降 9 个百分点，两家厂商的排名将在 2027 年完成互换。 2026 年与 2027 年全球 HBM 出货份额对比 ▲ 数据来源：Counterpoint Research Memory (DRAM) Tracker and Forecast, Q3 2026，存在四舍五入 HBM4 领域的竞争也在持续升温。2026 年第三季度，SK...",
+      "impact_zh": "关注hbm对产业链供需、资本开支或国产替代预期的影响。",
       "future_event": "",
       "layer": "L2",
       "sector": "算力产业链",
       "engine_bucket": "resource",
-      "importance": 5,
-      "source": "SemiEngineering",
-      "published_at": "Thu, 17 Dec 2026 08:03:18 +0000",
-      "url": "https://semiengineering.com/breaking-the-memory-wall-how-hbm-powers-ai-data-centers/",
+      "importance": 4,
+      "source": "IT之家",
+      "published_at": "Mon, 21 Dec 2026 04:48:52 GMT",
+      "url": "https://www.ithome.com/1/044/989.htm",
       "matched_keywords": [
-        "hbm",
-        "data center"
+        "hbm"
       ],
       "state": "O"
     },
     {
-      "id": "intel-7e38a7942843868b",
-      "title": "High-NA EUV: The Next Generation Of AI Chipmaking Emerges",
-      "title_zh": "高数值孔径EUV：下一代人工智能芯片制造的崛起",
-      "summary_zh": "更精细的特征、更简单的图案化和新的设计可能性可能会重塑人工智能芯片的竞争格局，但要将它们引入大规模制造，将需要整个半导体生态系统的变革。",
-      "impact_zh": "关注high-na, euv对产业链供需、资本开支或国产替代预期的影响。",
+      "id": "intel-90ed67c0fe2d55d2",
+      "title": "《GTA 6》非官方 Linux 移植版在 AMD 平台平均帧率突破 30fps，可玩性评分达 97.2%",
+      "title_zh": "《GTA 6》非官方 Linux 移植版在 AMD 平台平均帧率突破 30fps，可玩性评分达 97.2%",
+      "summary_zh": "IT之家 12 月 21 日消息，《GTA 6》非官方 PC 移植项目持续取得显著进展，一款名为 PengVIn 的 Linux 独占移植项目，如今在 AMD 硬件平台上的平均帧率已超过 30fps。此时距离 R 星正式推出《GTA 6》主机版仅过去约一个月。 据 Tom's Hardware 发现，在由玩家社区运营、专门追踪各类《GTA 6》非官方 PC 移植项目进展的 PortWatch VI 平台上，PengVIn 以 97.2% 的可玩性评分位居榜首。据悉，该项目约有一半的测试者实现了 35fps 左右的帧率。 需要说明的是，PortWatch VI 的可玩性评分综合考虑了游戏流程推进情况、帧率、相较于 Xbox Series X 的画面还原度以及内存占用等因素。 据IT之家了解，100% 的评分意味着游戏能够在中端 PC 上以 30fps 运行，同时达到与主机版相当的画质，并不代表游戏的所有内容和功能均已完成移植。...",
+      "impact_zh": "关注amd对产业链供需、资本开支或国产替代预期的影响。",
       "future_event": "",
       "layer": "L2",
       "sector": "算力产业链",
       "engine_bucket": "overseas",
-      "importance": 5,
-      "source": "SemiEngineering",
-      "published_at": "Thu, 17 Dec 2026 08:01:31 +0000",
-      "url": "https://semiengineering.com/high-na-euv-the-next-generation-of-ai-chipmaking-emerges/",
+      "importance": 4,
+      "source": "IT之家",
+      "published_at": "Mon, 21 Dec 2026 03:38:35 GMT",
+      "url": "https://www.ithome.com/1/044/979.htm",
       "matched_keywords": [
-        "high-na",
-        "euv"
+        "amd"
       ],
       "state": "O"
     },
     {
-      "id": "intel-30f6ca8a5a030b89",
-      "title": "High-NA EUV: Up In Stitches",
-      "title_zh": "高NA EUV：缝合在一起",
-      "summary_zh": "新的掩模尺寸、设计规则和 ILT 旨在解决高数值孔径 EUV 的半场拼接挑战。",
-      "impact_zh": "关注high-na, euv对产业链供需、资本开支或国产替代预期的影响。",
+      "id": "intel-f7509652e1349b8a",
+      "title": "西风预告 RX 7900 XTX 显卡，类 AMD Radeon VII 极简外观设计",
+      "title_zh": "西风预告 RX 7900 XTX 显卡，类 AMD Radeon VII 极简外观设计",
+      "summary_zh": "IT之家 12 月 21 日消息，显卡品牌西风 (ZEPHYR) 本月 19 日联合B站 UP 主 @显卡少女楹楹子 发布产品预告，展示了其即将发售的 RX 7900 XTX 显卡。 ▲ 图源： 西风显卡official & 显卡少女楹楹子 可以看到该显卡采用 3 风扇模具， 拥有致敬 Radeon VII 的简洁工业风格设计 。 ▲ 图源： 西风显卡official & 显卡少女楹楹子 其配备红色 \"R\" 角灯，侧面则有 \"ZEPHER\" 品牌徽标灯带。 ▲ 图源： 西风显卡official & 显卡少女楹楹子 IT之家注意到，西风在 2025 年 7 月的预热 中曾表示其风冷旗舰显卡原型设计采用压铸一体成形 + CNC 铣削工艺合金外壳，配备 102mm 双滚珠轴承环叶风扇。 上述元素很可能已被用于近期亮相的这张 RX 7900 XTX 。",
+      "impact_zh": "关注amd对产业链供需、资本开支或国产替代预期的影响。",
       "future_event": "",
       "layer": "L2",
       "sector": "算力产业链",
       "engine_bucket": "overseas",
-      "importance": 5,
-      "source": "SemiEngineering",
-      "published_at": "Thu, 17 Dec 2026 08:07:26 +0000",
-      "url": "https://semiengineering.com/high-na-euv-up-in-stitches/",
+      "importance": 4,
+      "source": "IT之家",
+      "published_at": "Mon, 21 Dec 2026 08:37:37 GMT",
+      "url": "https://www.ithome.com/1/045/175.htm",
       "matched_keywords": [
-        "high-na",
-        "euv"
+        "amd"
       ],
       "state": "O"
     }
