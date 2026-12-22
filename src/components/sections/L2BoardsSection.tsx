@@ -203,10 +203,27 @@ export function L2BoardsSection({ boards, ledger, snapshot, l2Visuals, diff, act
                       {(m.kinds.includes('cal') || m.kinds.includes('calendar')) && <span className="chip chip-l">含日历</span>}
                       {activeKey === '上游小金属' && i <= 8 && <span className="chip chip-c">{i === 5 ? '进度条' : i === 8 ? '含日历' : '含图谱'}</span>}
                     </button>
-                    {open && (
+                    {open && (() => {
+                      const isLiveModule = i === 6 && activeKey !== '上游小金属' && Boolean(liveMode[i]);
+                      const validChg = cellRows.map((r) => r.chg_pct).filter((v): v is number => v != null);
+                      const validYtd = cellRows.map((r) => r.ytd_pct).filter((v): v is number => v != null);
+                      const validDd = cellRows.map((r) => r.dd_hi52_pct).filter((v): v is number => v != null);
+                      const avgOf = (arr: number[]) => (arr.length ? `${(arr.reduce((a, b) => a + b, 0) / arr.length >= 0 ? '+' : '')}${(arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1)}%` : '—');
+                      const ddRange = validDd.length ? `${Math.min(...validDd).toFixed(1)}% ~ ${Math.max(...validDd).toFixed(1)}%` : '—';
+                      return (
                       <div className="space-y-2 border-t border-line px-3 py-3">
-                        {m.cap && <div className="text-[10px] text-ink-3">{stripMd(m.cap)}</div>}
-                        {m.lede && <p className="text-[11px] leading-relaxed text-ink-2">{stripMd(m.lede)}</p>}
+                        {isLiveModule ? (
+                          <div className="text-[10px] text-ink-3">[L] 当前快照直读 · 行情时点 {snapshot._meta.asof_date}（前复权 QFQ）· 点击柱条或下方行情表查看单只详情</div>
+                        ) : (
+                          m.cap && <div className="text-[10px] text-ink-3">{stripMd(m.cap)}</div>
+                        )}
+                        {isLiveModule ? (
+                          <p className="text-[11px] leading-relaxed text-ink-2">
+                            当前快照（{snapshot._meta.asof_date}）共 {cellRows.length} 只{activeKey}标的：今日均涨跌 {avgOf(validChg)} · YTD 均涨跌 {avgOf(validYtd)} · 距 52 周高回撤区间 {ddRange}（[L] 实时前复权口径；如需对照 9 月研究原版观点，请切换下方「[S] 2026-09-04 研究原图」）。
+                          </p>
+                        ) : (
+                          m.lede && <p className="text-[11px] leading-relaxed text-ink-2">{stripMd(m.lede)}</p>
+                        )}
                         {(m.kinds.includes('cal') || m.kinds.includes('calendar')) && <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">{activeCatalysts.map((item) => <button type="button" key={item.id} onClick={() => onOpen({ kind: 'catalyst', item })} className="rounded border border-line p-2.5 text-left hover:border-accent"><div className="flex items-center gap-1.5 text-[10px] text-ink-3"><span className="num">{item.window}</span><span className="chip chip-c">[{item.grade}]</span>{item.isKey && <span className="chip chip-l">关键节点</span>}{statuses?.items[item.id] && <span className="chip">{CATALYST_STATUS_LABEL[statuses.items[item.id].status]}</span>}</div><div className="mt-1 text-[11px] font-semibold">{item.title}</div><div className="mt-1 text-[10px] text-ink-2">{item.detail}</div></button>)}</div>}
                         {activeKey === '上游小金属' && i <= 8 && <SmallMetalVisuals modIndex={i} snapshot={snapshot} theme={theme} onOpen={onOpen} />}
                         {m.legend.length > 0 && (
@@ -216,9 +233,9 @@ export function L2BoardsSection({ boards, ledger, snapshot, l2Visuals, diff, act
                         )}
                         {hasSvgs && (
                           <div className="space-y-2">
-                            {i === 6 && (
+                            {i === 6 && !liveMode[i] && (
                               <div className="rounded border border-amber/40 bg-amber/5 px-2.5 py-1 text-[10px] text-amber">
-                                [S] 2026-09-04 研究快照原图（仅供结构对照）· 最新前复权行情与估值请见下方 [L] 赛道专属行情表
+                                [S] 2026-09-04 研究快照原图（仅供结构对照）· 最新前复权行情与估值请切换「[L] 实时前复权图谱」或见下方 [L] 赛道专属行情表
                               </div>
                             )}
                             {(!liveMode[i] || i !== 6) && modVis?.svgs.map((svgHtml, si) => (
@@ -295,9 +312,14 @@ export function L2BoardsSection({ boards, ledger, snapshot, l2Visuals, diff, act
                           )
                         )}
                         {i === 6 && activeKey !== '上游小金属' && liveMode[i] && <PoolLiveChart title={`${activeKey} · 实时行情与估值图谱`} rows={cellRows} theme={theme} onOpen={onOpen} />}
-                        {m.hint && <div className="text-[10px] leading-relaxed text-ink-3">说明：{stripMd(m.hint)}</div>}
+                        {isLiveModule ? (
+                          <div className="text-[10px] leading-relaxed text-ink-3">说明：[L] 实时行情来自腾讯/东财双源前复权（{snapshot._meta.asof_date}），PE(TTM)/PB 来自实时快照；中国股市惯例红涨绿跌。切换至「[S] 2026-09-04 研究原图」可回看 V1 历史研报结论。</div>
+                        ) : (
+                          m.hint && <div className="text-[10px] leading-relaxed text-ink-3">说明：{stripMd(m.hint)}</div>
+                        )}
                       </div>
-                    )}
+                      );
+                    })()}
                   </article>
                 );
               })}
