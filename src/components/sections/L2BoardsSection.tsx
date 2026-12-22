@@ -117,7 +117,7 @@ export function L2BoardsSection({ boards, ledger, snapshot, l2Visuals, diff, act
         <div>
           <h2 className="serif text-[17px] font-bold">三 · L2 半导体八赛道深度工作台</h2>
           <p className="mt-0.5 text-[11px] text-ink-2">
-            [S] 研究快照 原 7 赛道 asof {boards._meta.ref_asof} / 上游小金属 asof {boards._meta.metal_asof ?? '2026-12-01'} · {VERIFIED_NOTE}。
+            [S] 研究快照 原 7 赛道 asof {boards._meta.ref_asof} / 上游小金属 asof {boards._meta.metal_asof ?? '2026-12-01'} · {boards._meta.q4_update_asof ? `Q4 产业纪要更新至 ${boards._meta.q4_update_asof} · ` : ''}{VERIFIED_NOTE}。
           </p>
         </div>
         <span className="chip chip-s">懒加载 · 当前仅渲染 1 / {sectorKeys.length} 赛道</span>
@@ -153,6 +153,22 @@ export function L2BoardsSection({ boards, ledger, snapshot, l2Visuals, diff, act
               </div>
             ))}
           </div>
+
+          {board.q4_update && (
+            <div className="card mt-3 border-accent/40 bg-accent/5 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-[12px] font-semibold text-ink">
+                  <span>📌 2026 Q4 最新产业动态</span>
+                  <span className="chip border-accent text-accent">[O] {board.q4_update.asof} 更新</span>
+                </div>
+                <span className="text-[10px] text-ink-3">来源：{board.q4_update.sources}</span>
+              </div>
+              <div className="mt-1.5 text-[11px] font-semibold text-accent">{board.q4_update.headline}</div>
+              <ul className="mt-1.5 list-inside list-disc space-y-1 text-[11px] leading-relaxed text-ink-2">
+                {board.q4_update.points.map((pt, idx) => <li key={idx}>{pt}</li>)}
+              </ul>
+            </div>
+          )}
 
           <div className="card mt-3 p-3.5">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">

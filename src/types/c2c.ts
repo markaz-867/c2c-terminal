@@ -550,6 +550,12 @@ export interface BoardMod {
   legend: string[];
   kinds: string[];
 }
+export interface BoardQ4Update {
+  asof: string;
+  headline: string;
+  points: string[];
+  sources: string;
+}
 export interface L2Board {
   title: string;
   sub: string;
@@ -557,6 +563,7 @@ export interface L2Board {
   kpis: BoardKpi[];
   mods: BoardMod[];
   footer: string;
+  q4_update?: BoardQ4Update;
 }
 export interface MatrixCell {
   title: string;
@@ -574,6 +581,7 @@ export interface BoardsData {
     l2_sectors_count: number;
     ref_asof: string;
     metal_asof: string;
+    q4_update_asof?: string;
     state: DataState;
   };
   l2_boards: L2Board[];
