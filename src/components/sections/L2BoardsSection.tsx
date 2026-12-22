@@ -17,6 +17,7 @@ import { PoolLiveChart } from '../charts/PoolLiveChart';
 import { SmallMetalVisuals } from '../charts/SmallMetalVisuals';
 import { CATALYST_STATUS_LABEL, mergeCatalystStatuses } from '../../utils/catalyst';
 import { displayModuleTitle } from '../../utils/visuals';
+import { buildLiveSectorCommentary } from '../../utils/boardCommentary';
 
 interface Props {
   boards: BoardsData;
@@ -205,11 +206,7 @@ export function L2BoardsSection({ boards, ledger, snapshot, l2Visuals, diff, act
                     </button>
                     {open && (() => {
                       const isLiveModule = i === 6 && activeKey !== '上游小金属' && Boolean(liveMode[i]);
-                      const validChg = cellRows.map((r) => r.chg_pct).filter((v): v is number => v != null);
-                      const validYtd = cellRows.map((r) => r.ytd_pct).filter((v): v is number => v != null);
-                      const validDd = cellRows.map((r) => r.dd_hi52_pct).filter((v): v is number => v != null);
-                      const avgOf = (arr: number[]) => (arr.length ? `${(arr.reduce((a, b) => a + b, 0) / arr.length >= 0 ? '+' : '')}${(arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1)}%` : '—');
-                      const ddRange = validDd.length ? `${Math.min(...validDd).toFixed(1)}% ~ ${Math.max(...validDd).toFixed(1)}%` : '—';
+                      const sectorRegime = snapshot._derived?.sector_regimes?.find((s) => s.layer === 'L2' && s.name === activeKey) ?? null;
                       return (
                       <div className="space-y-2 border-t border-line px-3 py-3">
                         {isLiveModule ? (
@@ -219,7 +216,7 @@ export function L2BoardsSection({ boards, ledger, snapshot, l2Visuals, diff, act
                         )}
                         {isLiveModule ? (
                           <p className="text-[11px] leading-relaxed text-ink-2">
-                            当前快照（{snapshot._meta.asof_date}）共 {cellRows.length} 只{activeKey}标的：今日均涨跌 {avgOf(validChg)} · YTD 均涨跌 {avgOf(validYtd)} · 距 52 周高回撤区间 {ddRange}（[L] 实时前复权口径；如需对照 9 月研究原版观点，请切换下方「[S] 2026-09-04 研究原图」）。
+                            {buildLiveSectorCommentary(activeKey, snapshot._meta.asof_date, cellRows, sectorRegime)}
                           </p>
                         ) : (
                           m.lede && <p className="text-[11px] leading-relaxed text-ink-2">{stripMd(m.lede)}</p>
