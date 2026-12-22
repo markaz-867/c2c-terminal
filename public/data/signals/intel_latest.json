@@ -1,7 +1,7 @@
 {
   "_meta": {
-    "asof_date": "2026-12-21",
-    "generated_at_bjt": "2026-12-21T16:51:03.910211+08:00",
+    "asof_date": "2026-12-22",
+    "generated_at_bjt": "2026-12-22T16:51:01.779320+08:00",
     "state_note": "[L] 公告为官方事实；[O] 情报仅供观察，零污染量化评分与正式催化剂日历。",
     "llm_mode": "deterministic",
     "source_health": {
@@ -14,65 +14,65 @@
   "stock_announcements": [],
   "industry_intel": [
     {
-      "id": "intel-8c3bb20f3b267fcf",
-      "title": "CounterPoint：2027 年三星电子 HBM 出货份额预计达 40%，超越 SK 海力士登顶",
-      "title_zh": "CounterPoint：2027 年三星电子 HBM 出货份额预计达 40%，超越 SK 海力士登顶",
-      "summary_zh": "IT之家 12 月 21 日消息，根据 Counterpoint Research 最新预测，三星电子预计将在 2027 年以 40% 的 HBM（高带宽内存）出货份额超越 SK 海力士（37%）， 登顶全球第一 。而在 2026 年，SK 海力士以 46% 的份额保持领先，三星电子以 31% 紧随其后。 美光科技的份额预计将从 2026 年的 22% 小幅提升至 2027 年的 23%，持续稳居全球第三。 IT之家注意到，三星电子的份额预计将在一年内提升 9 个百分点，而 SK 海力士则预计下降 9 个百分点，两家厂商的排名将在 2027 年完成互换。 2026 年与 2027 年全球 HBM 出货份额对比 ▲ 数据来源：Counterpoint Research Memory (DRAM) Tracker and Forecast, Q3 2026，存在四舍五入 HBM4 领域的竞争也在持续升温。2026 年第三季度，SK...",
-      "impact_zh": "关注hbm对产业链供需、资本开支或国产替代预期的影响。",
-      "future_event": "",
-      "layer": "L2",
-      "sector": "算力产业链",
-      "engine_bucket": "resource",
-      "importance": 4,
-      "source": "IT之家",
-      "published_at": "Mon, 21 Dec 2026 04:48:52 GMT",
-      "url": "https://www.ithome.com/1/044/989.htm",
-      "matched_keywords": [
-        "hbm"
-      ],
-      "state": "O"
-    },
-    {
-      "id": "intel-90ed67c0fe2d55d2",
-      "title": "《GTA 6》非官方 Linux 移植版在 AMD 平台平均帧率突破 30fps，可玩性评分达 97.2%",
-      "title_zh": "《GTA 6》非官方 Linux 移植版在 AMD 平台平均帧率突破 30fps，可玩性评分达 97.2%",
-      "summary_zh": "IT之家 12 月 21 日消息，《GTA 6》非官方 PC 移植项目持续取得显著进展，一款名为 PengVIn 的 Linux 独占移植项目，如今在 AMD 硬件平台上的平均帧率已超过 30fps。此时距离 R 星正式推出《GTA 6》主机版仅过去约一个月。 据 Tom's Hardware 发现，在由玩家社区运营、专门追踪各类《GTA 6》非官方 PC 移植项目进展的 PortWatch VI 平台上，PengVIn 以 97.2% 的可玩性评分位居榜首。据悉，该项目约有一半的测试者实现了 35fps 左右的帧率。 需要说明的是，PortWatch VI 的可玩性评分综合考虑了游戏流程推进情况、帧率、相较于 Xbox Series X 的画面还原度以及内存占用等因素。 据IT之家了解，100% 的评分意味着游戏能够在中端 PC 上以 30fps 运行，同时达到与主机版相当的画质，并不代表游戏的所有内容和功能均已完成移植。...",
-      "impact_zh": "关注amd对产业链供需、资本开支或国产替代预期的影响。",
+      "id": "intel-5cd5c398503b394b",
+      "title": "ASML 就美国 MATCH 法案发声明：暂不会影响运营，2027 年 DUV 产能仍将提升 30%",
+      "title_zh": "ASML 就美国 MATCH 法案发声明：暂不会影响运营，2027 年 DUV 产能仍将提升 30%",
+      "summary_zh": "IT之家 12 月 22 日消息，荷兰光刻机制造商阿斯麦（ASML）今日发布声明，就美国国会投票通过《2026 年出口管制现代化法案》中的《硬件技术控制多边协同法案》（MATCH 法案）一事回应。 阿斯麦表示，公司正在研究和评估该法案可能对客户产生的影响，此次投票暂时不会对公司的运营产生直接影响。 美国众议院于当地时间 12 月 21 日以 331 票赞成、0 票反对的结果通过《2026 年出口管制现代化法案》。该法案整合了此前提出的多项出口管制措施，包括 MATCH 法案、《人工智能监管法案》和《芯片安全法案》等，旨在推动美国及其盟友协调半导体技术出口限制。法案目前仍需提交美国总统签署，尚未正式生效。 阿斯麦在声明中指出，相关法案的实施过程涉及多个复杂层面，其中包括政府间磋商。路透社报道称，美国希望通过相关机制推动荷兰、日本等盟友协调出口管制政策，相关磋商可能影响半导体制造设备对华出口及后续服务。...",
+      "impact_zh": "关注asml对产业链供需、资本开支或国产替代预期的影响。",
       "future_event": "",
       "layer": "L2",
       "sector": "算力产业链",
       "engine_bucket": "overseas",
       "importance": 4,
       "source": "IT之家",
-      "published_at": "Mon, 21 Dec 2026 03:38:35 GMT",
-      "url": "https://www.ithome.com/1/044/979.htm",
+      "published_at": "Tue, 22 Dec 2026 08:35:44 GMT",
+      "url": "https://www.ithome.com/1/045/783.htm",
       "matched_keywords": [
-        "amd"
+        "asml"
       ],
       "state": "O"
     },
     {
-      "id": "intel-f7509652e1349b8a",
-      "title": "西风预告 RX 7900 XTX 显卡，类 AMD Radeon VII 极简外观设计",
-      "title_zh": "西风预告 RX 7900 XTX 显卡，类 AMD Radeon VII 极简外观设计",
-      "summary_zh": "IT之家 12 月 21 日消息，显卡品牌西风 (ZEPHYR) 本月 19 日联合B站 UP 主 @显卡少女楹楹子 发布产品预告，展示了其即将发售的 RX 7900 XTX 显卡。 ▲ 图源： 西风显卡official & 显卡少女楹楹子 可以看到该显卡采用 3 风扇模具， 拥有致敬 Radeon VII 的简洁工业风格设计 。 ▲ 图源： 西风显卡official & 显卡少女楹楹子 其配备红色 \"R\" 角灯，侧面则有 \"ZEPHER\" 品牌徽标灯带。 ▲ 图源： 西风显卡official & 显卡少女楹楹子 IT之家注意到，西风在 2025 年 7 月的预热 中曾表示其风冷旗舰显卡原型设计采用压铸一体成形 + CNC 铣削工艺合金外壳，配备 102mm 双滚珠轴承环叶风扇。 上述元素很可能已被用于近期亮相的这张 RX 7900 XTX 。",
-      "impact_zh": "关注amd对产业链供需、资本开支或国产替代预期的影响。",
+      "id": "intel-efde4204fcb841d1",
+      "title": "MiniMax 与四家国产 EDA 龙头企业达成战略合作：含华大九天、概伦电子、鸿芯微纳、芯和半导体",
+      "title_zh": "MiniMax 与四家国产 EDA 龙头企业达成战略合作：含华大九天、概伦电子、鸿芯微纳、芯和半导体",
+      "summary_zh": "IT之家 12 月 22 日消息，MiniMax 今天宣布与四家国产 EDA 龙头企业达成战略合作：与华大九天共同研发芯片设计智能体，与概伦电子合作开展模拟芯片设计，与鸿芯微纳推进数字芯片设计，以及与芯和半导体探索芯片封装方案，推动大模型与工业软件的双向协同迭代。 据介绍，MiniMax 已在华大九天的支持下， 将 10 余款国产 EDA 工具接入模型训练环境 ，让模型直接从实际运行日志、仿真结果和验证报告中学习。 数字芯片设计方面，MiniMax 联合华大九天、中科院计算所 ChipGPT 团队， 利用 M4 大模型完成稀疏注意力（IT之家注：MSA）加速器从 RTL 代码编写到物理版图的全流程设计 。 该加速器基于 55nm CMOS 工艺设计，集成约 427.5 万个逻辑门，版图面积为 12.05 平方毫米，已在两类 FPGA 平台上通过 4920 万组测试激励验证。据项目组评估，在 32K...",
+      "impact_zh": "关注半导体对产业链供需、资本开支或国产替代预期的影响。",
       "future_event": "",
-      "layer": "L2",
+      "layer": "国产",
       "sector": "算力产业链",
-      "engine_bucket": "overseas",
+      "engine_bucket": "domestic",
       "importance": 4,
       "source": "IT之家",
-      "published_at": "Mon, 21 Dec 2026 08:37:37 GMT",
-      "url": "https://www.ithome.com/1/045/175.htm",
+      "published_at": "Tue, 22 Dec 2026 06:46:13 GMT",
+      "url": "https://www.ithome.com/1/045/673.htm",
       "matched_keywords": [
-        "amd"
+        "半导体"
+      ],
+      "state": "O"
+    },
+    {
+      "id": "intel-86dbe40f37f156f5",
+      "title": "印度首款自主设计制造量子芯片发布，10 量子比特",
+      "title_zh": "印度首款自主设计制造量子芯片发布，10 量子比特",
+      "summary_zh": "IT之家 12 月 22 日消息，印度量子硬件制造企业 Srsti Quantum 当地时间昨日在安得拉邦阿马拉瓦蒂量子谷举办的 2026 年量子飞跃日活动上发布了 该国首款自主设计制造的量子芯片 。 IT之家了解到，这款芯片采用超导量子比特技术路线，尺寸 10×10 (mm)， 集成 10 个量子比特 ，已在＜4K 的低温下通过测试。 Srsti Quantum 还计划在阿马拉瓦蒂建设开放式量子晶圆厂，为印度本土企业打造一个集成量子芯片设计、仿真、制造、封装、测试的综合性平台。 在本次量子飞跃日上，印度安得拉邦还宣布 向欧美出口本地制造量子系统 、 向美国出口量子布线 ，推出了 18 项量子生态系统促进举措，合作伙伴间签署了 29 份谅解备忘录。",
+      "impact_zh": "关注芯片对产业链供需、资本开支或国产替代预期的影响。",
+      "future_event": "",
+      "layer": "国产",
+      "sector": "算力产业链",
+      "engine_bucket": "domestic",
+      "importance": 4,
+      "source": "IT之家",
+      "published_at": "Tue, 22 Dec 2026 05:34:47 GMT",
+      "url": "https://www.ithome.com/1/045/564.htm",
+      "matched_keywords": [
+        "芯片"
       ],
       "state": "O"
     }
   ],
   "proposal_summary": {
-    "pending_count": 0,
-    "new_today_count": 0
+    "pending_count": 1,
+    "new_today_count": 1
   }
 }

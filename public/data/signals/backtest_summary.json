@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generated_at": "2026-12-21T08:50:43+00:00",
+    "generated_at": "2026-12-22T08:50:44+00:00",
     "source": "signals/history.jsonl + real snapshot closes",
     "entry_price_basis": "next_open",
     "zero_lookahead": true
@@ -13,13 +13,13 @@
   ],
   "horizons": {
     "T+5": {
-      "avg_ret_pct": -3.5042,
-      "excess_kc50_pct": -2.8588,
-      "excess_pool_pct": -2.6858,
-      "win_rate_kc50_pct": 33.33,
-      "n": 9,
-      "sample_sufficient": false,
-      "note": "样本积累中（n<10），暂不下统计结论"
+      "avg_ret_pct": -3.2805,
+      "excess_kc50_pct": -2.2275,
+      "excess_pool_pct": -2.5111,
+      "win_rate_kc50_pct": 40.0,
+      "n": 10,
+      "sample_sufficient": true,
+      "note": ""
     },
     "T+20": {
       "avg_ret_pct": null,
@@ -72,11 +72,11 @@
     },
     "price_only_3d": {
       "T+5": {
-        "avg_ret_pct": -4.2179,
-        "excess_kc50_pct": -3.4195,
-        "excess_pool_pct": -3.0297,
-        "win_rate_kc50_pct": 28.57,
-        "n": 7,
+        "avg_ret_pct": -3.849,
+        "excess_kc50_pct": -2.5603,
+        "excess_pool_pct": -2.7683,
+        "win_rate_kc50_pct": 37.5,
+        "n": 8,
         "sample_sufficient": false,
         "note": "样本积累中（n<10），暂不下统计结论"
       },
@@ -103,28 +103,34 @@
   "comparability_note": "混合 full_4d 与 price_only_3d，优先比较 horizons_by_mode",
   "regime_transitions": [
     {
-      "name": "国产AI芯片",
+      "name": "光模块",
+      "from": "S2",
+      "to": "S0",
+      "label": "S2 -> S0"
+    },
+    {
+      "name": "光刻胶",
       "from": "S1",
       "to": "S0",
       "label": "S1 -> S0"
     },
     {
-      "name": "上游小金属材料",
-      "from": "S2",
-      "to": "S1",
-      "label": "S2 -> S1"
-    },
-    {
-      "name": "AI 办公与通用软件",
-      "from": "S0",
-      "to": "S4",
-      "label": "S0 -> S4"
-    },
-    {
-      "name": "工业软件与政企",
+      "name": "HBM",
       "from": "S1",
-      "to": "S4",
-      "label": "S1 -> S4"
+      "to": "S0",
+      "label": "S1 -> S0"
+    },
+    {
+      "name": "数字营销与 AI 广告",
+      "from": "S0",
+      "to": "S2",
+      "label": "S0 -> S2"
+    },
+    {
+      "name": "游戏影视数字内容",
+      "from": "S0",
+      "to": "S1",
+      "label": "S0 -> S1"
     }
   ],
   "recent_records": [
@@ -5457,6 +5463,293 @@
           "sample_size": 1,
           "crowd_pct": 94.8,
           "crowd_alert": true
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "score_mode": "full_4d",
+      "top_candidates": [
+        {
+          "code": "603893",
+          "name": "瑞芯微",
+          "sector": "国产AI芯片",
+          "score": 51.0,
+          "regime": "S4",
+          "last": 234.0,
+          "avg_amount_20d_yi": 48.0807,
+          "vol20_ann_pct": 83.39,
+          "subscores": {
+            "momentum": 100.0,
+            "valuation": 28.571428571428577,
+            "price": 0.0,
+            "riskLiquidity": 44.285714285714285
+          },
+          "invalidation": "过热警戒态不建议新建仓；偏离回落或跌破 MA20（223.05）触发止盈",
+          "rank": 1
+        },
+        {
+          "code": "688981",
+          "name": "中芯国际",
+          "sector": "国产AI芯片",
+          "score": 48.5,
+          "regime": "S3",
+          "last": 115.85,
+          "avg_amount_20d_yi": 60.3916,
+          "vol20_ann_pct": 65.77,
+          "subscores": {
+            "momentum": 42.857142857142854,
+            "valuation": 50.0,
+            "price": 19.28571428571429,
+            "riskLiquidity": 85.71428571428572
+          },
+          "invalidation": "跌破 MA60（114.48）或跌破20日高回撤2.5×ATR（126.51）（任一触发即失效）",
+          "rank": 2
+        },
+        {
+          "code": "688019",
+          "name": "安集科技",
+          "sector": "上游小金属材料",
+          "score": 30.06,
+          "regime": "S3",
+          "last": 225.43,
+          "avg_amount_20d_yi": 16.8066,
+          "vol20_ann_pct": 92.07,
+          "subscores": {
+            "momentum": 47.916666666666664,
+            "valuation": 14.53125,
+            "price": 0.0,
+            "riskLiquidity": 48.28125
+          },
+          "invalidation": "跌破 MA60（211.85）或跌破20日高回撤2.5×ATR（233.85）（任一触发即失效）",
+          "rank": 3
+        }
+      ],
+      "sector_regimes": [
+        {
+          "name": "光模块",
+          "layer": "L2",
+          "breadth_ma20_pct": 0.0,
+          "avg_chg_pct": -9.24,
+          "avg_drawdown_pct": -65.98,
+          "regime": "S0",
+          "raw_regime": "S0",
+          "regime_confirmed": true,
+          "action": "仅观察，不新建仓",
+          "invalidation": "S0 左侧下跌趋势仅作观察，未达入场确认条件",
+          "sample_size": 8,
+          "crowd_pct": 94.0,
+          "crowd_alert": true
+        },
+        {
+          "name": "先进封装",
+          "layer": "L2",
+          "breadth_ma20_pct": 0.0,
+          "avg_chg_pct": -4.62,
+          "avg_drawdown_pct": -58.73,
+          "regime": "S0",
+          "raw_regime": "S0",
+          "regime_confirmed": true,
+          "action": "仅观察，不新建仓",
+          "invalidation": "S0 左侧下跌趋势仅作观察，未达入场确认条件",
+          "sample_size": 8,
+          "crowd_pct": 22.4,
+          "crowd_alert": false
+        },
+        {
+          "name": "光刻胶",
+          "layer": "L2",
+          "breadth_ma20_pct": 0.0,
+          "avg_chg_pct": -3.8,
+          "avg_drawdown_pct": -54.32,
+          "regime": "S0",
+          "raw_regime": "S0",
+          "regime_confirmed": true,
+          "action": "仅观察，不新建仓",
+          "invalidation": "S0 左侧下跌趋势仅作观察，未达入场确认条件",
+          "sample_size": 8,
+          "crowd_pct": 24.0,
+          "crowd_alert": false
+        },
+        {
+          "name": "国产AI芯片",
+          "layer": "L2",
+          "breadth_ma20_pct": 12.5,
+          "avg_chg_pct": -3.04,
+          "avg_drawdown_pct": -44.05,
+          "regime": "S0",
+          "raw_regime": "S0",
+          "regime_confirmed": true,
+          "action": "仅观察，不新建仓",
+          "invalidation": "S0 左侧下跌趋势仅作观察，未达入场确认条件",
+          "sample_size": 8,
+          "crowd_pct": 66.0,
+          "crowd_alert": false
+        },
+        {
+          "name": "HBM",
+          "layer": "L2",
+          "breadth_ma20_pct": 0.0,
+          "avg_chg_pct": -5.0,
+          "avg_drawdown_pct": -63.72,
+          "regime": "S0",
+          "raw_regime": "S0",
+          "regime_confirmed": true,
+          "action": "仅观察，不新建仓",
+          "invalidation": "S0 左侧下跌趋势仅作观察，未达入场确认条件",
+          "sample_size": 8,
+          "crowd_pct": 16.0,
+          "crowd_alert": false
+        },
+        {
+          "name": "电子特气",
+          "layer": "L2",
+          "breadth_ma20_pct": 0.0,
+          "avg_chg_pct": -3.74,
+          "avg_drawdown_pct": -63.94,
+          "regime": "S0",
+          "raw_regime": "S0",
+          "regime_confirmed": true,
+          "action": "仅观察，不新建仓",
+          "invalidation": "S0 左侧下跌趋势仅作观察，未达入场确认条件",
+          "sample_size": 8,
+          "crowd_pct": 13.2,
+          "crowd_alert": false
+        },
+        {
+          "name": "电子布",
+          "layer": "L2",
+          "breadth_ma20_pct": 0.0,
+          "avg_chg_pct": -4.73,
+          "avg_drawdown_pct": -67.93,
+          "regime": "S0",
+          "raw_regime": "S0",
+          "regime_confirmed": true,
+          "action": "仅观察，不新建仓",
+          "invalidation": "S0 左侧下跌趋势仅作观察，未达入场确认条件",
+          "sample_size": 5,
+          "crowd_pct": 7.6,
+          "crowd_alert": false
+        },
+        {
+          "name": "上游小金属材料",
+          "layer": "L2",
+          "breadth_ma20_pct": 26.5,
+          "avg_chg_pct": -3.11,
+          "avg_drawdown_pct": -56.29,
+          "regime": "S1",
+          "raw_regime": "S0",
+          "regime_confirmed": false,
+          "action": "纳入观察，防破位",
+          "invalidation": "跌破近10日低点或2×ATR止损位，或状态退回 S0（任一触发即失效）",
+          "sample_size": 49,
+          "crowd_pct": 32.0,
+          "crowd_alert": false
+        },
+        {
+          "name": "AI 办公与通用软件",
+          "layer": "L3",
+          "breadth_ma20_pct": 87.5,
+          "avg_chg_pct": 0.85,
+          "avg_drawdown_pct": -49.26,
+          "regime": "S4",
+          "raw_regime": "S4",
+          "regime_confirmed": true,
+          "action": "不追高，警惕兑现风险",
+          "invalidation": "过热警戒态不建议新建仓；偏离回落或跌破 MA20 触发止盈",
+          "sample_size": 8,
+          "crowd_pct": 93.2,
+          "crowd_alert": true
+        },
+        {
+          "name": "金融 IT 与投研",
+          "layer": "L3",
+          "breadth_ma20_pct": 28.6,
+          "avg_chg_pct": -1.86,
+          "avg_drawdown_pct": -42.65,
+          "regime": "S0",
+          "raw_regime": "S0",
+          "regime_confirmed": true,
+          "action": "仅观察，不新建仓",
+          "invalidation": "S0 左侧下跌趋势仅作观察，未达入场确认条件",
+          "sample_size": 7,
+          "crowd_pct": 33.6,
+          "crowd_alert": false
+        },
+        {
+          "name": "数字营销与 AI 广告",
+          "layer": "L3",
+          "breadth_ma20_pct": 57.1,
+          "avg_chg_pct": -1.95,
+          "avg_drawdown_pct": -49.53,
+          "regime": "S2",
+          "raw_regime": "S2",
+          "regime_confirmed": true,
+          "action": "候选重点关注",
+          "invalidation": "收盘跌破 MA20 连续2日不收回，或跌破2×ATR止损位，或退回 S0（任一触发即失效）",
+          "sample_size": 7,
+          "crowd_pct": 46.4,
+          "crowd_alert": false
+        },
+        {
+          "name": "游戏影视数字内容",
+          "layer": "L3",
+          "breadth_ma20_pct": 71.4,
+          "avg_chg_pct": 0.63,
+          "avg_drawdown_pct": -47.57,
+          "regime": "S1",
+          "raw_regime": "S1",
+          "regime_confirmed": true,
+          "action": "纳入观察，防破位",
+          "invalidation": "跌破近10日低点或2×ATR止损位，或状态退回 S0（任一触发即失效）",
+          "sample_size": 7,
+          "crowd_pct": 60.0,
+          "crowd_alert": false
+        },
+        {
+          "name": "医疗 IT 与医药研发",
+          "layer": "L3",
+          "breadth_ma20_pct": 71.4,
+          "avg_chg_pct": -2.7,
+          "avg_drawdown_pct": -46.08,
+          "regime": "S0",
+          "raw_regime": "S1",
+          "regime_confirmed": false,
+          "action": "仅观察，不新建仓",
+          "invalidation": "S0 左侧下跌趋势仅作观察，未达入场确认条件",
+          "sample_size": 7,
+          "crowd_pct": 66.8,
+          "crowd_alert": false
+        },
+        {
+          "name": "工业软件与政企",
+          "layer": "L3",
+          "breadth_ma20_pct": 100.0,
+          "avg_chg_pct": 2.78,
+          "avg_drawdown_pct": -40.2,
+          "regime": "S4",
+          "raw_regime": "S4",
+          "regime_confirmed": true,
+          "action": "不追高，警惕兑现风险",
+          "invalidation": "过热警戒态不建议新建仓；偏离回落或跌破 MA20 触发止盈",
+          "sample_size": 7,
+          "crowd_pct": 97.2,
+          "crowd_alert": true
+        },
+        {
+          "name": "金山办公 688111",
+          "layer": "L3",
+          "breadth_ma20_pct": 0.0,
+          "avg_chg_pct": -0.4,
+          "avg_drawdown_pct": -47.4,
+          "regime": "S0",
+          "raw_regime": "S0",
+          "regime_confirmed": true,
+          "action": "仅观察，不新建仓",
+          "invalidation": "S0 左侧下跌趋势仅作观察，未达入场确认条件",
+          "sample_size": 1,
+          "crowd_pct": 40.0,
+          "crowd_alert": false
         }
       ]
     }
