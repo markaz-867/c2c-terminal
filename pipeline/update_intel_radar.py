@@ -339,6 +339,14 @@ def review_proposal(pid: str, status: str, proposals_path: Path = PROPOSALS_FILE
     if status == "approved":
         cal = read_json(catalyst_path, {"items": {}}); cal.setdefault("items", {})
         approved = {"id": pid, "title": found.get("title"), "sector": found.get("sector"), "layer": found.get("layer"), "due_date": found.get("due_date"), "window": found.get("window"), "source": found.get("source"), "url": found.get("url"), "rationale": found.get("rationale"), "status": "approved"}
+        for key in ("grade", "isKey"):
+            if key in found:
+                approved[key] = found[key]
+        due = found.get("due_date") or ""
+        precision = "day" if re.fullmatch(r"\d{4}-\d{2}-\d{2}", due) else (
+            "month" if re.search(r"\d{4}[-/]\d{1,2}|\d+\s*月", due) else "quarter")
+        approved.update(date_precision=precision, event_date=due if precision == "day" else None,
+                        source_url=found.get("url") or None)
         if isinstance(cal["items"], dict): cal["items"][pid] = approved
         elif not any(x.get("id") == pid for x in cal["items"]): cal["items"].append(approved)
         catalyst_path.write_text(json.dumps(cal, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -386,6 +394,12 @@ def self_test() -> int:
         finally:
             if saved_key is not None: os.environ["C2C_INTEL_LLM_API_KEY"] = saved_key
         assert update_proposals([test_item], p)[1] == 1; assert update_proposals([test_item], p)[1] == 0; proposal = read_json(p, {})["proposals"][0]; assert review_proposal(proposal["id"], "approved", p, c); assert read_json(c, {})["items"][proposal["id"]]["status"] == "approved"; assert review_proposal(proposal["id"], "rejected", p, c)
+        for due, precision in [("2027 Q1", "quarter"), ("2027-03", "month"), ("2027-03-12", "day")]:
+            p.write_text(json.dumps({"proposals": [dict(proposal, due_date=due)]}))
+            assert review_proposal(proposal["id"], "approved", p, c)
+            approved = read_json(c, {})["items"][proposal["id"]]
+            assert approved["date_precision"] == precision and approved["source_url"] == "https://x"
+            assert approved["event_date"] == (due if precision == "day" else None)
     print("update_intel_radar self-test: PASS"); return 0
 
 

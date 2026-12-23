@@ -360,7 +360,14 @@ export interface AlertMarketGate {
   ma60_up_cnt?: number | null;
   ma20_up_cnt?: number | null;
 }
+export interface InvalidationSpec {
+  regime: Regime; atr14_pct: number | null; atr_stop: number | null;
+  low_10d: number | null; ma20: number | null; ma20_consec_days: 1 | 2 | null;
+  ma60: number | null; trailing_high: number | null; trailing_stop: number | null;
+  allow_s0_exit: boolean; primary_stop_price: number | null;
+}
 export interface AlertCandidateItem {
+  invalidation_spec?: InvalidationSpec;
   code: string; name: string; sector: string; track_tier: TrackTier;
   primary_pool: AlertPoolType; matched_pools: AlertPoolType[]; score: number;
   regime: Regime; last: number | null; chg_pct: number | null;
@@ -374,16 +381,21 @@ export interface AlertInvalidatedItem {
   code: string; name: string; date: string; exit_date: string | null;
   exit_price: number | null; ret_pct: number | null; days_held: number | null;
   exit_reason: string;
+  trigger_date?: string; fill_date?: string; fill_price?: number; exit_basis?: 'next_open';
 }
 export interface AlertTrackingItem {
+  invalidation_spec?: InvalidationSpec;
   code: string; name: string; sector: string; primary_pool: AlertPoolType;
   date: string; entry_price: number | null; current_price: number | null;
   signal_price?: number | null; fill_price?: number | null; fill_status?: string | null;
   current_ret_pct: number | null; days_held: number | null;
   current_regime: Regime; invalidation: string;
+  fill_date?: string; post_entry_high?: number;
+  pending_exit_from?: string; pending_exit_reason?: string; exit_status?: 'pending_next_open';
   suggested_min_hold_days?: number;
 }
 export interface AlertHistoryStat {
+  caliber?: 'alerts_only_with_early_exit'; closed_early_n?: number; avg_ret_pct?: number | null;
   avg_excess_kc50_pct: number | null; win_rate_pct: number | null; n: number;
   sample_sufficient: boolean; note: string;
 }
@@ -396,7 +408,7 @@ export interface AlertHistoryItem {
 export interface AlertsLatestData {
   asof_date: string; is_intraday: boolean; market_gate: AlertMarketGate;
   new_alerts: AlertCandidateItem[]; invalidated_today: AlertInvalidatedItem[];
-  tracking_watchlist: AlertTrackingItem[];
+  tracking_watchlist: AlertTrackingItem[]; pending_exits?: AlertTrackingItem[];
   history_stats?: { 'T+5'?: AlertHistoryStat; 'T+20'?: AlertHistoryStat };
   recent_history?: AlertHistoryItem[]; disclaimer: string;
   corr_deduped?: Array<{ code: string; name?: string; sector?: string; conflict_with?: string; corr: number }>;
@@ -514,7 +526,11 @@ export interface UniverseChangelogEvent { date: string; event: 'promoted_challen
 export interface DynamicUniverseData { _meta: DynamicUniverseMeta; board_stats: DynamicBoardStat[]; challengers: DynamicChallenger[]; demotions: DynamicDemotion[]; recent_changelog: UniverseChangelogEvent[] }
 
 export type CatalystStatusValue = 'upcoming' | 'overdue_review' | 'ongoing' | 'realized' | 'missed' | 'delayed';
-export interface CatalystStatusItem { status: CatalystStatusValue; due_date: string | null; updated_at: string; note: string }
+export interface CatalystStatusItem {
+  status: CatalystStatusValue; due_date: string | null; updated_at: string; note: string;
+  date_precision?: 'day' | 'month' | 'quarter' | 'year' | 'ongoing';
+  event_date?: string | null; source_url?: string | null;
+}
 export interface CatalystStatusMap {
   _meta: { asof_date: string; note: string };
   items: Record<string, CatalystStatusItem>;

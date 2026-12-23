@@ -108,22 +108,71 @@ def score_candidate(row: Dict[str, Any], peers: List[Dict[str, Any]], tag: Dict[
     return sum(v * w for v, w in weighted) / sum(w for _, w in weighted), subs
 
 
+def build_invalidation_spec(row: Dict[str, Any], regime: str, entry_price=None, post_entry_high=None) -> Dict[str, Any]:
+    entry = finite(entry_price) or finite(row.get("last"))
+    atr = finite(row.get("atr14_pct"))
+    atr_stop = entry * (1 - 2 * atr / 100) if entry and atr is not None else None
+    low = finite(row.get("low_10d")) if regime == "S1" else None
+    ma20 = finite(row.get("ma20")) if regime in ("S2", "S4") else None
+    ma60 = finite(row.get("ma60")) if regime == "S3" else None
+    high = (finite(post_entry_high) or entry) if regime == "S3" else None
+    trailing = high * (1 - 2.5 * atr / 100) if high and atr is not None else None
+    primary = {"S1": low or atr_stop, "S2": atr_stop, "S4": ma20,
+               "S3": max((v for v in (ma60, trailing) if v is not None), default=None)}
+    return {"regime": regime, "atr14_pct": atr, "atr_stop": atr_stop, "low_10d": low,
+            "ma20": ma20, "ma20_consec_days": {"S2": 2, "S4": 1}.get(regime),
+            "ma60": ma60, "trailing_high": high, "trailing_stop": trailing,
+            "allow_s0_exit": True, "primary_stop_price": primary.get(regime)}
+
+
+def _conditions(spec: Dict[str, Any]):
+    # 渲染与判定共用条件、顺序和价格，缺失的价格不生成条件。
+    labels = {"low_10d": "跌破近10日低点", "atr_stop": "跌破2×ATR止损位",
+              "ma20": "收盘连续2日低于 MA20" if spec.get("ma20_consec_days") == 2 else "跌破 MA20",
+              "ma60": "跌破 MA60", "trailing_stop": "跌破买入后最高价回撤2.5×ATR"}
+    keys = {"S1": ("low_10d", "atr_stop"), "S2": ("ma20", "atr_stop"),
+            "S3": ("ma60", "trailing_stop"), "S4": ("ma20",)}
+    for key in keys.get(spec["regime"], ()):
+        value = spec.get(key)
+        if value is not None:
+            yield key, value, f"{labels[key]}（{value:.2f}）"
+
+
+def render_invalidation_text(spec: Dict[str, Any]) -> str:
+    parts = [label for _, _, label in _conditions(spec)]
+    if spec["allow_s0_exit"]:
+        parts.append("退回 S0")
+    return "或".join(parts)
+
+
+def evaluate_invalidation(spec: Dict[str, Any], row: Dict[str, Any], prev_row=None,
+                          post_entry_high=None) -> Tuple[bool, str]:
+    if spec["allow_s0_exit"] and row.get("regime", spec["regime"]) == "S0":
+        return True, "退回 S0"
+    last = finite(row.get("last"))
+    if last is None:
+        return False, ""
+    if spec["regime"] == "S3":
+        high = max(last, finite(post_entry_high) or spec.get("trailing_high") or last)
+        spec = build_invalidation_spec(dict(spec, ma60=row.get("ma60", spec["ma60"])),
+                                       "S3", post_entry_high=high)
+    elif spec["regime"] in ("S2", "S4") and "ma20" in row:
+        spec = dict(spec, ma20=finite(row["ma20"]))
+    for key, value, label in _conditions(spec):
+        if last >= value:
+            continue
+        if key == "ma20" and spec["ma20_consec_days"] == 2:
+            prev = prev_row or {}
+            price, ma = finite(prev.get("last")), finite(prev.get("ma20"))
+            if price is None or ma is None or price >= ma:
+                continue
+        return True, label
+    return False, ""
+
+
 def build_invalidation(row: Dict[str, Any], regime: str) -> Tuple[str, Optional[float]]:
-    last, atr = finite(row.get("last")), finite(row.get("atr14_pct"))
-    atr_stop = last * (1 - 2 * atr / 100) if last is not None and atr is not None else None
-    def val(x: Any) -> str: return f"{x:.2f}" if x is not None else "缺失"
-    if regime == "S1":
-        ref = finite(row.get("low_10d")) or atr_stop
-        return f"跌破近10日低点（{val(finite(row.get('low_10d')))}）或跌破2×ATR止损位（{val(atr_stop)}）或状态退回 S0（任一触发即失效）", ref
-    if regime == "S2":
-        ma20 = finite(row.get("ma20")); ref = ma20 or atr_stop
-        return f"收盘跌破 MA20（{val(ma20)}）连续2日不收回，或跌破2×ATR止损位（{val(atr_stop)}），或退回 S0（任一触发即失效）", ref
-    if regime == "S3":
-        ma60 = finite(row.get("ma60")); hi = finite(row.get("high_20d")); hi_stop = hi * (1 - 2.5 * atr / 100) if hi is not None and atr is not None else None
-        return f"跌破 MA60（{val(ma60)}）或跌破20日高回撤2.5×ATR（{val(hi_stop)}）（任一触发即失效）", ma60 or hi_stop
-    if regime == "S4":
-        return f"过热警戒态不建议新建仓；偏离回落或跌破 MA20（{val(finite(row.get('ma20')))}）触发止盈", finite(row.get("ma20"))
-    return "S0 左侧下跌趋势仅作观察，未达入场确认条件", None
+    spec = build_invalidation_spec(row, regime)
+    return render_invalidation_text(spec), spec["primary_stop_price"]
 
 
 def compute_top_candidates(snap: Dict[str, Any], stock_tags: Dict[str, Any], top_n: int = 10, track_tier: str = "core") -> List[Dict[str, Any]]:

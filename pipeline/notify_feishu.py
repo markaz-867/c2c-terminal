@@ -355,6 +355,9 @@ def build_card(site_url: str, mode: str = "close", alerts_file: str = "public/da
         ])
         elements.extend(_alert_section_v2(alerts))
         if mode == "close":
+            if alerts.get("pending_exits"):
+                names = "、".join(f"{x.get('name')}（{x['code']}）" for x in alerts["pending_exits"])
+                elements.append(_md(f"<font color='orange'>**明日开盘拟失效退出**　{names}（跌停锁死顺延）</font>"))
             announcement_alert = _announcement_alert_panel(Path(intel_file))
             if announcement_alert:
                 elements.append(announcement_alert)
@@ -425,7 +428,7 @@ def main() -> int:
     if args.self_test:
         self_alerts = Path(tempfile.gettempdir()) / "c2c-selftest-alerts.json"
         sample_item = lambda index: {"name": f"测试标的{index}", "code": f"00000{index}", "sector": "光模块", "sector_regime": "S2", "primary_pool": "trend_pullback", "engine_bucket": "overseas" if index % 2 else "domestic", "suggested_weight_pct": 12.5, "tp_score": 60 - index, "score": 60 - index, "regime": "S2", "last": 12.34 + index, "chg_pct": 1.23, "trigger_reasons": ["评分 60"], "invalidation": "收盘跌破 MA20（193.16）连续2日不收回，或跌破2×ATR止损位（166.20），或退回 S0（任一触发即失效）"}
-        self_alerts.write_text(json.dumps({"market_gate": {"label": "✅ 顺势活跃期"}, "new_alerts": [sample_item(i) for i in range(1, 5)], "crowd_blocked": [{"name": "过热股", "sector": "光模块"}], "invalidated_today": [{"name": "失效标的", "code": "000009", "ret_pct": -2.5, "exit_reason": "跌破止损"}], "tracking_watchlist": [{"name": "跟踪标的", "current_ret_pct": 0.0, "days_held": 2}]}, ensure_ascii=False), encoding="utf-8")
+        self_alerts.write_text(json.dumps({"market_gate": {"label": "✅ 顺势活跃期"}, "pending_exits": [{"name": "待退出", "code": "000008"}], "new_alerts": [sample_item(i) for i in range(1, 5)], "crowd_blocked": [{"name": "过热股", "sector": "光模块"}], "invalidated_today": [{"name": "失效标的", "code": "000009", "ret_pct": -2.5, "exit_reason": "跌破止损"}], "tracking_watchlist": [{"name": "跟踪标的", "current_ret_pct": 0.0, "days_held": 2}]}, ensure_ascii=False), encoding="utf-8")
         self_intel = Path(tempfile.gettempdir()) / "c2c-selftest-intel.json"
         self_proposals = Path(tempfile.gettempdir()) / "c2c-selftest-proposals.json"
         self_intel.write_text(json.dumps({"stock_announcements": [{"name": "测试标的1", "code": "000001", "risk_level": "risk", "title": "业绩预亏公告"}, {"name": "测试标的2", "code": "000002", "risk_level": "positive", "badge": "🟢 积极催化", "title": "重大合同中标"}], "industry_intel": [{"title_zh": "Blackwell 产业链", "impact_zh": "关注供需变化", "url": "https://example.invalid/intel", "state": "O"}]}, ensure_ascii=False), encoding="utf-8")
@@ -434,6 +437,7 @@ def main() -> int:
         text_blob = json.dumps(payload, ensure_ascii=False)
         assert payload.get("msg_type") == "interactive" and "C2C" in text_blob
         assert payload["card"]["schema"] == "2.0" and "elements" in payload["card"]["body"]
+        assert "明日开盘拟失效退出" in text_blob and "待退出" in text_blob
         assert "#code=" in text_blob
         intraday_payload = build_card("https://example.invalid/c2c/", "intraday", str(self_alerts), str(self_intel), str(self_proposals))
         intraday_blob = json.dumps(intraday_payload, ensure_ascii=False)
