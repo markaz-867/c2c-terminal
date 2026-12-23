@@ -15,7 +15,9 @@ import { L2BoardsSection } from './components/sections/L2BoardsSection';
 import { L3AppsSection } from './components/sections/L3AppsSection';
 import { MacroTrendSection } from './components/sections/MacroTrendSection';
 import { OverviewSection } from './components/sections/OverviewSection';
-import { DecisionDeskSection } from './components/sections/DecisionDeskSection';
+import { TodayActionBanner } from './components/sections/TodayActionBanner';
+import { loadAccountProfile, saveAccountProfile } from './utils/personalAccount';
+import { DecisionDeskSection, type DecisionTab } from './components/sections/DecisionDeskSection';
 import { useGlobalSearch } from './hooks/useGlobalSearch';
 import { useSnapshotData } from './hooks/useSnapshotData';
 import { useTheme } from './hooks/useTheme';
@@ -41,6 +43,8 @@ function allRows(snapshotRows: {
 
 export default function App() {
   const state = useSnapshotData();
+  const [accountProfile, setAccountProfile] = useState(loadAccountProfile);
+  const [decisionTab, setDecisionTab] = useState<DecisionTab>(1);
   const { theme, toggleTheme } = useTheme();
   const [drawer, setDrawer] = useState<DrawerPayload | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -181,6 +185,21 @@ export default function App() {
       <div className="mx-auto flex max-w-[1600px] flex-wrap">
         <ConductionAxis ready />
         <main className="min-w-0 flex-1 px-3 py-5 md:px-5">
+          <TodayActionBanner
+            alerts={data.alertsLatest}
+            intelLatest={data.intelLatest}
+            catalystProposals={data.catalystProposals}
+            catalystStatus={data.catalystStatus}
+            accountProfile={accountProfile}
+            onChange={profile => {
+              setAccountProfile(profile);
+              return saveAccountProfile(profile);
+            }}
+            onReview={() => {
+              setDecisionTab(5);
+              document.getElementById('sec-decision')?.scrollIntoView({ behavior: 'smooth' });
+            }}
+          />
           <Hero
             snapshot={activeSnapshot}
             indexItem={activeIndexItem}
@@ -191,6 +210,9 @@ export default function App() {
           />
 
           <DecisionDeskSection
+            tab={decisionTab}
+            setTab={setDecisionTab}
+            accountProfile={accountProfile}
             snapshot={activeSnapshot}
             stockTags={data.stockTags}
             backtestSummary={data.backtestSummary}

@@ -7,8 +7,15 @@ import { fmtNum, fmtPct, NA, numClass } from '../../utils/format';
 import { alertGateTone, alertPoolLabel, engineLabel } from '../../utils/alerts';
 import { QuantDynamicTab } from './QuantDynamicTab';
 import { groupAnnouncementsByCode, pendingCatalystProposals } from '../../utils/intel';
+import { boardLabels, sizeSignalForAccount, type AccountProfile } from '../../utils/personalAccount';
+import { PersonalTradeLog } from './PersonalTradeLog';
+
+export type DecisionTab = 1 | 2 | 3 | 4 | 5 | 6;
 
 interface Props {
+  accountProfile: AccountProfile;
+  tab: DecisionTab;
+  setTab: (tab: DecisionTab) => void;
   snapshot: SnapshotData;
   stockTags: StockTags;
   backtestSummary: BacktestSummary | null;
@@ -71,8 +78,7 @@ function buildRegimes(rows: LiveEquityRow[], snapshot: SnapshotData): SectorRegi
   });
 }
 
-export function DecisionDeskSection({ snapshot, stockTags, backtestSummary, alertsLatest, alertRules, quantLab, signalAudit, dynamicUniverse, intelLatest, catalystProposals, theme, onOpen, onNavigate }: Props) {
-  const [tab, setTab] = useState<1 | 2 | 3 | 4 | 5 | 6>(1);
+export function DecisionDeskSection({ tab, setTab, accountProfile, snapshot, stockTags, backtestSummary, alertsLatest, alertRules, quantLab, signalAudit, dynamicUniverse, intelLatest, catalystProposals, theme, onOpen, onNavigate }: Props) {
   const [track, setTrack] = useState<'core' | 'core_adjacent' | 'all'>('core');
   const [includeS0, setIncludeS0] = useState(false);
   const [excludeLosses, setExcludeLosses] = useState(true);
@@ -114,7 +120,10 @@ export function DecisionDeskSection({ snapshot, stockTags, backtestSummary, aler
     {tab === 2 && <CandidateTab result={result} onOpen={onOpen} showExcluded={showExcluded} setShowExcluded={setShowExcluded} />}
     {tab === 3 && <RiskTab result={result} theme={theme} />}
     {tab === 4 && <BacktestTab summary={backtestSummary} />}
-    {tab === 5 && <AlertsTab alerts={alertsLatest} rules={alertRules} snapshot={snapshot} onOpen={onOpen} intelLatest={intelLatest} catalystProposals={catalystProposals} />}
+    {tab === 5 && <>
+      <AlertsTab accountProfile={accountProfile} alerts={alertsLatest} rules={alertRules} snapshot={snapshot} onOpen={onOpen} intelLatest={intelLatest} catalystProposals={catalystProposals} />
+      <PersonalTradeLog signalDate={alertsLatest?.asof_date} />
+    </>}
     {tab === 6 && <QuantDynamicTab quantLab={quantLab} signalAudit={signalAudit} dynamicUniverse={dynamicUniverse} />}
     <p className="mt-3 border-t border-line pt-3 text-center text-[10px] leading-relaxed text-ink-3">系统输出为量化研究筛选与状态观察，不构成投资建议，仓位与止损由用户自行决策。</p>
   </section>;
@@ -127,11 +136,24 @@ function announcementBadge(item: StockAnnouncementItem) {
   return <a href={item.url} target="_blank" rel="noreferrer" className={`chip ${tone} whitespace-nowrap`} onClick={(e) => e.stopPropagation()} title={item.title}>{item.badge}</a>;
 }
 
-function AlertCandidateCard({ item, onOpen, snapshot, announcements }: { item: AlertCandidateItem; onOpen: Props['onOpen']; snapshot: SnapshotData; announcements: Map<string, StockAnnouncementItem[]> }) {
+function AlertCandidateCard({ accountProfile, item, onOpen, snapshot, announcements }: { accountProfile: AccountProfile; item: AlertCandidateItem; onOpen: Props['onOpen']; snapshot: SnapshotData; announcements: Map<string, StockAnnouncementItem[]> }) {
   const row = [...snapshot.stocks, ...snapshot.l3.stocks, ...snapshot.metal.stocks].find((r) => r.code === item.code);
   const notice = announcements.get(item.code)?.[0];
-  return <div role="button" tabIndex={0} className="card w-full cursor-pointer p-3 text-left transition hover:border-accent" onClick={() => row && onOpen({ kind: 'equity', row })} onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && row) { e.preventDefault(); onOpen({ kind: 'equity', row }); } }}>
+  const size = sizeSignalForAccount(item, accountProfile);
+  const allowed = size.status === 'buyable';
+  return <div role="button" tabIndex={0} className={`card w-full cursor-pointer p-3 text-left transition hover:border-accent ${allowed ? '' : 'opacity-75 grayscale-[35%]'}`} onClick={() => row && onOpen({ kind: 'equity', row })} onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && row) { e.preventDefault(); onOpen({ kind: 'equity', row }); } }}>
     <div className="flex flex-wrap items-start justify-between gap-2"><div><b>{item.name}</b><span className="code-font ml-2 text-ink-3">{item.code}</span><div className="mt-1 flex flex-wrap gap-1 text-[10px] text-ink-3"><span>{item.sector} · {item.track_tier === 'core' ? '主线' : item.track_tier === 'adjacent' ? '关联延展' : '外围'}</span>{item.engine_bucket && <span className="chip border-accent text-accent">{engineLabel(item.engine_bucket)}</span>}{notice && announcementBadge(notice)}</div></div><span className={`chip ${item.primary_pool === 'bottoming' ? 'border-amber text-amber' : item.primary_pool === 'catalyst' ? 'border-purple text-purple' : 'border-up text-up'}`}>{alertPoolLabel(item.primary_pool)}</span></div>
+    <div className="mt-2 text-[11px]">
+      {allowed ? <div className="rounded bg-emerald-500/10 px-2 py-1 font-semibold text-emerald-700 dark:text-emerald-400">
+        可买 {size.shares} 股（约 ¥{fmtNum(size.amount)} · {size.stopDistPct > size.atr2Pct ? '止损距' : '2×ATR'} 最坏估算亏 ¥{fmtNum(size.estWorstLossYuan)}）
+      </div> : <>
+        <span className="rounded bg-red-500/10 px-2 py-1 text-red-600 dark:text-red-400">
+          {size.status === 'no_permission' ? '未开通' + boardLabels[size.board] : `单笔预算不足 1 手（最小买单 ¥${fmtNum(size.minOrderYuan)}）`}
+        </span>
+        <p className="mt-1 text-ink-2">同赛道参考：{size.fallbackEtf}（注：ETF 需独立过 U5 验证，不可直接沿用个股结论）</p>
+      </>}
+      <p className="mt-1 text-[10px] text-ink-3">按止损距与 2×ATR 较大值估算，跳空可能超损。单笔测算未扣持仓，请另核仓位上限及可用资金。</p>
+    </div>
     <div className="mt-3 grid grid-cols-2 gap-2 text-[10px] text-ink-2 sm:grid-cols-4"><span>{item.primary_pool === 'trend_pullback' ? 'V3.4 回踩分' : '综合分'} <b className="num text-accent">{fmtNum(item.primary_pool === 'trend_pullback' ? (item.tp_score ?? item.score) : item.score, 1)}</b></span><span>状态 <b>{item.regime}</b></span><span>现价 <AlertPrice value={item.last} /></span><span className={numClass(item.chg_pct)}>今日 {fmtPct(item.chg_pct, 2)}</span></div>
     <div className="mt-2 text-[10px] text-ink-2">{item.suggested_weight_pct != null && <>ATR 逆波 建议仓位 <b className="num text-accent">{item.suggested_weight_pct.toFixed(1)}%</b> · </>}{item.shrink_5_20 != null && <>缩量比 <b className="num">{item.shrink_5_20.toFixed(2)}×</b> · </>}触发证据：{item.trigger_reasons.join('；') || NA}</div><div className="mt-1 text-[10px] text-down">主止损位：<AlertPrice value={item.stop_price} /> · {item.invalidation}</div>
   </div>;
@@ -163,7 +185,7 @@ function IntelCard({ item }: { item: IndustryIntelItem }) {
   </article>;
 }
 
-function AlertsTab({ alerts, rules, snapshot, onOpen, intelLatest, catalystProposals }: { alerts: AlertsLatestData | null; rules: AlertRulesConfig | null; snapshot: SnapshotData; onOpen: Props['onOpen']; intelLatest: IntelLatestData | null; catalystProposals: CatalystProposalsData | null }) {
+function AlertsTab({ accountProfile, alerts, rules, snapshot, onOpen, intelLatest, catalystProposals }: { accountProfile: AccountProfile; alerts: AlertsLatestData | null; rules: AlertRulesConfig | null; snapshot: SnapshotData; onOpen: Props['onOpen']; intelLatest: IntelLatestData | null; catalystProposals: CatalystProposalsData | null }) {
   if (!alerts) return <div className="card p-5 text-center text-[11px] text-ink-3">潜力推送数据暂不可用，已保持主工作台可用。</div>;
   const gate = alerts.market_gate;
   const announcements = groupAnnouncementsByCode(intelLatest?.stock_announcements ?? []);
@@ -184,7 +206,7 @@ function AlertsTab({ alerts, rules, snapshot, onOpen, intelLatest, catalystPropo
         ))}
       </div>
     )}
-    <div className={`rounded border px-3 py-2 text-[11px] ${alertGateTone(gate.mode)}`}><b>{gate.label}</b><span className="ml-1">{gate.message.startsWith(gate.label) ? gate.message.slice(gate.label.length) : ` ${gate.message}`}</span><span className="float-right num">{gate.gross_cap != null && `仓位上限 ${Math.round(gate.gross_cap * 100)}% · `}{gate.ma60_up_cnt != null && `MA60向上 ${gate.ma60_up_cnt}/3 · `}赛道S0 {gate.s0_count}/{gate.total_sectors}{gate.stock_s0_count != null && gate.stock_total != null ? ` · 个股S0 ${gate.stock_s0_count}/${gate.stock_total}(${fmtPct((gate.stock_s0_ratio ?? 0) * 100, 1, false)})` : ` · ${fmtPct(gate.s0_ratio * 100, 1, false)}`}</span></div><div className="grid gap-2 sm:grid-cols-2">{statCard('T+5')}{statCard('T+20')}</div><details className="card p-3"><summary className="cursor-pointer text-[11px] font-semibold">规则透明：四池阈值、限额与双时点</summary><div className="mt-2 grid gap-2 text-[10px] text-ink-2 sm:grid-cols-3">{rules ? poolKeys.map((pool) => { const r = rules.pools[pool]; return r ? <div key={pool} className="rounded border border-line p-2"><b>{r.label}</b><div className="mt-1">{r.enabled ? '启用' : '已停用'} · 20日均额 ≥ {r.min_amount_20d_yi}亿 · 市值 ≥ {r.min_cap_yi}亿</div><div>最低分 {r.min_tp_score ?? r.min_score ?? NA} · 适用 {r.tiers.join('、')}</div></div> : <div key={pool} className="rounded border border-line p-2">{alertPoolLabel(pool)} · 未配置</div>; }) : <span>规则文件暂不可用</span>}<div className="rounded border border-line p-2">单赛道上限 {rules?.market_gate.max_per_sector ?? NA} 只 · 总推送上限 {rules?.market_gate.max_total_new_alerts ?? NA} 只 · 冷却 {rules?.market_gate.cooldown_days ?? NA} 天</div></div><div className="mt-2 text-[10px] text-ink-3">V3.6 双金工防线：S4 赛道拥挤≥90% 逃顶拦截 · 缩量回踩比≤1.25 过滤放量砸盘 · 相关性去重 &gt; {rules?.market_gate.max_corr_with_picked ?? 0.78} · 建议持有至少 {rules?.market_gate.min_hold_days ?? 15} 天 · 次日开盘买入，收盘失效后下一交易日开盘退出，跌停锁死顺延。</div></details><IntelRadar intelLatest={intelLatest} catalystProposals={catalystProposals} /><section><div className="mb-2 text-[12px] font-semibold">✨ 今日四池新入池候选（{newAlerts.length}）</div>{newAlerts.length ? <div className="grid gap-2 md:grid-cols-2">{newAlerts.map((item) => <AlertCandidateCard key={item.code} item={item} onOpen={onOpen} snapshot={snapshot} announcements={announcements} />)}</div> : <div className="card p-4 text-center text-[11px] text-ink-3">今日无新增达标标的（严格守门，观望即策略）。</div>}</section>{alerts.crowd_blocked?.length ? <div className="rounded border border-amber/60 bg-amber/10 px-3 py-2 text-[10px] text-amber">🔥 V3.6 赛道拥挤度≥90% 已拦截 {alerts.crowd_blocked.length} 只 S4 过热候选：{alerts.crowd_blocked.map((x) => `${x.name ?? x.code}(${x.sector ?? ''} ${x.crowd_pct ?? ''}%)`).join('、')}</div> : null}{alerts.corr_deduped?.length ? <div className="rounded border border-line bg-surface-2 px-3 py-2 text-[10px] text-ink-2">相关性去重已过滤 {alerts.corr_deduped.length} 只高度同质候选（相关系数 &gt; 0.78）：{alerts.corr_deduped.map((x) => x.name ?? x.code).join('、')}</div> : null}<InvalidatedSection alerts={alerts} snapshot={snapshot} onOpen={onOpen} announcements={announcements} /><HistoryTable items={alerts.recent_history ?? []} /></div>;
+    <div className={`rounded border px-3 py-2 text-[11px] ${alertGateTone(gate.mode)}`}><b>{gate.label}</b><span className="ml-1">{gate.message.startsWith(gate.label) ? gate.message.slice(gate.label.length) : ` ${gate.message}`}</span><span className="float-right num">{gate.gross_cap != null && `仓位上限 ${Math.round(gate.gross_cap * 100)}% · `}{gate.ma60_up_cnt != null && `MA60向上 ${gate.ma60_up_cnt}/3 · `}赛道S0 {gate.s0_count}/{gate.total_sectors}{gate.stock_s0_count != null && gate.stock_total != null ? ` · 个股S0 ${gate.stock_s0_count}/${gate.stock_total}(${fmtPct((gate.stock_s0_ratio ?? 0) * 100, 1, false)})` : ` · ${fmtPct(gate.s0_ratio * 100, 1, false)}`}</span></div><div className="grid gap-2 sm:grid-cols-2">{statCard('T+5')}{statCard('T+20')}</div><details className="card p-3"><summary className="cursor-pointer text-[11px] font-semibold">规则透明：四池阈值、限额与双时点</summary><div className="mt-2 grid gap-2 text-[10px] text-ink-2 sm:grid-cols-3">{rules ? poolKeys.map((pool) => { const r = rules.pools[pool]; return r ? <div key={pool} className="rounded border border-line p-2"><b>{r.label}</b><div className="mt-1">{r.enabled ? '启用' : '已停用'} · 20日均额 ≥ {r.min_amount_20d_yi}亿 · 市值 ≥ {r.min_cap_yi}亿</div><div>最低分 {r.min_tp_score ?? r.min_score ?? NA} · 适用 {r.tiers.join('、')}</div></div> : <div key={pool} className="rounded border border-line p-2">{alertPoolLabel(pool)} · 未配置</div>; }) : <span>规则文件暂不可用</span>}<div className="rounded border border-line p-2">单赛道上限 {rules?.market_gate.max_per_sector ?? NA} 只 · 总推送上限 {rules?.market_gate.max_total_new_alerts ?? NA} 只 · 冷却 {rules?.market_gate.cooldown_days ?? NA} 天</div></div><div className="mt-2 text-[10px] text-ink-3">V3.6 双金工防线：S4 赛道拥挤≥90% 逃顶拦截 · 缩量回踩比≤1.25 过滤放量砸盘 · 相关性去重 &gt; {rules?.market_gate.max_corr_with_picked ?? 0.78} · 建议持有至少 {rules?.market_gate.min_hold_days ?? 15} 天 · 次日开盘买入，收盘失效后下一交易日开盘退出，跌停锁死顺延。</div></details><IntelRadar intelLatest={intelLatest} catalystProposals={catalystProposals} /><section><div className="mb-2 text-[12px] font-semibold">✨ 今日四池新入池候选（{newAlerts.length}）</div>{newAlerts.length ? <div className="grid gap-2 md:grid-cols-2">{newAlerts.map((item) => <AlertCandidateCard accountProfile={accountProfile} key={item.code} item={item} onOpen={onOpen} snapshot={snapshot} announcements={announcements} />)}</div> : <div className="card p-4 text-center text-[11px] text-ink-3">今日无新增达标标的（严格守门，观望即策略）。</div>}</section>{alerts.crowd_blocked?.length ? <div className="rounded border border-amber/60 bg-amber/10 px-3 py-2 text-[10px] text-amber">🔥 V3.6 赛道拥挤度≥90% 已拦截 {alerts.crowd_blocked.length} 只 S4 过热候选：{alerts.crowd_blocked.map((x) => `${x.name ?? x.code}(${x.sector ?? ''} ${x.crowd_pct ?? ''}%)`).join('、')}</div> : null}{alerts.corr_deduped?.length ? <div className="rounded border border-line bg-surface-2 px-3 py-2 text-[10px] text-ink-2">相关性去重已过滤 {alerts.corr_deduped.length} 只高度同质候选（相关系数 &gt; 0.78）：{alerts.corr_deduped.map((x) => x.name ?? x.code).join('、')}</div> : null}<InvalidatedSection alerts={alerts} snapshot={snapshot} onOpen={onOpen} announcements={announcements} /><HistoryTable items={alerts.recent_history ?? []} /></div>;
 }
 
 function InvalidatedSection({ alerts, snapshot, onOpen, announcements }: { alerts: AlertsLatestData; snapshot: SnapshotData; onOpen: Props['onOpen']; announcements: Map<string, StockAnnouncementItem[]> }) {
