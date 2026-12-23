@@ -749,3 +749,27 @@ export interface SearchResult {
 }
 
 export type SearchPreset = 'drawdown' | 'lowpe' | 'gainers' | 'losers' | 'low3y';
+
+export type AuditPeriod = 'full' | 'out_of_train' | 'oos' | 'post_freeze';
+interface AuditSegment {
+  n_trades: number;
+  alpha_vs_same_exposure_pct: number;
+  random_stock_mc: { percentile: number | null };
+  random_timing_mc: { timing_percentile: number | null };
+}
+interface AuditMetrics {
+  total_ret_pct: number;
+  max_dd_pct: number;
+  sharpe: number | null;
+  win_rate_pct: number | null;
+  trades: number;
+}
+type AuditPool = 'c2c' | 'peer';
+export type SignalEfficacyAudit = Record<AuditPool, { stocks: number } & Record<AuditPeriod, AuditSegment>> & {
+  sims: number;
+  splits: Record<AuditPeriod, [string, string, number] | null>;
+  u5_verdict: { passed: boolean; verdict_text: string };
+  shadow_experiments: {
+    status: 'shadow_only_not_for_production';
+  } & Record<AuditPool, Record<AuditPeriod, { frozen: AuditMetrics; s1: AuditMetrics }>>;
+};

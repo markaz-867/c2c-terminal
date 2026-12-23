@@ -197,6 +197,7 @@ export default function App() {
             alertsLatest={data.alertsLatest}
             alertRules={data.alertRules}
             quantLab={data.quantLab}
+            signalAudit={data.signalAudit}
             dynamicUniverse={data.dynamicUniverse}
             intelLatest={data.intelLatest}
             catalystProposals={data.catalystProposals}

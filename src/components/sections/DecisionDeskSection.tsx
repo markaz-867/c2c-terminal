@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import type { AlertCandidateItem, AlertHistoryItem, AlertRulesConfig, AlertsLatestData, BacktestSummary, CatalystProposalsData, DrawerPayload, DynamicUniverseData, IndustryIntelItem, IntelLatestData, LiveEquityRow, QuantLabReport, Regime, SectorRegime, SnapshotData, StockTags, StockAnnouncementItem } from '../../types/c2c';
+import type { AlertCandidateItem, AlertHistoryItem, AlertRulesConfig, AlertsLatestData, BacktestSummary, CatalystProposalsData, DrawerPayload, DynamicUniverseData, IndustryIntelItem, IntelLatestData, LiveEquityRow, QuantLabReport, SignalEfficacyAudit, Regime, SectorRegime, SnapshotData, StockTags, StockAnnouncementItem } from '../../types/c2c';
 import type { ThemeName } from '../../hooks/useTheme';
 import { CorrelationHeatmap } from '../charts/CorrelationHeatmap';
 import { classifyRegime, REGIME_META, runScreener } from '../../utils/screener';
@@ -15,6 +15,7 @@ interface Props {
   alertsLatest: AlertsLatestData | null;
   alertRules: AlertRulesConfig | null;
   quantLab: QuantLabReport | null;
+  signalAudit: SignalEfficacyAudit | null;
   dynamicUniverse: DynamicUniverseData | null;
   intelLatest: IntelLatestData | null;
   catalystProposals: CatalystProposalsData | null;
@@ -70,7 +71,7 @@ function buildRegimes(rows: LiveEquityRow[], snapshot: SnapshotData): SectorRegi
   });
 }
 
-export function DecisionDeskSection({ snapshot, stockTags, backtestSummary, alertsLatest, alertRules, quantLab, dynamicUniverse, intelLatest, catalystProposals, theme, onOpen, onNavigate }: Props) {
+export function DecisionDeskSection({ snapshot, stockTags, backtestSummary, alertsLatest, alertRules, quantLab, signalAudit, dynamicUniverse, intelLatest, catalystProposals, theme, onOpen, onNavigate }: Props) {
   const [tab, setTab] = useState<1 | 2 | 3 | 4 | 5 | 6>(1);
   const [track, setTrack] = useState<'core' | 'core_adjacent' | 'all'>('core');
   const [includeS0, setIncludeS0] = useState(false);
@@ -114,7 +115,7 @@ export function DecisionDeskSection({ snapshot, stockTags, backtestSummary, aler
     {tab === 3 && <RiskTab result={result} theme={theme} />}
     {tab === 4 && <BacktestTab summary={backtestSummary} />}
     {tab === 5 && <AlertsTab alerts={alertsLatest} rules={alertRules} snapshot={snapshot} onOpen={onOpen} intelLatest={intelLatest} catalystProposals={catalystProposals} />}
-    {tab === 6 && <QuantDynamicTab quantLab={quantLab} dynamicUniverse={dynamicUniverse} />}
+    {tab === 6 && <QuantDynamicTab quantLab={quantLab} signalAudit={signalAudit} dynamicUniverse={dynamicUniverse} />}
     <p className="mt-3 border-t border-line pt-3 text-center text-[10px] leading-relaxed text-ink-3">系统输出为量化研究筛选与状态观察，不构成投资建议，仓位与止损由用户自行决策。</p>
   </section>;
 }

@@ -1,9 +1,13 @@
 import { useMemo, useState } from 'react';
-import type { DynamicUniverseData, QuantLabReport, Regime } from '../../types/c2c';
+import type { AuditPeriod, DynamicUniverseData, QuantLabReport, SignalEfficacyAudit, Regime } from '../../types/c2c';
 import { engineLabel } from '../../utils/alerts';
 import { fmtNum, fmtPct, numClass, NA } from '../../utils/format';
 
-interface Props { quantLab: QuantLabReport | null; dynamicUniverse: DynamicUniverseData | null }
+interface Props {
+  quantLab: QuantLabReport | null;
+  signalAudit: SignalEfficacyAudit | null;
+  dynamicUniverse: DynamicUniverseData | null;
+}
 type Engine = 'all' | 'overseas' | 'domestic' | 'resource' | 'app';
 const engines: Array<[Engine, string]> = [['all', '全部'], ['overseas', '出海链'], ['domestic', '国产链'], ['resource', '资源盾'], ['app', 'AI应用']];
 const strategyOrder = ['V3.4_TrendPullback_20d', 'V3.5_DualEngine', 'V3.3_Current', 'V3.4_IC_Evidence', 'Bench_EW_116', 'Bench_KC50', 'Bench_CSI300'];
@@ -20,10 +24,11 @@ const strategyLabels: Record<string, string> = {
 function value(v: number | null | undefined, digits = 1) { return v == null ? NA : fmtNum(v, digits); }
 function Metric({ label, value: v }: { label: string; value: string }) { return <span>{label} <b className="num text-ink">{v}</b></span>; }
 
-export function QuantDynamicTab({ quantLab, dynamicUniverse }: Props) {
+export function QuantDynamicTab({ quantLab, signalAudit, dynamicUniverse }: Props) {
   const [engine, setEngine] = useState<Engine>('all');
   const challengers = useMemo(() => dynamicUniverse?.challengers.filter((x) => engine === 'all' || x.engine === engine) ?? [], [dynamicUniverse, engine]);
   return <div className="space-y-4">
+    {signalAudit && <SignalAuditCard audit={signalAudit} />}
     <section className="space-y-3">
       <div className="flex items-end justify-between"><div><h3 className="text-[13px] font-semibold">V3.5 动态个股池 · 英超升降级</h3><p className="text-[10px] text-ink-3">基座池健康度、挑战者与 PIT 升降级留痕。</p></div><span className="chip">第 6 页签 · 懒加载</span></div>
       {!dynamicUniverse ? <div className="card p-5 text-center text-[11px] text-ink-3">动态个股池数据暂不可用，已保留主工作台。</div> : <>
@@ -58,4 +63,64 @@ function QuantLabView({ report }: { report: QuantLabReport }) {
     {ctrl && <div className="card p-3 space-y-2"><div className="flex flex-wrap items-center justify-between gap-2"><b className="text-[11px]">🔬 Q-06 零幸存者偏差 · 同行业未入选股对照实验（{ctrl.control_stocks_covered} 只 · {ctrl.control_stock_days} 标的日）</b><span className="chip">冻结日 {ctrl.freeze_date}</span></div><div className="rounded border border-amber/40 bg-amber/5 px-2.5 py-2 text-[10px] text-ink-2">{ctrl.verdict}</div><div className="overflow-x-auto"><table className="w-full min-w-[780px] text-left text-[10px]"><thead className="bg-surface-2 text-ink-3"><tr><th className="px-2 py-1.5">检验窗口</th><th className="px-2 py-1.5">未入选同行等权</th><th className="px-2 py-1.5">同行最大回撤</th><th className="px-2 py-1.5">V3.4 主升回踩 (零调参)</th><th className="px-2 py-1.5">V3.4 最大回撤</th><th className="px-2 py-1.5">相对同行等权超额</th></tr></thead><tbody>{ctrlPeriods.map(([pk, plab]) => { const ew = ctrl.Control_EW[pk]; const tp = ctrl['V3.4_TrendPullback_On_Control'][pk]; if (!ew || !tp) return null; const diff = tp.total_ret_pct - ew.total_ret_pct; return <tr className="border-t border-line" key={pk}><td className="px-2 py-1.5 font-medium">{plab}</td><td className={`px-2 py-1.5 num ${numClass(ew.total_ret_pct)}`}>{fmtPct(ew.total_ret_pct, 1)}</td><td className="px-2 py-1.5 num text-down">{fmtPct(ew.max_dd_pct, 1)}</td><td className={`px-2 py-1.5 num font-semibold ${numClass(tp.total_ret_pct)}`}>{fmtPct(tp.total_ret_pct, 1)}</td><td className="px-2 py-1.5 num text-down">{fmtPct(tp.max_dd_pct, 1)}</td><td className={`px-2 py-1.5 num font-semibold ${numClass(diff)}`}>{fmtPct(diff, 1)}</td></tr>; })}</tbody></table></div></div>}
     <div className="grid gap-3 md:grid-cols-2"><div className="card p-3"><b className="text-[11px]">S0–S4 状态机 20 日归因（2日防抖确认）</b><div className="mt-2 text-[10px] text-ink-2">切换频率 <b className="num">{report.regime_audit.raw_0d.transitions_per_stock_year}</b> → <b className="num">{report.regime_audit.confirmed_2d.transitions_per_stock_year}</b> 次/股·年</div><div className="mt-2 space-y-1">{states.map(([state, x]) => <div className="grid grid-cols-5 gap-1 text-[10px]" key={state}><b>{state}</b><span className="num">{x.share_pct}%</span><span className={numClass(x.avg_fwd_20d_pct)}>均收 {fmtPct(x.avg_fwd_20d_pct, 1)}</span><span className={numClass(x.excess_vs_pool_20d_pct)}>超额 {fmtPct(x.excess_vs_pool_20d_pct, 1)}</span><span className="num">胜率 {x.win_rate_20d_pct}%</span></div>)}</div></div><div className="card p-3"><b className="text-[11px]">中美双引擎压力测试</b><div className="mt-2 grid grid-cols-3 gap-2 text-[10px]"><Metric label="出海链均值" value={fmtPct(stress.avg_overseas_20d_pct, 1)} /><Metric label="国产链抗跌胜率" value={`${stress.domestic_outperform_rate_pct}%`} /><Metric label="资源盾抗跌胜率" value={`${stress.resource_outperform_rate_pct}%`} /></div><div className="mt-2 overflow-x-auto"><table className="w-full text-left text-[10px]"><thead className="text-ink-3"><tr><th>窗口</th><th>出海链</th><th>国产链</th><th>资源盾</th></tr></thead><tbody>{stress.episodes_sample.map((x) => <tr className="border-t border-line" key={x.end_date}><td className="py-1 num">{x.end_date}</td><td className="num text-down">{fmtPct(x.overseas_20d, 1)}</td><td className="num">{fmtPct(x.domestic_20d, 1)}</td><td className="num">{fmtPct(x.resource_20d, 1)}</td></tr>)}</tbody></table></div><div className="mt-1 text-[10px] text-ink-3">共 {stress.n_episodes} 次出海链 20 日大跌（≤ -10%）样本。</div></div></div>
   </div>;
+}
+
+const periods: Record<AuditPeriod, string> = {
+  out_of_train: '训练外', oos: 'OOS', post_freeze: '冻结后', full: '全周期',
+};
+const auditPools = [['c2c', 'C2C'], ['peer', '同行对照']] as const;
+const rankPct = (v: number | null) => fmtPct(v == null ? null : v * 100, 1, false);
+
+function SignalAuditCard({ audit }: { audit: SignalEfficacyAudit }) {
+  const [period, setPeriod] = useState<AuditPeriod>('out_of_train');
+  const { passed, verdict_text } = audit.u5_verdict;
+  const range = audit.splits[period];
+  return <section className="card space-y-3 p-3 text-[11px]">
+    <div className="flex flex-wrap items-center gap-2">
+      <h3 className="text-[13px] font-semibold">🎲 U5 随机对照实验 &amp; U6 影子实验审计</h3>
+      <span className={`rounded px-2 py-1 font-semibold ${passed ? 'bg-emerald-500/15 text-emerald-600' : 'bg-amber-500/15 text-amber-600'}`}>
+        U5 {passed ? '通过' : '未通过'}
+      </span>
+      <span className="text-ink-2">{verdict_text}</span>
+    </div>
+    <div className="grid gap-3 lg:grid-cols-2">
+      {auditPools.map(([key, label]) => <div key={key} className="overflow-x-auto rounded border border-line">
+        <div className="bg-surface-2 px-2 py-1.5 font-semibold">{label} {audit[key].stocks} 池 · 各 {audit.sims.toLocaleString('zh-CN')} 次随机对照</div>
+        <table className="num w-full min-w-[310px] text-right">
+          <thead className="text-ink-3"><tr>{['区间', '笔数', '等仓位超额', '选股分位', '择时分位'].map(h => <th key={h} className="p-1.5">{h}</th>)}</tr></thead>
+          <tbody>{(Object.keys(periods) as AuditPeriod[]).map(k => {
+            const segment = audit[key][k];
+            return <tr key={k} className={`border-t border-line ${k === 'out_of_train' ? 'font-semibold' : ''}`}>
+              <td className="p-1.5">{periods[k]}</td><td>{segment.n_trades}</td>
+              <td className={numClass(segment.alpha_vs_same_exposure_pct)}>{fmtPct(segment.alpha_vs_same_exposure_pct)}</td>
+              <td>{rankPct(segment.random_stock_mc.percentile)}</td>
+              <td className="pr-1.5">{rankPct(segment.random_timing_mc.timing_percentile)}</td>
+            </tr>;
+          })}</tbody>
+        </table>
+      </div>)}
+    </div>
+    <p className="text-ink-3">训练外含验证期和 OOS。分位表示真实逐笔均值胜过随机模拟的比例。冻结后自 {audit.splits.post_freeze?.[0] ?? NA} 起，仅计段内完整交易。静态池回放缺少历史市值和盈亏过滤，沪深 300 代替上证综指。</p>
+    <div className="flex flex-wrap items-center gap-2">
+      <b>U6 · 仅影子观察</b>
+      {(Object.keys(periods) as AuditPeriod[]).map(k => <button type="button" key={k} aria-pressed={k === period}
+        className={`chip ${k === period ? 'chip-active' : ''}`} onClick={() => setPeriod(k)}>{periods[k]}</button>)}
+      {range && <span className="text-ink-3">{range[0]} 至 {range[1]} · {range[2]} 日</span>}
+    </div>
+    <div className="overflow-x-auto">
+      <table className="num w-full min-w-[470px] text-right">
+        <thead className="text-ink-3"><tr>{['池 / 版本', '净收益', '最大回撤', 'Sharpe', '逐笔胜率', '笔数'].map(h => <th key={h} className="py-1 first:text-left">{h}</th>)}</tr></thead>
+        <tbody>{auditPools.flatMap(([key, label]) => (['frozen', 's1'] as const).map(version => {
+          const m = audit.shadow_experiments[key][period][version];
+          return <tr key={key + version} className="border-t border-line">
+            <td className="py-1 text-left">{label} · {version === 'frozen' ? '冻结版' : 'S1 1.5×ATR'}</td>
+            <td className={numClass(m.total_ret_pct)}>{fmtPct(m.total_ret_pct)}</td>
+            <td>{fmtPct(m.max_dd_pct)}</td><td>{value(m.sharpe, 2)}</td>
+            <td>{fmtPct(m.win_rate_pct, 1, false)}</td><td>{m.trades}</td>
+          </tr>;
+        }))}</tbody>
+      </table>
+    </div>
+    <p className="text-ink-2">S1 按 1% 单笔风险预算降仓。<b>新想法仅进影子版，满 30 笔独立实盘样本前不调参。</b>同日同赛道只计 1 笔，回测不计入。</p>
+  </section>;
 }

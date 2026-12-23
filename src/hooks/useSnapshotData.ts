@@ -20,6 +20,7 @@ import type {
   AlertsLatestData,
   AlertRulesConfig,
   QuantLabReport,
+  SignalEfficacyAudit,
   DynamicUniverseData,
   IntelLatestData,
   CatalystProposalsData,
@@ -60,6 +61,7 @@ export interface LoadedData {
   alertRules: AlertRulesConfig | null;
   l2Visuals: L2VisualsData | null;
   quantLab: QuantLabReport | null;
+  signalAudit: SignalEfficacyAudit | null;
   dynamicUniverse: DynamicUniverseData | null;
   intelLatest: IntelLatestData | null;
   catalystProposals: CatalystProposalsData | null;
@@ -110,7 +112,7 @@ export function useSnapshotData(): SnapshotDataState {
 
     (async () => {
       try {
-        const [index, delta, meta, ledger, boards, trend, thermo, annual, stockTags, backtestSummary, catalystStatus, eventStudy, alertsLatest, alertRules, l2Visuals, quantLab, dynamicUniverse, intelLatest, catalystProposals] = await Promise.all([
+        const [index, delta, meta, ledger, boards, trend, thermo, annual, stockTags, backtestSummary, catalystStatus, eventStudy, alertsLatest, alertRules, l2Visuals, quantLab, signalAudit, dynamicUniverse, intelLatest, catalystProposals] = await Promise.all([
           getJson<SnapshotIndex>('snapshots/index.json'),
           getJson<DeltaLatest>('snapshots/delta_latest.json'),
           getJson<MetaContract>('static/meta_contract.json'),
@@ -127,6 +129,7 @@ export function useSnapshotData(): SnapshotDataState {
           getOptionalJson<AlertRulesConfig>('static/alert_rules.json'),
           getOptionalJson<L2VisualsData>('static/l2_visuals.json'),
           getOptionalJson<QuantLabReport>('static/quant_lab_report.json'),
+          getOptionalJson<SignalEfficacyAudit>('static/signal_efficacy_audit.json'),
           getOptionalJson<DynamicUniverseData>('static/dynamic_universe.json'),
           getOptionalJson<IntelLatestData>('signals/intel_latest.json'),
           getOptionalJson<CatalystProposalsData>('signals/catalyst_proposals.json'),
@@ -141,7 +144,7 @@ export function useSnapshotData(): SnapshotDataState {
         });
 
         if (!alive) return;
-        setData({ index, snapshots: snapshotMap, delta, meta, ledger, boards, trend, thermo, annual, stockTags, backtestSummary, catalystStatus, eventStudy, alertsLatest, alertRules, l2Visuals, quantLab, dynamicUniverse, intelLatest, catalystProposals });
+        setData({ index, snapshots: snapshotMap, delta, meta, ledger, boards, trend, thermo, annual, stockTags, backtestSummary, catalystStatus, eventStudy, alertsLatest, alertRules, l2Visuals, quantLab, signalAudit, dynamicUniverse, intelLatest, catalystProposals });
         setSelectedDate(index.latest);
       } catch (e) {
         if (alive) setError(e instanceof Error ? e.message : '数据加载失败');
