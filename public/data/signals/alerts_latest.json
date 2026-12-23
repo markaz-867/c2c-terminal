@@ -1,5 +1,5 @@
 {
-  "asof_date": "2026-12-22",
+  "asof_date": "2026-12-23",
   "is_intraday": false,
   "entry_price_basis": "next_open",
   "market_gate": {
@@ -9,9 +9,9 @@
     "s0_count": 10,
     "total_sectors": 15,
     "s0_ratio": 0.6667,
-    "stock_s0_count": 76,
+    "stock_s0_count": 79,
     "stock_total": 116,
-    "stock_s0_ratio": 0.6552,
+    "stock_s0_ratio": 0.681,
     "gross_cap": 0.35,
     "ma60_up_cnt": 0,
     "ma20_up_cnt": 0
@@ -19,7 +19,67 @@
   "new_alerts": [],
   "corr_deduped": [],
   "crowd_blocked": [],
-  "pending_exits": [],
+  "pending_exits": [
+    {
+      "atr14_pct": 5.58,
+      "avg_amount_20d_yi": 73.7852,
+      "chg_pct": 1.18,
+      "code": "688981",
+      "date": "2026-12-14",
+      "engine_bucket": "domestic",
+      "entry_price": 120.75,
+      "entry_regime": "S3",
+      "entry_rule": "next_open",
+      "entry_stop_price": 114.4603,
+      "event": "new_alert",
+      "fill_price": 119.2,
+      "fill_status": "filled_next_open",
+      "invalidation": "跌破 MA60（114.30）或跌破买入后最高价回撤2.5×ATR（104.26）或退回 S0",
+      "invalidation_spec": {
+        "regime": "S3",
+        "atr14_pct": 5.58,
+        "atr_stop": 105.89728,
+        "low_10d": null,
+        "ma20": null,
+        "ma20_consec_days": null,
+        "ma60": 114.2955,
+        "trailing_high": 121.16,
+        "trailing_stop": 104.25818,
+        "allow_s0_exit": true,
+        "primary_stop_price": 114.2955
+      },
+      "last": 120.75,
+      "matched_pools": [
+        "trend_pullback"
+      ],
+      "name": "中芯国际",
+      "primary_pool": "trend_pullback",
+      "regime": "S3",
+      "score": 54.26,
+      "sector": "国产AI芯片",
+      "sector_crowd_pct": null,
+      "sector_regime": "S1",
+      "shrink_5_20": null,
+      "signal_price": 120.75,
+      "stop_price": 114.2955,
+      "suggested_weight_pct": 20.0,
+      "tp_score": 61.25,
+      "track_tier": "core",
+      "trigger_reasons": [
+        "S3 主升回踩，V3.6 评分 61.2，MA20乖离Z -0.76"
+      ],
+      "fill_date": "2026-12-15",
+      "days_held": 8,
+      "current_price": 111.6,
+      "current_regime": "S3",
+      "current_ret_pct": -6.38,
+      "post_entry_high": 121.16,
+      "pending_exit_from": "2026-12-23",
+      "pending_exit_reason": "跌破 MA60（114.30）",
+      "exit_status": "pending_next_open",
+      "suggested_min_hold_days": 15
+    }
+  ],
   "invalidated_today": [],
   "tracking_watchlist": [
     {
@@ -36,7 +96,7 @@
       "event": "new_alert",
       "fill_price": 211.5,
       "fill_status": "filled_next_open",
-      "invalidation": "跌破 MA60（209.49）或跌破买入后最高价回撤2.5×ATR（194.59）或退回 S0",
+      "invalidation": "跌破 MA60（209.68）或跌破买入后最高价回撤2.5×ATR（194.59）或退回 S0",
       "invalidation_spec": {
         "regime": "S3",
         "atr14_pct": 7.78,
@@ -44,11 +104,11 @@
         "low_10d": null,
         "ma20": null,
         "ma20_consec_days": null,
-        "ma60": 209.4932,
+        "ma60": 209.6773,
         "trailing_high": 241.58,
         "trailing_stop": 194.59269,
         "allow_s0_exit": true,
-        "primary_stop_price": 209.4932
+        "primary_stop_price": 209.6773
       },
       "last": 213.37,
       "matched_pools": [
@@ -63,7 +123,7 @@
       "sector_regime": "S1",
       "shrink_5_20": null,
       "signal_price": 213.37,
-      "stop_price": 209.4932,
+      "stop_price": 209.6773,
       "suggested_weight_pct": 20.0,
       "tp_score": 62.5,
       "track_tier": "core",
@@ -71,10 +131,10 @@
         "S3 主升回踩，V3.6 评分 62.5，MA20乖离Z +0.05"
       ],
       "fill_date": "2026-12-15",
-      "days_held": 7,
-      "current_price": 234.0,
+      "days_held": 8,
+      "current_price": 228.85,
       "current_regime": "S4",
-      "current_ret_pct": 10.64,
+      "current_ret_pct": 8.2,
       "post_entry_high": 241.58,
       "suggested_min_hold_days": 15
     },
@@ -92,7 +152,7 @@
       "event": "new_alert",
       "fill_price": 119.2,
       "fill_status": "filled_next_open",
-      "invalidation": "跌破 MA60（114.48）或跌破买入后最高价回撤2.5×ATR（104.26）或退回 S0",
+      "invalidation": "跌破 MA60（114.30）或跌破买入后最高价回撤2.5×ATR（104.26）或退回 S0",
       "invalidation_spec": {
         "regime": "S3",
         "atr14_pct": 5.58,
@@ -100,11 +160,11 @@
         "low_10d": null,
         "ma20": null,
         "ma20_consec_days": null,
-        "ma60": 114.4757,
+        "ma60": 114.2955,
         "trailing_high": 121.16,
         "trailing_stop": 104.25818,
         "allow_s0_exit": true,
-        "primary_stop_price": 114.4757
+        "primary_stop_price": 114.2955
       },
       "last": 120.75,
       "matched_pools": [
@@ -119,7 +179,7 @@
       "sector_regime": "S1",
       "shrink_5_20": null,
       "signal_price": 120.75,
-      "stop_price": 114.4757,
+      "stop_price": 114.2955,
       "suggested_weight_pct": 20.0,
       "tp_score": 61.25,
       "track_tier": "core",
@@ -127,11 +187,14 @@
         "S3 主升回踩，V3.6 评分 61.2，MA20乖离Z -0.76"
       ],
       "fill_date": "2026-12-15",
-      "days_held": 7,
-      "current_price": 115.85,
+      "days_held": 8,
+      "current_price": 111.6,
       "current_regime": "S3",
-      "current_ret_pct": -2.81,
+      "current_ret_pct": -6.38,
       "post_entry_high": 121.16,
+      "pending_exit_from": "2026-12-23",
+      "pending_exit_reason": "跌破 MA60（114.30）",
+      "exit_status": "pending_next_open",
       "suggested_min_hold_days": 15
     }
   ],

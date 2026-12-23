@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "updated_at_bjt": "2026-12-22T16:51:01.780889+08:00",
+    "updated_at_bjt": "2026-12-23T16:51:09.229412+08:00",
     "note": "仅供人工审核；不会自动改写正式催化剂日历"
   },
   "proposals": [
@@ -16,6 +16,20 @@
       "rationale": "关注asml对产业链供需、资本开支或国产替代预期的影响。",
       "status": "pending_review",
       "created_at": "2026-12-22T16:51:01.779927+08:00",
+      "reviewed_at": ""
+    },
+    {
+      "id": "proposal-e67a4be90ce474cb",
+      "title": "小摩：美出口管制若收紧 日本芯片设备商短期订单或增",
+      "sector": "算力产业链",
+      "layer": "国产",
+      "due_date": "待确认",
+      "window": "未来事件窗口",
+      "source": "东方财富7x24",
+      "url": "https://finance.eastmoney.com/a/202612233962334413.html",
+      "rationale": "关注芯片, 出口管制对产业链供需、资本开支或国产替代预期的影响。",
+      "status": "pending_review",
+      "created_at": "2026-12-23T16:51:09.229336+08:00",
       "reviewed_at": ""
     }
   ]
