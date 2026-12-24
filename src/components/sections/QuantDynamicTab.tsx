@@ -1,5 +1,6 @@
+import { PhysicalAiPanel } from './PhysicalAiPanel';
 import { useMemo, useState } from 'react';
-import type { AuditPeriod, DynamicUniverseData, QuantLabReport, SignalEfficacyAudit, Regime } from '../../types/c2c';
+import type { AuditPeriod, DynamicUniverseData, PhysicalAiAuditData, QuantLabReport, SignalEfficacyAudit, Regime } from '../../types/c2c';
 import { engineLabel } from '../../utils/alerts';
 import { fmtNum, fmtPct, numClass, NA } from '../../utils/format';
 
@@ -7,6 +8,7 @@ interface Props {
   quantLab: QuantLabReport | null;
   signalAudit: SignalEfficacyAudit | null;
   dynamicUniverse: DynamicUniverseData | null;
+  physicalAiAudit: PhysicalAiAuditData | null;
 }
 type Engine = 'all' | 'overseas' | 'domestic' | 'resource' | 'app';
 const engines: Array<[Engine, string]> = [['all', '全部'], ['overseas', '出海链'], ['domestic', '国产链'], ['resource', '资源盾'], ['app', 'AI应用']];
@@ -24,7 +26,7 @@ const strategyLabels: Record<string, string> = {
 function value(v: number | null | undefined, digits = 1) { return v == null ? NA : fmtNum(v, digits); }
 function Metric({ label, value: v }: { label: string; value: string }) { return <span>{label} <b className="num text-ink">{v}</b></span>; }
 
-export function QuantDynamicTab({ quantLab, signalAudit, dynamicUniverse }: Props) {
+export function QuantDynamicTab({ quantLab, signalAudit, dynamicUniverse, physicalAiAudit }: Props) {
   const [engine, setEngine] = useState<Engine>('all');
   const challengers = useMemo(() => dynamicUniverse?.challengers.filter((x) => engine === 'all' || x.engine === engine) ?? [], [dynamicUniverse, engine]);
   return <div className="space-y-4">
@@ -44,6 +46,7 @@ export function QuantDynamicTab({ quantLab, signalAudit, dynamicUniverse }: Prop
       <h3 className="text-[13px] font-semibold">3 年 85,011 标的日量化回测实验室</h3>
       {!quantLab ? <div className="card p-5 text-center text-[11px] text-ink-3">量化实验室报告暂不可用，已保留主工作台。</div> : <QuantLabView report={quantLab} />}
     </section>
+    {physicalAiAudit && <PhysicalAiPanel audit={physicalAiAudit} />}
   </div>;
 }
 

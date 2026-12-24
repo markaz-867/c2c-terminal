@@ -221,6 +221,7 @@ export default function App() {
             quantLab={data.quantLab}
             signalAudit={data.signalAudit}
             dynamicUniverse={data.dynamicUniverse}
+            physicalAiAudit={data.physicalAiAudit}
             intelLatest={data.intelLatest}
             catalystProposals={data.catalystProposals}
             theme={theme}

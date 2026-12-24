@@ -5,7 +5,7 @@ export function alertPoolLabel(pool: AlertPoolType | string): string {
 }
 
 export function engineLabel(engine?: string): string {
-  return ({ overseas: '出海链', domestic: '国产链', resource: '资源盾', app: 'AI应用' } as Record<string, string>)[engine ?? ''] ?? '—';
+  return ({ overseas: '出海链', domestic: '国产链', resource: '资源盾', app: 'AI应用', physical_ai: '物理AI' } as Record<string, string>)[engine ?? ''] ?? '—';
 }
 
 export function alertGateTone(mode: AlertMarketGate['mode']): string {

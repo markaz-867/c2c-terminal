@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import type { AlertCandidateItem, AlertHistoryItem, AlertRulesConfig, AlertsLatestData, BacktestSummary, CatalystProposalsData, DrawerPayload, DynamicUniverseData, IndustryIntelItem, IntelLatestData, LiveEquityRow, QuantLabReport, SignalEfficacyAudit, Regime, SectorRegime, SnapshotData, StockTags, StockAnnouncementItem } from '../../types/c2c';
+import type { AlertCandidateItem, AlertHistoryItem, AlertRulesConfig, AlertsLatestData, BacktestSummary, CatalystProposalsData, DrawerPayload, DynamicUniverseData, PhysicalAiAuditData, IndustryIntelItem, IntelLatestData, LiveEquityRow, QuantLabReport, SignalEfficacyAudit, Regime, SectorRegime, SnapshotData, StockTags, StockAnnouncementItem } from '../../types/c2c';
 import type { ThemeName } from '../../hooks/useTheme';
 import { CorrelationHeatmap } from '../charts/CorrelationHeatmap';
 import { classifyRegime, REGIME_META, runScreener } from '../../utils/screener';
@@ -24,6 +24,7 @@ interface Props {
   quantLab: QuantLabReport | null;
   signalAudit: SignalEfficacyAudit | null;
   dynamicUniverse: DynamicUniverseData | null;
+  physicalAiAudit: PhysicalAiAuditData | null;
   intelLatest: IntelLatestData | null;
   catalystProposals: CatalystProposalsData | null;
   theme: ThemeName;
@@ -78,7 +79,7 @@ function buildRegimes(rows: LiveEquityRow[], snapshot: SnapshotData): SectorRegi
   });
 }
 
-export function DecisionDeskSection({ tab, setTab, accountProfile, snapshot, stockTags, backtestSummary, alertsLatest, alertRules, quantLab, signalAudit, dynamicUniverse, intelLatest, catalystProposals, theme, onOpen, onNavigate }: Props) {
+export function DecisionDeskSection({ tab, setTab, accountProfile, snapshot, stockTags, backtestSummary, alertsLatest, alertRules, quantLab, signalAudit, dynamicUniverse, physicalAiAudit, intelLatest, catalystProposals, theme, onOpen, onNavigate }: Props) {
   const [track, setTrack] = useState<'core' | 'core_adjacent' | 'all'>('core');
   const [includeS0, setIncludeS0] = useState(false);
   const [excludeLosses, setExcludeLosses] = useState(true);
@@ -124,7 +125,7 @@ export function DecisionDeskSection({ tab, setTab, accountProfile, snapshot, sto
       <AlertsTab accountProfile={accountProfile} alerts={alertsLatest} rules={alertRules} snapshot={snapshot} onOpen={onOpen} intelLatest={intelLatest} catalystProposals={catalystProposals} />
       <PersonalTradeLog signalDate={alertsLatest?.asof_date} />
     </>}
-    {tab === 6 && <QuantDynamicTab quantLab={quantLab} signalAudit={signalAudit} dynamicUniverse={dynamicUniverse} />}
+    {tab === 6 && <QuantDynamicTab quantLab={quantLab} signalAudit={signalAudit} dynamicUniverse={dynamicUniverse} physicalAiAudit={physicalAiAudit} />}
     <p className="mt-3 border-t border-line pt-3 text-center text-[10px] leading-relaxed text-ink-3">系统输出为量化研究筛选与状态观察，不构成投资建议，仓位与止损由用户自行决策。</p>
   </section>;
 }
@@ -175,7 +176,7 @@ function IntelCard({ item }: { item: IndustryIntelItem }) {
   const hasSummary = Boolean(item.summary_zh && item.summary_zh.trim() && item.summary_zh !== item.title_zh);
   return <article className="flex flex-col justify-between rounded border border-line p-2.5 text-[10px]">
     <div>
-      <div className="flex flex-wrap gap-1"><span className="chip border-purple text-purple">[O] 情报观察</span><span className="chip">{item.layer}</span><span className="chip">{item.engine_bucket}</span></div>
+      <div className="flex flex-wrap gap-1"><span className="chip border-purple text-purple">[O] 情报观察</span><span className="chip">{item.layer}</span><span className="chip">{item.engine_bucket === 'physical_ai' ? engineLabel(item.engine_bucket) : item.engine_bucket}</span></div>
       <div className="mt-1.5 font-semibold text-ink">{item.title_zh}</div>
       {item.title && item.title_zh !== item.title && <div className="mt-0.5 text-[9px] text-ink-3">{item.title}</div>}
       {hasSummary && <p className="mt-1.5 leading-relaxed text-ink-2">{item.summary_zh}</p>}

@@ -773,3 +773,97 @@ export type SignalEfficacyAudit = Record<AuditPool, { stocks: number } & Record<
     status: 'shadow_only_not_for_production';
   } & Record<AuditPool, Record<AuditPeriod, { frozen: AuditMetrics; s1: AuditMetrics }>>;
 };
+
+// EXP-08 独立影子样本，不作为 LiveEquityRow 或生产候选池输入。
+export interface PhysicalAiStock {
+  code: string;
+  name: string;
+  subchain: string;
+  asof_date: string;
+  regime: Regime;
+  last: number;
+  chg_pct: number;
+  ytd_pct: number | null;
+  dd_hi52_pct: number | null;
+  bias_ma20_z: number | null;
+  shrink_5_20: number | null;
+  avg_amount_20d_yi: number | null;
+}
+
+interface PhysicalAiSubchain {
+  subchain: string;
+  asof_date: string;
+  count: number;
+  active_count: number;
+  avg_chg_pct: number;
+  regime: Regime;
+  regime_share_pct: Record<'S2' | 'S3' | 'S4', number>;
+  s2_s3_s4_pct: number;
+  crowd_pct: number | null;
+}
+
+interface PhysicalAiStress {
+  windows: number;
+  physical_ai_mean_pct: number | null;
+  benchmark_mean_pct: number | null;
+  hedge_spread_pct: number | null;
+  positive_buffer_win_rate_pct: number | null;
+}
+
+interface PhysicalAiSimulation {
+  real_mean_ret_pct: number | null;
+  sim_mean_pct: number | null;
+  sim_p95_pct: number | null;
+}
+
+type PhysicalAiMetrics = AuditMetrics & { vol_ann_pct: number };
+interface PhysicalAiPeriod {
+  frozen: PhysicalAiMetrics;
+  s1: PhysicalAiMetrics;
+  same_exposure_pool: Omit<PhysicalAiMetrics, 'trades' | 'win_rate_pct'>;
+  alpha_vs_same_exposure_pct: number;
+  random_stock_percentile: number | null;
+  random_timing_percentile: number | null;
+  random_stock_mc: PhysicalAiSimulation;
+  random_timing_mc: PhysicalAiSimulation;
+}
+
+type PhysicalAiCorrelation = Record<'overseas' | 'domestic' | 'resource' | 'c2c_all', number | null>;
+
+export interface PhysicalAiAuditData {
+  _meta: {
+    experiment: 'EXP-08';
+    state: 'O';
+    status: 'shadow_only_not_for_production';
+    asof_date: string;
+    freeze_date: string;
+    stocks: number;
+    c2c_stocks: number;
+    methodology: string[];
+  };
+  segments: Record<AuditPeriod | 'train' | 'valid' | 'pre_freeze', [string, string, number] | null>;
+  verdict: {
+    u5_passed: boolean;
+    hedge_value: 'positive_buffer' | 'neutral' | 'amplifies_drawdown';
+    recommendation: 'observation_only' | 'candidate_for_v39_review';
+    summary_zh: string;
+  };
+  correlation_and_hedge: {
+    full: PhysicalAiCorrelation;
+    out_of_train: PhysicalAiCorrelation;
+    post_freeze: PhysicalAiCorrelation;
+    stress_20d: Record<'overseas' | 'c2c_all', PhysicalAiStress>;
+    beta_vs_c2c_all: number | null;
+  };
+  strategy_audit: Record<AuditPeriod, PhysicalAiPeriod> & {
+    sims: number;
+    seed: number;
+    frozen_open_positions: number;
+    s1_open_positions: number;
+  };
+  latest_snapshot: {
+    asof_date: string;
+    stocks: PhysicalAiStock[];
+    subchains: PhysicalAiSubchain[];
+  };
+}
