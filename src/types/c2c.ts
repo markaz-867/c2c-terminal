@@ -366,7 +366,21 @@ export interface InvalidationSpec {
   ma60: number | null; trailing_high: number | null; trailing_stop: number | null;
   allow_s0_exit: boolean; primary_stop_price: number | null;
 }
+export interface AlertEntryPlan {
+  execution_stage: 'intraday_preview' | 'confirmed_close';
+  action_window: string;
+  action_window_short: string;
+  reference_price: number;
+  price_low: number;
+  price_high: number;
+  band_pct: number;
+  abort_below: number | null;
+  no_chase_above_pct: number;
+  discipline_note: string;
+}
+
 export interface AlertCandidateItem {
+  entry_plan?: AlertEntryPlan | null;
   invalidation_spec?: InvalidationSpec;
   code: string; name: string; sector: string; track_tier: TrackTier;
   primary_pool: AlertPoolType; matched_pools: AlertPoolType[]; score: number;

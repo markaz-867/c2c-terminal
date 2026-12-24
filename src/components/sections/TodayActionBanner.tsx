@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { AlertsLatestData, CatalystProposalsData, CatalystStatusMap, IntelLatestData } from '../../types/c2c';
+import { formatEntryRange, resolveEntryPlan } from '../../utils/alerts';
 import { overdueCount } from '../../utils/catalyst';
 import { fmtPct, fmtPrice, NA } from '../../utils/format';
 import { pendingCatalystProposals } from '../../utils/intel';
@@ -26,7 +27,7 @@ export function TodayActionBanner({ alerts, intelLatest, catalystProposals, cata
   const gate = alerts?.market_gate;
   const tracking = alerts?.tracking_watchlist ?? [];
   const exits = alerts?.pending_exits?.length ?? 0;
-  const signals = (alerts?.new_alerts ?? []).map(item => ({ name: item.name, ...sizeSignalForAccount(item, profile) }));
+  const signals = (alerts?.new_alerts ?? []).map(item => ({ item, ...sizeSignalForAccount(item, profile) }));
   const buys = signals.filter(s => s.status === 'buyable');
   const denied = signals.filter(s => s.status === 'no_permission').length;
   const card = 'min-w-0 rounded bg-surface-2 px-3 py-2 leading-5 text-ink-2';
@@ -63,7 +64,13 @@ export function TodayActionBanner({ alerts, intelLatest, catalystProposals, cata
       <div className={card}>
         <h3 className="font-semibold text-ink">可买新信号与股数</h3>
         <p className="font-semibold text-accent">{!alerts ? '信号暂不可用' : buys.length ? '可买 ' + buys.length + ' 只' : '今日无可执行动作（观望即策略）'}</p>
-        {buys.length > 0 && <p>{buys.map(s => s.name + ' ' + s.shares + ' 股 · 最坏估算亏 ¥' + fmtPrice(s.estWorstLossYuan)).join('、')}</p>}
+        {buys.length > 0 && <>
+          <p className="font-semibold">{alerts?.is_intraday ? '盘中预览 · 待收盘确认后次日开盘' : '下一交易日开盘（09:25–09:30）'}</p>
+          {buys.map(({ item, shares, estWorstLossYuan }) => {
+            const plan = resolveEntryPlan(item, alerts?.is_intraday);
+            return <p key={item.code}>{item.name} {shares} 股{plan && ` · 区间 ${formatEntryRange(plan)}`} · 最坏估算亏 ¥{fmtPrice(estWorstLossYuan)}</p>;
+          })}
+        </>}
         {alerts && <p className="text-[10px] text-ink-3">权限拦截 {denied} 只 · 预算不足 {signals.length - buys.length - denied} 只</p>}
       </div>
       <div className={card}>

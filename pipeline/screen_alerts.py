@@ -36,6 +36,48 @@ def num(value: Any) -> Optional[float]:
         return None
 
 
+def build_entry_plan(last: Any, stop_price: Any, atr14_pct: Any, is_intraday: bool = False) -> Optional[Dict[str, Any]]:
+    """只读执行提示，不参与筛选、仓位或结算。"""
+    ref = num(last)
+    if ref is None or ref <= 0:
+        return None
+    atr = num(atr14_pct)
+    band_pct = round(min(0.5 * atr, 3.0), 2) if atr is not None and atr > 0 else 2.5
+    price_high = round(ref * (1.0 + band_pct / 100.0), 2)
+    raw_low = ref * (1.0 - band_pct / 100.0)
+    stop = num(stop_price)
+    if stop is not None and stop > 0:
+        stop_floor = stop * 1.005
+        if stop_floor <= ref:
+            price_low = round(max(stop_floor, raw_low), 2)
+        else:
+            price_low = round(min(ref, max(stop, raw_low)), 2)
+        abort_below = round(stop, 2)
+    else:
+        price_low = round(raw_low, 2)
+        abort_below = None
+    price_low = min(price_low, round(ref, 2))
+    price_high = max(price_high, round(ref, 2))
+    if is_intraday:
+        execution_stage = "intraday_preview"
+        action_window = "盘中预览（未落账）· 待 16:50 收盘确认后，于下一交易日开盘执行"
+        action_window_short = "盘中预览·待收盘确认后次日开盘"
+    else:
+        execution_stage = "confirmed_close"
+        action_window = "下一交易日开盘（09:25 竞价 / 09:30 开盘）"
+        action_window_short = "下一交易日开盘(09:25–09:30)"
+    discipline_note = f"高开超+{band_pct:.1f}%不追高"
+    if abort_below is not None:
+        discipline_note = f"低开破止损({abort_below:.2f})放弃 · {discipline_note}"
+    return {
+        "execution_stage": execution_stage, "action_window": action_window,
+        "action_window_short": action_window_short, "reference_price": round(ref, 2),
+        "price_low": price_low, "price_high": price_high, "band_pct": band_pct,
+        "abort_below": abort_below, "no_chase_above_pct": band_pct,
+        "discipline_note": discipline_note,
+    }
+
+
 def load_json(path: Path, default: Any) -> Any:
     if not path.exists():
         return default
@@ -314,7 +356,9 @@ def screen_three_pools(snap: Dict[str, Any], previous_snap: Optional[Dict[str, A
         if evaluate_invalidation(spec, row, prev.get(code), post_entry_high=row["last"])[0]:
             continue
         invalidation, stop = render_invalidation_text(spec), spec["primary_stop_price"]
-        results[code] = {"code": code, "name": row.get("name"), "sector": sector, "sector_regime": sector_regime_map.get(sector, "—"), "sector_crowd_pct": sector_crowd_map.get(sector), "shrink_5_20": num(row.get("shrink_5_20")), "track_tier": tag.get("track_tier"), "primary_pool": primary, "matched_pools": matched, "score": score, "tp_score": tp_scores.get(code), "engine_bucket": engine_of_sector(sector), "regime": regime, "last": row.get("last"), "chg_pct": row.get("chg_pct"), "avg_amount_20d_yi": row.get("avg_amount_20d_yi"), "stop_price": stop, "invalidation": invalidation, "invalidation_spec": spec, "ret20_series": row.get("ret20_series"), "atr14_pct": row.get("atr14_pct"), "trigger_reasons": [x for pool in matched for x in reasons[pool]]}
+        results[code] = {"code": code, "name": row.get("name"), "sector": sector, "sector_regime": sector_regime_map.get(sector, "—"), "sector_crowd_pct": sector_crowd_map.get(sector), "shrink_5_20": num(row.get("shrink_5_20")), "track_tier": tag.get("track_tier"), "primary_pool": primary, "matched_pools": matched, "score": score, "tp_score": tp_scores.get(code), "engine_bucket": engine_of_sector(sector), "regime": regime, "last": row.get("last"), "chg_pct": row.get("chg_pct"), "avg_amount_20d_yi": row.get("avg_amount_20d_yi"), "stop_price": stop,
+                         "entry_plan": build_entry_plan(row.get("last"), stop, row.get("atr14_pct"), intraday),
+                         "invalidation": invalidation, "invalidation_spec": spec, "ret20_series": row.get("ret20_series"), "atr14_pct": row.get("atr14_pct"), "trigger_reasons": [x for pool in matched for x in reasons[pool]]}
     priority = {"trend_pullback": 0, "breakout": 1, "catalyst": 2, "bottoming": 3}
     ordered = sorted(results.values(), key=lambda x: (priority[x["primary_pool"]], -float(x.get("tp_score") if x["primary_pool"] == "trend_pullback" else x["score"]), x["code"]))
     selected: List[Dict[str, Any]] = []; sector_counts: Dict[str, int] = {}
@@ -590,6 +634,19 @@ def run(snapshot_file: Optional[Path] = None, ephemeral_out: Optional[Path] = No
 
 
 def self_test() -> None:
+    assert build_entry_plan(0, None, None) is None and build_entry_plan("nan", None, None) is None
+    close = build_entry_plan(100, 98, 10)
+    assert close["execution_stage"] == "confirmed_close" and "09:25" in close["action_window"]
+    assert (close["band_pct"], close["price_low"], close["price_high"]) == (3.0, 98.49, 103)
+    assert close["discipline_note"] == "低开破止损(98.00)放弃 · 高开超+3.0%不追高"
+    preview = build_entry_plan(100, None, 2, True)
+    assert preview["execution_stage"] == "intraday_preview" and "16:50" in preview["action_window"]
+    assert (preview["band_pct"], preview["price_low"], preview["price_high"]) == (1, 99, 101)
+    assert preview["discipline_note"] == "高开超+1.0%不追高"
+    assert build_entry_plan(100, 99.9, None)["price_low"] == 99.9
+    assert build_entry_plan(100, 101, 0)["price_low"] == 100
+    assert build_entry_plan(100, None, None)["band_pct"] == 2.5
+
     rules = load_json(STATIC_DIR / "alert_rules.json", {}); base = {"_meta": {"asof_date": "2026-12-14", "is_intraday": True, "quote_ts_bjt": "2026-12-14 14:30:00 BJT"}, "_derived": {"sector_regimes": [{"name": "A", "regime": "S2"}, {"name": "B", "regime": "S0"}]}, "stocks": []}
     assert evaluate_market_gate(base, rules)["mode"] == "cautious"
     index_gate = dict(base, indices=[{"code": "000001", "above_ma60": True, "above_ma20": True}, {"code": "000688", "above_ma60": True, "above_ma20": False}, {"code": "399006", "above_ma60": False, "above_ma20": False}])

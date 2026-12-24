@@ -24,9 +24,14 @@ import tempfile
 import time
 import urllib.request
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
-from record_signals import compute_top_candidates
+if __package__:
+    from .record_signals import compute_top_candidates
+    from .screen_alerts import build_entry_plan
+else:
+    from record_signals import compute_top_candidates
+    from screen_alerts import build_entry_plan
 
 ROOT = Path(__file__).resolve().parent.parent
 SNAPSHOT_DIR = ROOT / "public" / "data" / "snapshots"
@@ -164,7 +169,13 @@ def _fmt_regime(code: Any) -> str:
     return REGIME_LABELS.get(value, value if value != "" else "—")
 
 
-def _card_stock(item: Dict[str, Any], index: Optional[int] = None) -> Dict[str, Any]:
+def _entry_plan(item: Dict[str, Any], mode: str) -> Optional[Dict[str, Any]]:
+    return item.get("entry_plan") or build_entry_plan(
+        item.get("last"), item.get("stop_price"), item.get("atr14_pct"), mode == "intraday"
+    )
+
+
+def _card_stock(item: Dict[str, Any], index: Optional[int] = None, mode: str = "close") -> Dict[str, Any]:
     name = str(item.get("name") or "—")
     prefix = f"{'①②③'[index]} " if index is not None and index < 3 else ""
     evidence = "；".join(str(x) for x in (item.get("trigger_reasons") or []))[:60] or "—"
@@ -179,11 +190,17 @@ def _card_stock(item: Dict[str, Any], index: Optional[int] = None) -> Dict[str, 
         _col([_md(f"**{prefix}{name}** {_regime_tag(item.get('regime'))}")], weight=3),
         _col([_md(f"**{fmt_num(item.get('last'))}** {_color_pct(item.get('chg_pct'))}", "right")], weight=2),
     ], "default")
+    plan = _entry_plan(item, mode)
+    guidance = [
+        _md(f"⏰ **开仓**：{plan['action_window_short']} ｜ **区间 {fmt_num(plan['price_low'])}–{fmt_num(plan['price_high'])}**（基准 {fmt_num(plan['reference_price'])}）"),
+        _md(f"📏 <font color='grey'>{plan['discipline_note']}</font>"),
+    ] if plan else []
     return _columns([
         _col([
             top,
             _md(second_line),
             _md(f"📌 {evidence}"),
+            *guidance,
             _md(f"🛑 <font color='orange'>{_compact_invalidation(item.get('invalidation', '—'))}</font>"),
         ], weight=1, padding="8px 10px 8px 10px")
     ], "grey")
@@ -276,20 +293,30 @@ def _card_button_row(site_url: str, items: List[Dict[str, Any]]) -> Dict[str, An
     return _columns(columns, "default")
 
 
-def _alert_section_v2(alerts: Dict[str, Any]) -> List[Dict[str, Any]]:
+def _alert_section_v2(alerts: Dict[str, Any], mode: str = "close") -> List[Dict[str, Any]]:
     new_items = alerts.get("new_alerts") or []
     invalid = alerts.get("invalidated_today") or []
     tracking = alerts.get("tracking_watchlist") or []
-    out: List[Dict[str, Any]] = [_md("**⚡ 潜力观察池**", size="notation")]
-    if new_items:
-        out.extend(_card_stock(x, i) for i, x in enumerate(new_items[:3]))
-        if len(new_items) > 3:
-            out.append(_card_panel(
-                f"**其余 {len(new_items) - 3} 只达标标的（点击展开）**",
-                [_md(f"**{x.get('name')}** {_regime_tag(x.get('regime'))}　**{fmt_num(x.get('last'))}** {_color_pct(x.get('chg_pct'))}　{fmt_num(x.get('score'))}分") for x in new_items[3:]],
-            ))
+    if mode == "intraday":
+        title = "**⚡ V3.8-Frozen 盘中预览信号（未定型 · 待收盘确认）**"
+        empty = "当前盘中无新增达标信号（观望即策略）"
     else:
-        out.append(_md("<font color='grey'>今日无新增达标标的（严格守门，观望即策略）</font>", size="notation"))
+        title = "**⚡ V3.8-Frozen 正式买点信号（次日开盘拟观察）**"
+        empty = "今日无新增买点信号（明日无新开仓动作，观望即策略）"
+    out = [_md(title, size="notation")]
+    if new_items:
+        out.extend(_card_stock(x, i, mode) for i, x in enumerate(new_items[:3]))
+        if len(new_items) > 3:
+            remaining = []
+            for x in new_items[3:]:
+                line = f"**{x.get('name')}** {_regime_tag(x.get('regime'))}　**{fmt_num(x.get('last'))}** {_color_pct(x.get('chg_pct'))}　{fmt_num(x.get('score'))}分"
+                plan = _entry_plan(x, mode)
+                if plan:
+                    line += f"　区间 {fmt_num(plan['price_low'])}–{fmt_num(plan['price_high'])}"
+                remaining.append(_md(line))
+            out.append(_card_panel(f"**其余 {len(remaining)} 只达标标的（点击展开）**", remaining))
+    else:
+        out.append(_md(f"<font color='grey'>{empty}</font>", size="notation"))
     if invalid:
         inv_lines = "\n".join(f"· **{x.get('name')}** ({x.get('code')})　区间 {_color_pct(x.get('ret_pct'))} · <font color='orange'>{x.get('exit_reason')}</font>" for x in invalid)
         out.append(_columns([_col([_md(f"**🔴 失效移出提醒**\n{inv_lines}")], weight=1, padding="8px 10px 8px 10px")], "grey"))
@@ -339,7 +366,7 @@ def build_card(site_url: str, mode: str = "close", alerts_file: str = "public/da
             _col([_md(f"**失效**\n<font color='orange'>**{len(alerts.get('invalidated_today') or [])}**</font>")], padding="6px 8px 6px 8px"),
             _col([_md(f"**跟踪**\n**{len(alerts.get('tracking_watchlist') or [])}**")], padding="6px 8px 6px 8px"),
         ], "grey"))
-        elements.extend(_alert_section_v2(alerts))
+        elements.extend(_alert_section_v2(alerts, mode))
         subtitle = "14:25 实时盘中"
         title = f"C2C 盘中快讯 · {latest_date}"
     else:
@@ -353,7 +380,7 @@ def build_card(site_url: str, mode: str = "close", alerts_file: str = "public/da
                 _col([_md(f"**赛道分布**\n{state_line}")], padding="6px 8px 6px 8px"),
             ], "grey"),
         ])
-        elements.extend(_alert_section_v2(alerts))
+        elements.extend(_alert_section_v2(alerts, mode))
         if mode == "close":
             if alerts.get("pending_exits"):
                 names = "、".join(f"{x.get('name')}（{x['code']}）" for x in alerts["pending_exits"])
@@ -362,20 +389,20 @@ def build_card(site_url: str, mode: str = "close", alerts_file: str = "public/da
             if announcement_alert:
                 elements.append(announcement_alert)
         candidates = compute_top_candidates(snap, load_json(STATIC_DIR / "stock_tags.json"), 3)
-        elements.append(_md("**🎯 今日核心候选 Top 3**", size="notation"))
+        ranking = [_md("<font color='grey'>以下为全池四维综合打分参考榜，不代表 V3.8-Frozen 买点信号，请勿直接据此次日开盘下单。</font>")]
         for x in candidates[:3]:
             x = dict(x)
             x["sector_regime"] = sector_map.get(x.get("sector"), "—")
-            elements.append(_columns([
+            ranking.append(_columns([
                 _col([
                     _columns([
                         _col([_md(f"**{x.get('name')}** {_regime_tag(x.get('regime'))}")], weight=3),
                         _col([_md(f"**{fmt_num(x.get('score'))} 分**", "right")], weight=2),
                     ], "default"),
                     _md(f"<font color='grey'>{x.get('code') or '—'} · {x.get('sector') or '—'}</font> {_regime_tag(x.get('sector_regime'))}"),
-                    _md(f"🛑 <font color='orange'>{_compact_invalidation(x.get('invalidation', '—'))}</font>"),
                 ], weight=1, padding="8px 10px 8px 10px")
             ], "grey"))
+        elements.append(_card_panel("**📊 四维打分观察榜 Top 3（仅观察 · 非买点信号，点击展开）**", ranking))
         compare_dates = sorted(str(x.get("date")) for x in index.get("snapshots", []) if str(x.get("date")) < latest_date)
         subtitle = f"对比 {compare_dates[-1] if compare_dates else '上一交易日'} · 时光机 {len(index.get('snapshots', []))} 期"
         title = f"C2C 收盘日报 · {latest_date}"
@@ -426,6 +453,20 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.self_test:
+        def check_card(node: Any) -> None:
+            if isinstance(node, dict):
+                if node.get("tag") == "column_set":
+                    assert "padding" not in node
+                for child in node.values():
+                    check_card(child)
+            elif isinstance(node, list):
+                for child in node:
+                    check_card(child)
+            elif isinstance(node, str):
+                assert node.count("**") % 2 == 0
+                assert chr(96) not in node and "full_4d" not in node
+                assert not re.search(r"<font[^>]*>(?:(?!</font>).)*<font", node, re.S)
+
         self_alerts = Path(tempfile.gettempdir()) / "c2c-selftest-alerts.json"
         sample_item = lambda index: {"name": f"测试标的{index}", "code": f"00000{index}", "sector": "光模块", "sector_regime": "S2", "primary_pool": "trend_pullback", "engine_bucket": "overseas" if index % 2 else "domestic", "suggested_weight_pct": 12.5, "tp_score": 60 - index, "score": 60 - index, "regime": "S2", "last": 12.34 + index, "chg_pct": 1.23, "trigger_reasons": ["评分 60"], "invalidation": "收盘跌破 MA20（193.16）连续2日不收回，或跌破2×ATR止损位（166.20），或退回 S0（任一触发即失效）"}
         self_alerts.write_text(json.dumps({"market_gate": {"label": "✅ 顺势活跃期"}, "pending_exits": [{"name": "待退出", "code": "000008"}], "new_alerts": [sample_item(i) for i in range(1, 5)], "crowd_blocked": [{"name": "过热股", "sector": "光模块"}], "invalidated_today": [{"name": "失效标的", "code": "000009", "ret_pct": -2.5, "exit_reason": "跌破止损"}], "tracking_watchlist": [{"name": "跟踪标的", "current_ret_pct": 0.0, "days_held": 2}]}, ensure_ascii=False), encoding="utf-8")
@@ -442,17 +483,20 @@ def main() -> int:
         intraday_payload = build_card("https://example.invalid/c2c/", "intraday", str(self_alerts), str(self_intel), str(self_proposals))
         intraday_blob = json.dumps(intraday_payload, ensure_ascii=False)
         assert "C2C 盘中快讯" in intraday_blob and "三大宽基" not in intraday_blob
-        for needle in ("上证", "创业板", "科创", "今日核心候选", "不构成投资建议", "collapsible_panel", "background_style", "主升回踩", "出海链", "建议", "12.5%"):
+        for needle in ("上证", "创业板", "科创", "V3.8-Frozen 正式买点信号", "下一交易日开盘(09:25–09:30)", "四维打分观察榜 Top 3（仅观察 · 非买点信号", "不代表 V3.8-Frozen 买点信号", "不构成投资建议", "collapsible_panel", "background_style", "主升回踩", "出海链", "建议", "12.5%"):
             assert needle in text_blob, needle
         for needle in ("持仓/观察池公告排雷提醒", "C2C 硬核产业情报与公告雷达", "[O] Blackwell 产业链", "待人工审核催化剂提议"):
             assert needle in text_blob, needle
-        for blob in (text_blob, intraday_blob):
+        assert "盘中预览·待收盘确认后次日开盘" in intraday_blob
+        assert "V3.8-Frozen 盘中预览信号" in intraday_blob
+        panel = next(el for el in payload["card"]["body"]["elements"] if "四维打分观察榜" in str(el))
+        assert panel["tag"] == "collapsible_panel" and not panel["expanded"] and "🛑" not in str(panel)
+        for card, blob in ((payload, text_blob), (intraday_payload, intraday_blob)):
+            check_card(card)
+            assert "C2C" in card["card"]["header"]["title"]["content"]
+            assert blob.count("**区间 ") == 3 and "　区间 15.93–16.75" in blob
             for needle in ("S2萌芽", "C2C", "<text_tag color='blue'>S2萌芽</text_tag>", "<font color='red'>", "<font color='orange'>", "打开 C2C 看板 ↗"):
                 assert needle in blob, needle
-            assert chr(96) not in blob
-            assert "full_4d" not in blob
-            assert blob.count("**") % 2 == 0, "unclosed bold marker"
-            assert not re.search(r"<font[^>]*>(?:(?!</font>).)*<font", blob), "nested font tag"
         assert all(mark in intraday_blob for mark in ("①", "②", "③", "其余 1 只达标标的"))
         assert _compact_invalidation(sample_item(1)["invalidation"]) == "连2日破MA20(193.16) / 破止损(166.20) / 退回S0"
         dynamic_test = Path(tempfile.gettempdir()) / "c2c-selftest-dynamic-universe.json"
@@ -468,6 +512,10 @@ def main() -> int:
         empty = Path(tempfile.gettempdir()) / "c2c-empty-alerts.json"
         empty.write_text(json.dumps({"new_alerts": [], "invalidated_today": []}), encoding="utf-8")
         assert not should_send_intraday(load_json(empty), False)
+        for mode, message in (("close", "明日无新开仓动作"), ("intraday", "当前盘中无新增达标信号")):
+            empty_card = build_card("", mode, str(empty))
+            check_card(empty_card)
+            assert message in str(empty_card)
         print("notify_feishu self-test: PASS")
         return 0
 
