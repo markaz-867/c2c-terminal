@@ -70,6 +70,14 @@ if (
   console.log(`    已同步更新外层双击版: ${outerOut}`);
 }
 
+const whitepaper = path.join(parentDir, '00_C2C传导台_机构级策略与项目蓝本白皮书.md');
+if (fs.existsSync(whitepaper)) {
+  execSync('python3 scripts/render_whitepaper_html.py --if-exists', {
+    cwd: ROOT,
+    stdio: 'inherit',
+  });
+}
+
 const sizeMB = (fs.statSync(OUT_FILE).size / (1024 * 1024)).toFixed(2);
 const keys = Object.keys(embedded);
 console.log(`3/3 ✅ 单文件离线版已生成: ${OUT_FILE}`);

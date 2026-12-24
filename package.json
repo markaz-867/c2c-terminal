@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "build:offline": "node scripts/build_singlefile.mjs",
+    "build:whitepaper": "python3 scripts/render_whitepaper_html.py",
     "preview": "vite preview",
     "test": "vitest run"
   },
