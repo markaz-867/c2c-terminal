@@ -30,7 +30,8 @@ CATALYST_FILE = STATIC / "catalyst_status.json"
 RISK = ("减持", "问询函", "警示函", "监管函", "业绩预亏", "预减", "亏损", "停牌", "退市", "诉讼", "立案", "处罚", "违约", "澄清")
 POSITIVE = ("业绩预增", "业绩快报", "扭亏", "重大合同", "中标", "增持", "回购", "订单", "获批")
 NEUTRAL = ("定增", "向特定对象发行", "可转债", "限售股解禁", "股权激励", "对外投资", "并购")
-HARD = ("capex", "blackwell", "rubin", "gb200", "gb300", "h200", "b200", "1.6t", "cpo", "cowos", "hbm", "high-na", "euv", "光模块", "光刻胶", "电子布", "昇腾", "算力", "芯片", "半导体", "晶圆", "先进封装", "出口管制", "关税", "datacenter", "data center", "nvidia", "tsmc", "amd", "asml")
+PHYSICAL_AI = ("optimus", "humanoid", "embodied", "gr00t", "isaac", "具身智能", "人形机器人", "灵巧手", "行星滚柱丝杠")
+HARD = ("capex", "blackwell", "rubin", "gb200", "gb300", "h200", "b200", "1.6t", "cpo", "cowos", "hbm", "high-na", "euv", "光模块", "光刻胶", "电子布", "昇腾", "算力", "芯片", "半导体", "晶圆", "先进封装", "出口管制", "关税", "datacenter", "data center", "nvidia", "tsmc", "amd", "asml") + PHYSICAL_AI
 NOISE = ("手机", "游戏", "耳机", "家电", "消费电子促销", "手机壳")
 
 CN_URLS = [
@@ -217,7 +218,10 @@ def deterministic_item(row: Dict[str, str], matches: List[str], rank: int) -> Di
     score = min(5, 2 + len(matches) + (1 if rank == 0 else 0))
     bucket = "domestic" if any(x in row["title"] for x in ("昇腾", "国产", "芯片", "晶圆")) else ("resource" if any(x in row["title"].lower() for x in ("hbm", "hbm", "hbm")) else ("macro" if any(x in row["title"].lower() for x in ("关税", "出口管制")) else "overseas"))
     digest = hashlib.sha256((row["url"] + row["title"]).encode()).hexdigest()[:16]
-    return {"id": f"intel-{digest}", "title": row["title"], "title_zh": row["title"], "summary_zh": row.get("summary") or "", "impact_zh": f"关注{', '.join(matches[:3])}对产业链供需、资本开支或国产替代预期的影响。", "future_event": "", "layer": "地缘" if bucket == "macro" else ("国产" if bucket == "domestic" else "L2"), "sector": "算力产业链", "engine_bucket": bucket, "importance": score, "source": row["source"], "published_at": row.get("published_at", ""), "url": row["url"], "matched_keywords": matches, "state": "O"}
+    item = {"id": f"intel-{digest}", "title": row["title"], "title_zh": row["title"], "summary_zh": row.get("summary") or "", "impact_zh": f"关注{', '.join(matches[:3])}对产业链供需、资本开支或国产替代预期的影响。", "future_event": "", "layer": "地缘" if bucket == "macro" else ("国产" if bucket == "domestic" else "L2"), "sector": "算力产业链", "engine_bucket": bucket, "importance": score, "source": row["source"], "published_at": row.get("published_at", ""), "url": row["url"], "matched_keywords": matches, "state": "O"}
+    if any(word in PHYSICAL_AI for word in matches):
+        item.update(layer="物理AI", sector="具身智能", engine_bucket="physical_ai")
+    return item
 
 
 def llm_enrich(items: List[Dict[str, Any]], errors: List[str]) -> Tuple[List[Dict[str, Any]], str]:
@@ -238,6 +242,8 @@ def llm_enrich(items: List[Dict[str, Any]], errors: List[str]) -> Tuple[List[Dic
         for item in items:
             update = by_id.get(item["id"], {})
             for field in ("title_zh", "summary_zh", "impact_zh", "future_event", "layer", "sector", "engine_bucket", "importance"):
+                if item["engine_bucket"] == "physical_ai" and field in ("layer", "sector", "engine_bucket"):
+                    continue
                 if update.get(field) not in (None, ""): item[field] = update[field]
             item["importance"] = max(1, min(5, int(item.get("importance", 1))))
             item["state"] = "O"
@@ -311,6 +317,8 @@ def fetch_intel(errors: List[str]) -> Tuple[List[Dict[str, Any]], bool, bool]:
 
 
 def proposal_from_item(item: Dict[str, Any], created: str) -> Optional[Dict[str, Any]]:
+    if item.get("engine_bucket") == "physical_ai":
+        return None
     text = f"{item.get('title')} {item.get('summary_zh')} {item.get('impact_zh')} {item.get('future_event')}"
     date = re.search(r"(?:20\d{2}[-/]\d{1,2}(?:[-/]\d{1,2})?|20\d{2}\s*Q[1-4]|(?:next quarter|下季度|明年|将于[^，。；]{0,20})(?:发布|投产|交付))", text, re.I)
     policy = any(x in text.lower() for x in ("财报", "政策", "出口管制", "关税", "earnings")) and item.get("importance", 0) >= 4
@@ -388,6 +396,10 @@ def self_test() -> int:
     assert parse_feed(rss, "x")[0]["url"] == "https://x.test/a"; assert parse_feed(rss, "x")[0]["summary"] == "New HBM3E bandwidth."
     assert parse_feed(atom, "x")[0]["url"] == "https://x.test/b"; assert parse_feed(atom, "x")[0]["summary"] == "CoWoS capacity expands."; assert hard_match("AMD HBM capex")
     assert is_mostly_english("NVIDIA Blackwell HBM") and not is_mostly_english("国产算力芯片突破")
+    news = {"title": "NVIDIA GR00T 人形机器人芯片将于2027 Q1发布", "source": "x", "url": "https://x.test/robot"}
+    robot = deterministic_item(news, hard_match(news["title"]), 0)
+    assert (robot["layer"], robot["sector"], robot["engine_bucket"], robot["state"]) == ("物理AI", "具身智能", "physical_ai", "O")
+    assert proposal_from_item(robot, "") is None
     with tempfile.TemporaryDirectory() as td:
         p = Path(td) / "p.json"; c = Path(td) / "c.json"; test_item = deterministic_item({"title": "2027 Q1 Blackwell 投产", "url": "https://x", "source": "x", "published_at": ""}, ["blackwell"], 0); saved_key = os.environ.pop("C2C_INTEL_LLM_API_KEY", None)
         try: assert llm_enrich([test_item], [])[1] == "deterministic"

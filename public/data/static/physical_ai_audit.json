@@ -1,0 +1,742 @@
+{
+  "_meta": {
+    "experiment": "EXP-08",
+    "state": "O",
+    "status": "shadow_only_not_for_production",
+    "asof_date": "2026-12-17",
+    "freeze_date": "2026-09-04",
+    "stocks": 28,
+    "c2c_stocks": 116,
+    "methodology": [
+      "静态观察池视作 core，六子链独立计算拥挤度。前65日预热，按50/25/25切分。",
+      "V3.8-Frozen 日K回放缺历史市值和盈亏过滤，沪深300替代上证。次开买卖，买卖成本分别0.13%、0.18%。",
+      "S1 止损距离至少1.5倍ATR，初始风险预算1%，只降仓。分段净值含跨期持仓，随机对照仅计段内完整交易。",
+      "等仓位基准按开盘调仓后仓位乘当日等权收益。随机对照固定实际持有期，严格胜出计分，分位不代表显著性。",
+      "两组压力均按连续20个日收益复利≤-10%筛选，窗口可重叠。两组均值差及胜率同向超过0和50%才判缓冲，反向则判放大。低相关阈值0.5，高Beta阈值1。",
+      "快照沿用日更字段，子链只聚合该链最新日有行情的成员，状态取众数，并列取较低编号。"
+    ]
+  },
+  "segments": {
+    "full": [
+      "2023-12-12",
+      "2026-12-17",
+      731
+    ],
+    "train": [
+      "2023-12-12",
+      "2025-06-18",
+      365
+    ],
+    "valid": [
+      "2025-06-19",
+      "2026-03-20",
+      183
+    ],
+    "oos": [
+      "2026-03-23",
+      "2026-12-17",
+      183
+    ],
+    "pre_freeze": [
+      "2023-12-12",
+      "2026-09-03",
+      662
+    ],
+    "post_freeze": [
+      "2026-09-04",
+      "2026-12-17",
+      69
+    ],
+    "out_of_train": [
+      "2025-06-19",
+      "2026-12-17",
+      366
+    ]
+  },
+  "correlation_and_hedge": {
+    "full": {
+      "overseas": 0.5815313996195517,
+      "domestic": 0.65323538807691,
+      "resource": 0.5445478991390647,
+      "c2c_all": 0.7316219061361587
+    },
+    "out_of_train": {
+      "overseas": 0.48933749897713236,
+      "domestic": 0.524916377255078,
+      "resource": 0.45106980906482147,
+      "c2c_all": 0.6186325415102287
+    },
+    "post_freeze": {
+      "overseas": 0.6953063560294659,
+      "domestic": 0.7519161268840704,
+      "resource": 0.7231247339297407,
+      "c2c_all": 0.7958908008163351
+    },
+    "stress_20d": {
+      "c2c_all": {
+        "windows": 91,
+        "physical_ai_mean_pct": -12.666226363888525,
+        "benchmark_mean_pct": -14.303796698649462,
+        "hedge_spread_pct": 1.6375703347609392,
+        "positive_buffer_win_rate_pct": 50.54945054945055
+      },
+      "overseas": {
+        "windows": 88,
+        "physical_ai_mean_pct": -8.631202347579238,
+        "benchmark_mean_pct": -22.975438265457015,
+        "hedge_spread_pct": 14.344235917877777,
+        "positive_buffer_win_rate_pct": 80.68181818181819
+      }
+    },
+    "beta_vs_c2c_all": 0.9177163791369577
+  },
+  "strategy_audit": {
+    "sims": 1000,
+    "seed": 42,
+    "frozen_open_positions": 2,
+    "s1_open_positions": 3,
+    "full": {
+      "frozen": {
+        "total_ret_pct": -6.364916072026672,
+        "max_dd_pct": -41.89995874404777,
+        "vol_ann_pct": 27.49500090005042,
+        "sharpe": 0.05453815547304287,
+        "trades": 158,
+        "win_rate_pct": 26.582278481012658
+      },
+      "s1": {
+        "total_ret_pct": 33.35038522603215,
+        "max_dd_pct": -27.79319564594662,
+        "vol_ann_pct": 25.250311960675365,
+        "sharpe": 0.5179675522799477,
+        "trades": 173,
+        "win_rate_pct": 31.213872832369944
+      },
+      "same_exposure_pool": {
+        "total_ret_pct": 34.484863903496766,
+        "max_dd_pct": -27.26199384466338,
+        "vol_ann_pct": 24.65094113065682,
+        "sharpe": 0.5370469033291357
+      },
+      "alpha_vs_same_exposure_pct": -40.84977997552344,
+      "random_stock_percentile": 0.079,
+      "random_timing_percentile": 0.122,
+      "random_stock_mc": {
+        "real_mean_ret_pct": -0.05741088753294011,
+        "sim_mean_pct": 1.0808363206566285,
+        "sim_p95_pct": 2.4890251918337905
+      },
+      "random_timing_mc": {
+        "real_mean_ret_pct": -0.05741088753294011,
+        "sim_mean_pct": 1.1854728630473843,
+        "sim_p95_pct": 2.9802027805146833
+      }
+    },
+    "out_of_train": {
+      "frozen": {
+        "total_ret_pct": -9.062386664880083,
+        "max_dd_pct": -32.71630415915981,
+        "vol_ann_pct": 23.734200197205084,
+        "sharpe": -0.15721251728821253,
+        "trades": 81,
+        "win_rate_pct": 27.160493827160494
+      },
+      "s1": {
+        "total_ret_pct": 0.7893187761774945,
+        "max_dd_pct": -27.79319564594672,
+        "vol_ann_pct": 19.76356220771212,
+        "sharpe": 0.12567835041903092,
+        "trades": 86,
+        "win_rate_pct": 30.232558139534884
+      },
+      "same_exposure_pool": {
+        "total_ret_pct": 1.9590432776397382,
+        "max_dd_pct": -25.834096175382093,
+        "vol_ann_pct": 21.243366909441498,
+        "sharpe": 0.16853941191928165
+      },
+      "alpha_vs_same_exposure_pct": -11.021429942519822,
+      "random_stock_percentile": 0.309,
+      "random_timing_percentile": 0.158,
+      "random_stock_mc": {
+        "real_mean_ret_pct": -0.7936847360186319,
+        "sim_mean_pct": -0.3396009035215735,
+        "sim_p95_pct": 1.0965732891185545
+      },
+      "random_timing_mc": {
+        "real_mean_ret_pct": -0.7936847360186319,
+        "sim_mean_pct": 0.29048560021601477,
+        "sim_p95_pct": 2.076674584795757
+      }
+    },
+    "oos": {
+      "frozen": {
+        "total_ret_pct": -12.172364947319913,
+        "max_dd_pct": -18.740315034834822,
+        "vol_ann_pct": 16.23179491853756,
+        "sharpe": -1.0202399094947259,
+        "trades": 20,
+        "win_rate_pct": 10.0
+      },
+      "s1": {
+        "total_ret_pct": -8.446765832006342,
+        "max_dd_pct": -11.481223394269923,
+        "vol_ann_pct": 7.357110906472526,
+        "sharpe": -1.614805029022835,
+        "trades": 19,
+        "win_rate_pct": 10.526315789473685
+      },
+      "same_exposure_pool": {
+        "total_ret_pct": -3.4476625337117928,
+        "max_dd_pct": -17.03976298800438,
+        "vol_ann_pct": 15.367759992417652,
+        "sharpe": -0.23885713546374582
+      },
+      "alpha_vs_same_exposure_pct": -8.72470241360812,
+      "random_stock_percentile": 0.043,
+      "random_timing_percentile": 0.001,
+      "random_stock_mc": {
+        "real_mean_ret_pct": -5.328029119611761,
+        "sim_mean_pct": -2.911568563344648,
+        "sim_p95_pct": -0.47257416394469676
+      },
+      "random_timing_mc": {
+        "real_mean_ret_pct": -5.328029119611761,
+        "sim_mean_pct": 0.42686688045084276,
+        "sim_p95_pct": 3.799695562216366
+      }
+    },
+    "post_freeze": {
+      "frozen": {
+        "total_ret_pct": -1.1294993438609624,
+        "max_dd_pct": -7.72121333563236,
+        "vol_ann_pct": 10.577730241415068,
+        "sharpe": -0.34049459698520934,
+        "trades": 6,
+        "win_rate_pct": 0.0
+      },
+      "s1": {
+        "total_ret_pct": -1.4179516759089683,
+        "max_dd_pct": -4.965957877740868,
+        "vol_ann_pct": 6.34086035960644,
+        "sharpe": -0.7913324662730147,
+        "trades": 6,
+        "win_rate_pct": 0.0
+      },
+      "same_exposure_pool": {
+        "total_ret_pct": -0.16541432451412375,
+        "max_dd_pct": -7.95632453731826,
+        "vol_ann_pct": 8.483296467705545,
+        "sharpe": -0.0293996189307388
+      },
+      "alpha_vs_same_exposure_pct": -0.9640850193468387,
+      "random_stock_percentile": 0.065,
+      "random_timing_percentile": 0.001,
+      "random_stock_mc": {
+        "real_mean_ret_pct": -7.946563453969745,
+        "sim_mean_pct": -5.432031424902484,
+        "sim_p95_pct": -2.272937305045556
+      },
+      "random_timing_mc": {
+        "real_mean_ret_pct": -7.946563453969745,
+        "sim_mean_pct": 1.4041250079371805,
+        "sim_p95_pct": 8.450686592271776
+      }
+    }
+  },
+  "verdict": {
+    "u5_passed": false,
+    "hedge_value": "positive_buffer",
+    "recommendation": "observation_only",
+    "summary_zh": "两组压力窗口均有相对缓冲。训练外 U5 未达标或缺少完整交易，仅观察。"
+  },
+  "latest_snapshot": {
+    "asof_date": "2026-12-24",
+    "stocks": [
+      {
+        "code": "601689",
+        "name": "拓普集团",
+        "subchain": "执行器与总成",
+        "asof_date": "2026-12-24",
+        "last": 54.77,
+        "chg_pct": 8.03,
+        "ytd_pct": -28.58,
+        "dd_hi52_pct": -35.57,
+        "regime": "S3",
+        "bias_ma20_z": 1.5602,
+        "shrink_5_20": 0.9641,
+        "avg_amount_20d_yi": 20.4371
+      },
+      {
+        "code": "002050",
+        "name": "三花智控",
+        "subchain": "执行器与总成",
+        "asof_date": "2026-12-24",
+        "last": 36.51,
+        "chg_pct": 6.38,
+        "ytd_pct": -33.36,
+        "dd_hi52_pct": -39.52,
+        "regime": "S2",
+        "bias_ma20_z": 1.772,
+        "shrink_5_20": 0.9923,
+        "avg_amount_20d_yi": 24.3243
+      },
+      {
+        "code": "300124",
+        "name": "汇川技术",
+        "subchain": "执行器与总成",
+        "asof_date": "2026-12-24",
+        "last": 60.94,
+        "chg_pct": 5.23,
+        "ytd_pct": -18.28,
+        "dd_hi52_pct": -26.83,
+        "regime": "S3",
+        "bias_ma20_z": 2.7547,
+        "shrink_5_20": 0.8934,
+        "avg_amount_20d_yi": 16.0511
+      },
+      {
+        "code": "002747",
+        "name": "埃斯顿",
+        "subchain": "执行器与总成",
+        "asof_date": "2026-12-24",
+        "last": 29.72,
+        "chg_pct": 8.94,
+        "ytd_pct": 25.4,
+        "dd_hi52_pct": -39.35,
+        "regime": "S2",
+        "bias_ma20_z": 1.3177,
+        "shrink_5_20": 0.9984,
+        "avg_amount_20d_yi": 14.6788
+      },
+      {
+        "code": "300024",
+        "name": "机器人",
+        "subchain": "执行器与总成",
+        "asof_date": "2026-12-24",
+        "last": 13.63,
+        "chg_pct": 4.05,
+        "ytd_pct": -25.07,
+        "dd_hi52_pct": -32.12,
+        "regime": "S2",
+        "bias_ma20_z": 2.102,
+        "shrink_5_20": 1.0042,
+        "avg_amount_20d_yi": 2.9796
+      },
+      {
+        "code": "601100",
+        "name": "恒立液压",
+        "subchain": "丝杠与传动",
+        "asof_date": "2026-12-24",
+        "last": 117.42,
+        "chg_pct": 5.26,
+        "ytd_pct": 7.68,
+        "dd_hi52_pct": -6.15,
+        "regime": "S3",
+        "bias_ma20_z": 1.7194,
+        "shrink_5_20": 1.1743,
+        "avg_amount_20d_yi": 11.3342
+      },
+      {
+        "code": "603667",
+        "name": "五洲新春",
+        "subchain": "丝杠与传动",
+        "asof_date": "2026-12-24",
+        "last": 65.19,
+        "chg_pct": 8.04,
+        "ytd_pct": -6.68,
+        "dd_hi52_pct": -32.49,
+        "regime": "S3",
+        "bias_ma20_z": 1.3905,
+        "shrink_5_20": 1.3212,
+        "avg_amount_20d_yi": 25.4295
+      },
+      {
+        "code": "300580",
+        "name": "贝斯特",
+        "subchain": "丝杠与传动",
+        "asof_date": "2026-12-24",
+        "last": 20.41,
+        "chg_pct": 7.88,
+        "ytd_pct": -21.86,
+        "dd_hi52_pct": -34.73,
+        "regime": "S2",
+        "bias_ma20_z": 2.3543,
+        "shrink_5_20": 1.3269,
+        "avg_amount_20d_yi": 2.5138
+      },
+      {
+        "code": "603009",
+        "name": "北特科技",
+        "subchain": "丝杠与传动",
+        "asof_date": "2026-12-24",
+        "last": 79.21,
+        "chg_pct": 10.0,
+        "ytd_pct": 64.95,
+        "dd_hi52_pct": -1.07,
+        "regime": "S3",
+        "bias_ma20_z": 1.3802,
+        "shrink_5_20": 1.2227,
+        "avg_amount_20d_yi": 13.4282
+      },
+      {
+        "code": "300100",
+        "name": "双林股份",
+        "subchain": "丝杠与传动",
+        "asof_date": "2026-12-24",
+        "last": 29.2,
+        "chg_pct": 12.57,
+        "ytd_pct": -26.11,
+        "dd_hi52_pct": -29.59,
+        "regime": "S4",
+        "bias_ma20_z": 2.5518,
+        "shrink_5_20": 2.0118,
+        "avg_amount_20d_yi": 5.8767
+      },
+      {
+        "code": "688017",
+        "name": "绿的谐波",
+        "subchain": "精密减速器",
+        "asof_date": "2026-12-24",
+        "last": 338.1,
+        "chg_pct": 15.06,
+        "ytd_pct": 76.19,
+        "dd_hi52_pct": -31.76,
+        "regime": "S3",
+        "bias_ma20_z": 2.9286,
+        "shrink_5_20": 1.1324,
+        "avg_amount_20d_yi": 25.7182
+      },
+      {
+        "code": "002472",
+        "name": "双环传动",
+        "subchain": "精密减速器",
+        "asof_date": "2026-12-24",
+        "last": 56.9,
+        "chg_pct": 9.99,
+        "ytd_pct": 21.04,
+        "dd_hi52_pct": 0.0,
+        "regime": "S4",
+        "bias_ma20_z": 2.3541,
+        "shrink_5_20": 1.3146,
+        "avg_amount_20d_yi": 18.3318
+      },
+      {
+        "code": "002896",
+        "name": "中大力德",
+        "subchain": "精密减速器",
+        "asof_date": "2026-12-24",
+        "last": 64.03,
+        "chg_pct": 6.54,
+        "ytd_pct": -28.25,
+        "dd_hi52_pct": -32.8,
+        "regime": "S2",
+        "bias_ma20_z": 2.3938,
+        "shrink_5_20": 1.354,
+        "avg_amount_20d_yi": 5.1359
+      },
+      {
+        "code": "301368",
+        "name": "丰立智能",
+        "subchain": "精密减速器",
+        "asof_date": "2026-12-24",
+        "last": 50.4,
+        "chg_pct": 8.55,
+        "ytd_pct": -19.58,
+        "dd_hi52_pct": -31.89,
+        "regime": "S3",
+        "bias_ma20_z": 2.3103,
+        "shrink_5_20": 1.8148,
+        "avg_amount_20d_yi": 3.4875
+      },
+      {
+        "code": "300718",
+        "name": "长盛轴承",
+        "subchain": "精密减速器",
+        "asof_date": "2026-12-24",
+        "last": 53.38,
+        "chg_pct": 8.39,
+        "ytd_pct": -37.13,
+        "dd_hi52_pct": -40.91,
+        "regime": "S2",
+        "bias_ma20_z": 2.1079,
+        "shrink_5_20": 1.187,
+        "avg_amount_20d_yi": 3.9942
+      },
+      {
+        "code": "603728",
+        "name": "鸣志电器",
+        "subchain": "电机与运控",
+        "asof_date": "2026-12-24",
+        "last": 65.91,
+        "chg_pct": 6.0,
+        "ytd_pct": -8.88,
+        "dd_hi52_pct": -15.37,
+        "regime": "S3",
+        "bias_ma20_z": 1.7021,
+        "shrink_5_20": 1.8565,
+        "avg_amount_20d_yi": 7.851
+      },
+      {
+        "code": "688160",
+        "name": "步科股份",
+        "subchain": "电机与运控",
+        "asof_date": "2026-12-24",
+        "last": 122.15,
+        "chg_pct": 6.23,
+        "ytd_pct": -19.74,
+        "dd_hi52_pct": -28.86,
+        "regime": "S3",
+        "bias_ma20_z": 2.2073,
+        "shrink_5_20": 1.5277,
+        "avg_amount_20d_yi": 3.4989
+      },
+      {
+        "code": "688698",
+        "name": "伟创电气",
+        "subchain": "电机与运控",
+        "asof_date": "2026-12-24",
+        "last": 50.87,
+        "chg_pct": 12.3,
+        "ytd_pct": -48.37,
+        "dd_hi52_pct": -55.07,
+        "regime": "S3",
+        "bias_ma20_z": 1.5961,
+        "shrink_5_20": 0.9382,
+        "avg_amount_20d_yi": 5.411
+      },
+      {
+        "code": "300660",
+        "name": "江苏雷利",
+        "subchain": "电机与运控",
+        "asof_date": "2026-12-24",
+        "last": 23.69,
+        "chg_pct": 6.62,
+        "ytd_pct": -43.62,
+        "dd_hi52_pct": -47.8,
+        "regime": "S2",
+        "bias_ma20_z": 1.9245,
+        "shrink_5_20": 1.1266,
+        "avg_amount_20d_yi": 3.0572
+      },
+      {
+        "code": "002979",
+        "name": "雷赛智能",
+        "subchain": "电机与运控",
+        "asof_date": "2026-12-24",
+        "last": 62.47,
+        "chg_pct": 10.0,
+        "ytd_pct": 49.38,
+        "dd_hi52_pct": -18.08,
+        "regime": "S3",
+        "bias_ma20_z": 2.2654,
+        "shrink_5_20": 1.2201,
+        "avg_amount_20d_yi": 8.83
+      },
+      {
+        "code": "600580",
+        "name": "卧龙电驱",
+        "subchain": "电机与运控",
+        "asof_date": "2026-12-24",
+        "last": 24.19,
+        "chg_pct": 5.73,
+        "ytd_pct": -50.55,
+        "dd_hi52_pct": -52.77,
+        "regime": "S2",
+        "bias_ma20_z": 1.6042,
+        "shrink_5_20": 0.943,
+        "avg_amount_20d_yi": 8.2543
+      },
+      {
+        "code": "603662",
+        "name": "柯力传感",
+        "subchain": "传感器与视觉",
+        "asof_date": "2026-12-24",
+        "last": 67.25,
+        "chg_pct": 8.82,
+        "ytd_pct": -6.13,
+        "dd_hi52_pct": -16.81,
+        "regime": "S3",
+        "bias_ma20_z": 1.6802,
+        "shrink_5_20": 0.9406,
+        "avg_amount_20d_yi": 10.0189
+      },
+      {
+        "code": "688322",
+        "name": "奥比中光-W",
+        "subchain": "传感器与视觉",
+        "asof_date": "2026-12-24",
+        "last": 112.47,
+        "chg_pct": 9.19,
+        "ytd_pct": 25.43,
+        "dd_hi52_pct": -26.63,
+        "regime": "S3",
+        "bias_ma20_z": 0.8984,
+        "shrink_5_20": 0.8814,
+        "avg_amount_20d_yi": 16.3798
+      },
+      {
+        "code": "300007",
+        "name": "汉威科技",
+        "subchain": "传感器与视觉",
+        "asof_date": "2026-12-24",
+        "last": 40.7,
+        "chg_pct": 7.81,
+        "ytd_pct": -24.0,
+        "dd_hi52_pct": -40.0,
+        "regime": "S3",
+        "bias_ma20_z": 0.4439,
+        "shrink_5_20": 0.9944,
+        "avg_amount_20d_yi": 12.5526
+      },
+      {
+        "code": "688582",
+        "name": "芯动联科",
+        "subchain": "传感器与视觉",
+        "asof_date": "2026-12-24",
+        "last": 29.05,
+        "chg_pct": 5.98,
+        "ytd_pct": -55.96,
+        "dd_hi52_pct": -63.88,
+        "regime": "S2",
+        "bias_ma20_z": 0.723,
+        "shrink_5_20": 1.0942,
+        "avg_amount_20d_yi": 1.8478
+      },
+      {
+        "code": "300496",
+        "name": "中科创达",
+        "subchain": "端侧AI与材料",
+        "asof_date": "2026-12-24",
+        "last": 54.05,
+        "chg_pct": 2.37,
+        "ytd_pct": -19.71,
+        "dd_hi52_pct": -39.47,
+        "regime": "S2",
+        "bias_ma20_z": 1.2014,
+        "shrink_5_20": 0.8309,
+        "avg_amount_20d_yi": 4.655
+      },
+      {
+        "code": "002886",
+        "name": "沃特股份",
+        "subchain": "端侧AI与材料",
+        "asof_date": "2026-12-24",
+        "last": 18.66,
+        "chg_pct": 3.49,
+        "ytd_pct": -13.61,
+        "dd_hi52_pct": -46.22,
+        "regime": "S2",
+        "bias_ma20_z": 0.7711,
+        "shrink_5_20": 0.8983,
+        "avg_amount_20d_yi": 1.6434
+      },
+      {
+        "code": "300699",
+        "name": "光威复材",
+        "subchain": "端侧AI与材料",
+        "asof_date": "2026-12-24",
+        "last": 20.23,
+        "chg_pct": 0.95,
+        "ytd_pct": -48.07,
+        "dd_hi52_pct": -56.68,
+        "regime": "S2",
+        "bias_ma20_z": 0.3651,
+        "shrink_5_20": 0.7508,
+        "avg_amount_20d_yi": 1.625
+      }
+    ],
+    "subchains": [
+      {
+        "subchain": "执行器与总成",
+        "count": 5,
+        "asof_date": "2026-12-24",
+        "active_count": 5,
+        "avg_chg_pct": 6.526,
+        "regime_share_pct": {
+          "S2": 60.0,
+          "S3": 40.0,
+          "S4": 0.0
+        },
+        "s2_s3_s4_pct": 100.0,
+        "regime": "S2",
+        "crowd_pct": 6.0
+      },
+      {
+        "subchain": "丝杠与传动",
+        "count": 5,
+        "asof_date": "2026-12-24",
+        "active_count": 5,
+        "avg_chg_pct": 8.75,
+        "regime_share_pct": {
+          "S2": 20.0,
+          "S3": 60.0,
+          "S4": 20.0
+        },
+        "s2_s3_s4_pct": 100.0,
+        "regime": "S3",
+        "crowd_pct": 85.6
+      },
+      {
+        "subchain": "精密减速器",
+        "count": 5,
+        "asof_date": "2026-12-24",
+        "active_count": 5,
+        "avg_chg_pct": 9.706,
+        "regime_share_pct": {
+          "S2": 40.0,
+          "S3": 40.0,
+          "S4": 20.0
+        },
+        "s2_s3_s4_pct": 100.0,
+        "regime": "S2",
+        "crowd_pct": 95.2
+      },
+      {
+        "subchain": "电机与运控",
+        "count": 6,
+        "asof_date": "2026-12-24",
+        "active_count": 6,
+        "avg_chg_pct": 7.8133333333333335,
+        "regime_share_pct": {
+          "S2": 33.333333333333336,
+          "S3": 66.66666666666667,
+          "S4": 0.0
+        },
+        "s2_s3_s4_pct": 100.0,
+        "regime": "S3",
+        "crowd_pct": 54.8
+      },
+      {
+        "subchain": "传感器与视觉",
+        "count": 4,
+        "asof_date": "2026-12-24",
+        "active_count": 4,
+        "avg_chg_pct": 7.95,
+        "regime_share_pct": {
+          "S2": 25.0,
+          "S3": 75.0,
+          "S4": 0.0
+        },
+        "s2_s3_s4_pct": 100.0,
+        "regime": "S3",
+        "crowd_pct": 67.2
+      },
+      {
+        "subchain": "端侧AI与材料",
+        "count": 3,
+        "asof_date": "2026-12-24",
+        "active_count": 3,
+        "avg_chg_pct": 2.27,
+        "regime_share_pct": {
+          "S2": 100.0,
+          "S3": 0.0,
+          "S4": 0.0
+        },
+        "s2_s3_s4_pct": 100.0,
+        "regime": "S2",
+        "crowd_pct": 0.4
+      }
+    ]
+  }
+}
