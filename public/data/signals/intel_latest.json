@@ -1,7 +1,7 @@
 {
   "_meta": {
-    "asof_date": "2026-12-23",
-    "generated_at_bjt": "2026-12-23T16:51:09.228445+08:00",
+    "asof_date": "2026-12-24",
+    "generated_at_bjt": "2026-12-24T16:51:00.112249+08:00",
     "state_note": "[L] 公告为官方事实；[O] 情报仅供观察，零污染量化评分与正式催化剂日历。",
     "llm_mode": "deterministic",
     "source_health": {
@@ -14,68 +14,65 @@
   "stock_announcements": [],
   "industry_intel": [
     {
-      "id": "intel-fb5cf21c430a9835",
-      "title": "三星电子拟借助存储芯片客户资源，拓展晶圆代工业务",
-      "title_zh": "三星电子拟借助存储芯片客户资源，拓展晶圆代工业务",
-      "summary_zh": "IT之家 12 月 23 日消息，据韩媒 Newspim 援引半导体行业消息报道，三星电子今日召开全球战略会议，由负责设备解决方案（DS）部门的副会长全永铉主持。会议将审议公司旗下存储、晶圆代工及系统 LSI 业务部门明年的销售策略。 报道指出，三星电子的一项核心战略目标， 是利用其与现有存储客户的合作关系，争取更多的代工订单 。 博通就是一个典型例子，今年 7 月，三星宣布与博通推进战略合作伙伴关系，合作范围涵盖存储和代工业务，至 2030 年的预计合作规模超过 2,000 亿美元 （IT之家注：现汇率约合 1.34 万亿元人民币） 。 竞争对手在先进制程工艺方面的供应短缺，也为三星带来了机遇。三星在其第三季度报告中提到， 竞争对手面临的供应短缺和价格上涨问题，正为其创造新的市场切入机会 。 三星预计，得益于大型云服务提供商和 AI 半导体企业的需求，其 2nm...",
-      "impact_zh": "关注芯片, 晶圆对产业链供需、资本开支或国产替代预期的影响。",
+      "id": "intel-26dfebe3e6c886b5",
+      "title": "TrendForce 预测：三星电子 2027 年有望拿下四成 HBM 总营收，重返市占第一",
+      "title_zh": "TrendForce 预测：三星电子 2027 年有望拿下四成 HBM 总营收，重返市占第一",
+      "summary_zh": "IT之家 12 月 24 日消息，TrendForce（集邦）今日发布 2027 年 HBM 市场营收份额预测：整体报价相对较高的三星电子和美光将实现更大市占，其中 三星电子有望以 40% 重返 HBM 营收第一 。 制造商 2026 年 2027 年 变化 三星电子 34% 40% +6 个百分点 SK 海力士 45% 32% -13 个百分点 美光 21% 23% +2 个百分点 整体来看，HBM 产业呈现产能提升、产品升级的格局，但各供应商由于差异化的客户组成、定价策略，营收并未齐头并进。 三星电子的 HBM4 产品性能稳定，竞争力相对较强，在供给相对吃紧的 2027 年取得较佳的议价能力；同时 GPU 与 ASIC 阵营对 HBM4 (E) 和 HBM3E 需求均强劲。双重动力下，三星电子 HBM 营收有望实现“三巨头”中最快增长。 在 SK...",
+      "impact_zh": "关注hbm对产业链供需、资本开支或国产替代预期的影响。",
       "future_event": "",
-      "layer": "国产",
+      "layer": "L2",
       "sector": "算力产业链",
-      "engine_bucket": "domestic",
-      "importance": 5,
+      "engine_bucket": "resource",
+      "importance": 4,
       "source": "IT之家",
-      "published_at": "Wed, 23 Dec 2026 07:57:29 GMT",
-      "url": "https://www.ithome.com/1/046/347.htm",
+      "published_at": "Thu, 24 Dec 2026 06:07:17 GMT",
+      "url": "https://www.ithome.com/1/046/813.htm",
       "matched_keywords": [
-        "芯片",
-        "晶圆"
+        "hbm"
       ],
       "state": "O"
     },
     {
-      "id": "intel-19f98b05ab03bc5a",
-      "title": "三星电子拟借助存储芯片客户资源 拓展晶圆代工业务",
-      "title_zh": "三星电子拟借助存储芯片客户资源 拓展晶圆代工业务",
-      "summary_zh": "【三星电子拟借助存储芯片客户资源 拓展晶圆代工业务】据韩媒援引半导体行业消息报道，三星电子今日召开全球战略会议，由负责设备解决方案（DS）部门的副会长全永铉主持。会议将审议公司旗下存储、晶圆代工及系统LSI业务部门明年的销售策略。报道指出，三星电子的一项核心战略目标，是利用其与现有存储客户的合作关系，争取更多的代工订单。（Newspim）",
-      "impact_zh": "关注芯片, 晶圆对产业链供需、资本开支或国产替代预期的影响。",
+      "id": "intel-b4a7f5ebb9fafacb",
+      "title": "华硕新款 16\" Zenbook 现身电商，搭载 AMD 十核 \"Medusa Point\" 处理器",
+      "title_zh": "华硕新款 16\" Zenbook 现身电商，搭载 AMD 十核 \"Medusa Point\" 处理器",
+      "summary_zh": "IT之家 12 月 24 日消息，X 平台用户 @94G8LA 注意到，阿塞拜疆电商平台 Eratech 上架了一款 搭载 AMD 锐龙 (AI) 9 级别 10 核心 \"Medusa Point\" 处理器 的华硕 UM5606ZA-SS064W 笔记本电脑。 从配图和产品编号来看，该笔电应该属于 16\" 的 Zenbook（灵耀）序列，很可能会被称为 2027 款 Zenbook S16。 这款灰色机身的华硕笔电配备 32GB 内存、1TB 存储，拥有 2560×1600 的 OLED 屏幕，搭载 Windows 11 家庭版操作系统；外部可见 2 个 USB-C、USB-A、3.5mm 音频插孔、SD 读卡器。 Eratech 对 UM5606ZA-SS064W 标价 5,961 马纳特， 当前约合 23,361.76 元人民币 。 参考...",
+      "impact_zh": "关注amd对产业链供需、资本开支或国产替代预期的影响。",
       "future_event": "",
-      "layer": "国产",
+      "layer": "L2",
       "sector": "算力产业链",
-      "engine_bucket": "domestic",
-      "importance": 5,
-      "source": "东方财富7x24",
-      "published_at": "2026-12-23 16:19:08",
-      "url": "https://finance.eastmoney.com/a/202612233962312141.html",
+      "engine_bucket": "overseas",
+      "importance": 4,
+      "source": "IT之家",
+      "published_at": "Thu, 24 Dec 2026 07:05:31 GMT",
+      "url": "https://www.ithome.com/1/046/899.htm",
       "matched_keywords": [
-        "芯片",
-        "晶圆"
+        "amd"
       ],
       "state": "O"
     },
     {
-      "id": "intel-1d2c48d671210fd2",
-      "title": "小摩：美出口管制若收紧 日本芯片设备商短期订单或增",
-      "title_zh": "小摩：美出口管制若收紧 日本芯片设备商短期订单或增",
-      "summary_zh": "【小摩：美出口管制若收紧 日本芯片设备商短期订单或增】摩根大通12月22日发布研报指出，美国国会两院通过的出口管制法案包含MATCH法案相关条款，可能对日本半导体设备制造商构成利空，但市场可能已经计入了相关企业每股收益下降约15%至30%的风险。考虑到潜在的政策宽限期，客户提前采购反而可能在短期内提振日本设备商的订单和销售额。",
-      "impact_zh": "关注芯片, 出口管制对产业链供需、资本开支或国产替代预期的影响。",
+      "id": "intel-f6be25dc1145e8ee",
+      "title": "韩国“超级人形机器人”亮相：身高 2.9 米、重达 2 吨，双臂可举起 600 公斤重物",
+      "title_zh": "韩国“超级人形机器人”亮相：身高 2.9 米、重达 2 吨，双臂可举起 600 公斤重物",
+      "summary_zh": "IT之家 12 月 24 日消息，据韩国媒体 Edaily 当地时间 12 月 23 日报道，韩国机器人企业 KNR Systems 当日首次公开了自主研发的工业机器人“超级人形机器人”（Super Humanoid）的完整原型机，主要面向建筑、造船及核电站退役拆除等需要搬运重物的高风险作业场景。 距离该公司于去年底启动设计工作，仅过去约一年时间。今年 7 月，KNR Systems 成功研发出最大握力达 300 公斤的机械手，9 月又研制出能够承受 3 吨载荷的机械腿，并于 11 月成功完成双足行走测试。 这款工业双足机器人身高 2.9 米，自重 2 吨 。 按照设计，其单臂最多可举起 300 公斤重物，双臂最多可举起 600 公斤重物。 下肢最大承载能力为 3 吨，其中包含机器人自身重量。 据 KNR Systems 介绍，目前全球主流人形机器人的有效负载能力通常为 20 至 50...",
+      "impact_zh": "关注人形机器人对产业链供需、资本开支或国产替代预期的影响。",
       "future_event": "",
-      "layer": "国产",
-      "sector": "算力产业链",
-      "engine_bucket": "domestic",
-      "importance": 5,
-      "source": "东方财富7x24",
-      "published_at": "2026-12-23 16:41:41",
-      "url": "https://finance.eastmoney.com/a/202612233962334413.html",
+      "layer": "物理AI",
+      "sector": "具身智能",
+      "engine_bucket": "physical_ai",
+      "importance": 4,
+      "source": "IT之家",
+      "published_at": "Thu, 24 Dec 2026 07:10:25 GMT",
+      "url": "https://www.ithome.com/1/046/913.htm",
       "matched_keywords": [
-        "芯片",
-        "出口管制"
+        "人形机器人"
       ],
       "state": "O"
     }
   ],
   "proposal_summary": {
     "pending_count": 2,
-    "new_today_count": 1
+    "new_today_count": 0
   }
 }
