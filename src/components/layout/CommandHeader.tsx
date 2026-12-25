@@ -54,7 +54,7 @@ export function CommandHeader({
           className="flex h-8 min-w-8 flex-1 items-center gap-2 rounded-md border border-line bg-surface-2 px-2 text-left text-[11px] text-ink-3 transition hover:border-accent hover:text-ink-2 md:max-w-[420px]"
           aria-label="打开搜索与快捷过滤"
         >
-          <Search size={14} className="shrink-0" />
+          <Search strokeWidth={1.75} size={14} className="shrink-0" />
           <span className="truncate">搜标的 / 赛道 / 瓶颈…</span>
           <span className="code-font ml-auto hidden rounded border border-line px-1.5 py-0.5 text-[10px] sm:inline">⌘K</span>
         </button>
@@ -84,7 +84,7 @@ export function CommandHeader({
             aria-label="对比前收"
             aria-pressed={enableCompare}
           >
-            <GitCompareArrows size={13} />
+            <GitCompareArrows strokeWidth={1.75} size={14} />
             <span className="hidden sm:inline">对比前收</span>
           </button>
 
@@ -111,7 +111,7 @@ export function CommandHeader({
             aria-label={theme === 'light' ? '切换到暗黑交易台' : '切换到纸白模式'}
             title={theme === 'light' ? '切换到暗黑' : '切换到纸白'}
           >
-            {theme === 'light' ? <Moon size={15} /> : <Sun size={15} />}
+            {theme === 'light' ? <Moon strokeWidth={1.75} size={15} /> : <Sun strokeWidth={1.75} size={15} />}
           </button>
 
           <button
@@ -120,7 +120,7 @@ export function CommandHeader({
             className="flex h-8 items-center gap-1 rounded-md border border-amber/40 px-2 text-[11px] text-amber hover:bg-amber/10"
             aria-label={`查看 ${warningsCount} 条口径警示`}
           >
-            <ShieldAlert size={14} />
+            <ShieldAlert strokeWidth={1.75} size={14} />
             <span className="hidden sm:inline">口径</span>
             <span className="num hidden sm:inline">({warningsCount})</span>
           </button>

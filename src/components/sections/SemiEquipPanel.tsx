@@ -1,3 +1,4 @@
+import { Microscope } from 'lucide-react';
 import { useState } from 'react';
 import type { SemiEquipAuditData } from '../../types/c2c';
 import { fmtNum, fmtPct, numClass } from '../../utils/format';
@@ -35,7 +36,7 @@ export function SemiEquipPanel({ audit }: { audit: SemiEquipAuditData }) {
   const visible = filterSemiEquipStocks(stocks, selected);
   return <section className="min-w-0 space-y-3 border-t border-line pt-4 text-[11px]">
     <div className="flex flex-wrap items-center gap-2">
-      <h3 className="text-[13px] font-semibold">🔬 EXP-09 · 国产半导体设备 / 零部件 / EDA 独立观察池（{stocks.length} 只 + {etfs.length} ETF · {subchains.length} 大子链）</h3>
+      <h3 className="text-[13px] font-semibold"><Microscope size={15} strokeWidth={1.75} aria-hidden className="mr-1 inline-block align-text-bottom" />EXP-09 · 国产半导体设备 / 零部件 / EDA 独立观察池（{stocks.length} 只 + {etfs.length} ETF · {subchains.length} 大子链）</h3>
       <span className="chip border-amber bg-amber/10 font-semibold text-amber">[O] 仅观察 · 不入生产信号</span>
     </div>
     <p className="text-ink-3">策略审计截至 {audit._meta.asof_date} · {audit.verdict.summary_zh}</p>
@@ -65,7 +66,7 @@ export function SemiEquipPanel({ audit }: { audit: SemiEquipAuditData }) {
             <span className="chip">{chain.regime}</span>
             <span className={numClass(chain.avg_chg_pct)}>{fmtPct(chain.avg_chg_pct)}</span>
             <span className={hot ? 'ml-auto font-semibold text-amber' : 'ml-auto text-ink-3'}>
-              {hot && '🔥'}拥挤度 {fmtPct(chain.crowd_pct, 1, false)}
+              拥挤度 {fmtPct(chain.crowd_pct, 1, false)}
             </span>
           </span>
         </button>;

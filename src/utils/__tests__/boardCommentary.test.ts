@@ -24,6 +24,6 @@ describe('buildLiveSectorCommentary', () => {
     expect(text).toContain('-48.0% ~ -12.0%');
     expect(text).toContain('中位 PE(TTM) 约 32.0×');
     expect(text).toContain('S2（企稳确认');
-    expect(text).toContain('99.2%（🔥 高拥挤警戒）');
+    expect(text).toContain('99.2%（高拥挤警戒）');
   });
 });

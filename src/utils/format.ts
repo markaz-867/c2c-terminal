@@ -61,3 +61,10 @@ export function bandPosition(value: number, lo: number, hi: number): number {
   if (!isNum(lo) || !isNum(hi) || hi <= lo) return 0;
   return Math.max(0, Math.min(100, ((value - lo) / (hi - lo)) * 100));
 }
+
+/** 仅清理展示文字，保留源数据及普通标点。 */
+export function stripUiEmoji(text: string | null | undefined): string {
+  return (text ?? '')
+    .replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\u20E3\p{Emoji_Presentation}]/gu, '')
+    .replace(/\s+/g, ' ').trim();
+}

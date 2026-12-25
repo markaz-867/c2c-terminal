@@ -1,3 +1,5 @@
+import { NotebookPen } from 'lucide-react';
+import { stripUiEmoji } from '../../utils/format';
 import { useState, type FormEvent } from 'react';
 import { actionLabels, buildTradeLogCsv, loadTradeLogs, saveTradeLogs, type PersonalTradeLogItem } from '../../utils/personalAccount';
 
@@ -9,7 +11,7 @@ function downloadCsv(logs: PersonalTradeLogItem[]) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-const field = 'mt-1 block w-full rounded border border-line bg-surface-2 px-2 py-1 text-ink';
+const field = 'mt-1 block min-w-0 w-full rounded border border-line bg-surface-2 px-2 py-1 text-ink';
 
 export function PersonalTradeLog({ signalDate }: { signalDate?: string }) {
   const [logs, setLogs] = useState(loadTradeLogs);
@@ -38,8 +40,8 @@ export function PersonalTradeLog({ signalDate }: { signalDate?: string }) {
   }
 
   return <details className="card mt-3 p-3 text-[11px]">
-    <summary className="cursor-pointer font-semibold">📒 U11 个人实盘执行日志（仅存本机 · 导出 CSV）</summary>
-    <form className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4" onSubmit={add}>
+    <summary className="cursor-pointer font-semibold"><NotebookPen size={15} strokeWidth={1.75} aria-hidden className="mr-1 inline-block align-text-bottom" />U11 个人实盘执行日志（仅存本机 · 导出 CSV）</summary>
+    <form className="mt-3 grid gap-2 sm:grid-cols-2" onSubmit={add}>
       <label>信号日<input className={field} name="signalDate" type="date" required defaultValue={signalDate} /></label>
       <label>代码<input className={field} name="code" inputMode="numeric" pattern="[0-9]{6}" required placeholder="6 位股票代码" /></label>
       <label>名称<input className={field} name="name" required /></label>
@@ -57,8 +59,8 @@ export function PersonalTradeLog({ signalDate }: { signalDate?: string }) {
     {error && <p role="alert" className="mt-2 text-amber">保存失败，请检查本机浏览器存储权限和可用空间。</p>}
     {logs.map(row => <div key={row.id} className="mt-2 flex items-center gap-3 border-t border-line pt-2">
       <div className="min-w-0 flex-1 break-words">
-        <b>{row.signalDate} · {row.name} {row.code}</b> · 系统建议 {row.systemAction} · {actionLabels[row.myAction]} · 成交价 {row.fillPrice ?? '—'} · {row.shares ?? '—'} 股
-        {row.deviationReason && <p className="text-ink-2">原因：{row.deviationReason}</p>}
+        <b>{row.signalDate} · {stripUiEmoji(row.name)} {row.code}</b> · 系统建议 {stripUiEmoji(row.systemAction)} · {actionLabels[row.myAction]} · 成交价 {row.fillPrice ?? '—'} · {row.shares ?? '—'} 股
+        {row.deviationReason && <p className="text-ink-2">原因：{stripUiEmoji(row.deviationReason)}</p>}
       </div>
       <button type="button" className="text-red-500" onClick={() => persist(logs.filter(x => x.id !== row.id))}>删除</button>
     </div>)}

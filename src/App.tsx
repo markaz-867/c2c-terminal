@@ -18,7 +18,7 @@ import { L2BoardsSection } from './components/sections/L2BoardsSection';
 import { L3AppsSection } from './components/sections/L3AppsSection';
 import { MacroTrendSection } from './components/sections/MacroTrendSection';
 import { OverviewSection } from './components/sections/OverviewSection';
-import { TodayActionBanner } from './components/sections/TodayActionBanner';
+import { ActionDeskWorkspace } from './components/sections/ActionDeskWorkspace';
 import { loadAccountProfile, saveAccountProfile } from './utils/personalAccount';
 import { DecisionDeskSection, type DecisionTab } from './components/sections/DecisionDeskSection';
 import { useGlobalSearch } from './hooks/useGlobalSearch';
@@ -210,7 +210,13 @@ export default function App() {
 
       <main className="mx-auto min-w-0 max-w-[1600px] px-3 pb-20 pt-5 md:px-5 md:pb-6">
         {workspace === 'action' && (
-          <TodayActionBanner
+          <ActionDeskWorkspace
+            snapshot={activeSnapshot}
+            rules={data.alertRules}
+            semiEquipAudit={data.semiEquipAudit}
+            onOpen={onOpen}
+            onRadar={() => visit('radar', 'sec-decision')}
+            onCalendar={() => visit('radar', 'sec-calendar')}
             alerts={data.alertsLatest}
             intelLatest={data.intelLatest}
             catalystProposals={data.catalystProposals}
@@ -235,7 +241,7 @@ export default function App() {
           />
         </>}
 
-        <DecisionDeskSection
+        {workspace !== 'action' && <DecisionDeskSection
           allowedTabs={workspaceTabs[workspace]}
           tab={tabs[workspace] ?? workspaceTabs[workspace][0]}
           setTab={tab => setTabs(prev => ({ ...prev, [workspace]: tab }))}
@@ -255,7 +261,7 @@ export default function App() {
           theme={theme}
           onOpen={onOpen}
           onNavigate={navigateTo}
-        />
+        />}
 
         {workspace === 'explorer' && (
           <OverviewSection

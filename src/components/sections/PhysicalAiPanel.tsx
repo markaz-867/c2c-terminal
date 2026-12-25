@@ -1,3 +1,4 @@
+import { Bot } from 'lucide-react';
 import { useState } from 'react';
 import type { PhysicalAiAuditData, PhysicalAiStock, SemiEquipAuditData } from '../../types/c2c';
 import { fmtNum, fmtPct, numClass } from '../../utils/format';
@@ -93,7 +94,7 @@ export function PhysicalAiPanel({ audit }: { audit: PhysicalAiAuditData }) {
   const visible = filterPhysicalAiStocks(stocks, selected);
   return <section className="min-w-0 space-y-3 border-t border-line pt-4 text-[11px]">
     <div className="flex flex-wrap items-center gap-2">
-      <h3 className="text-[13px] font-semibold">🤖 EXP-08 · 物理 AI / 具身智能独立观察池（{stocks.length} 只 · {subchains.length} 大子链）</h3>
+      <h3 className="text-[13px] font-semibold"><Bot size={15} strokeWidth={1.75} aria-hidden className="mr-1 inline-block align-text-bottom" />EXP-08 · 物理 AI / 具身智能独立观察池（{stocks.length} 只 · {subchains.length} 大子链）</h3>
       <span className="chip border-amber bg-amber/10 font-semibold text-amber">[O] 仅观察 · 不入生产信号</span>
       {!audit.verdict.u5_passed && <span className="text-amber">U5 未通过：仅作独立观察与轮动对照</span>}
     </div>
@@ -121,7 +122,7 @@ export function PhysicalAiPanel({ audit }: { audit: PhysicalAiAuditData }) {
             <span className="chip">主导 {chain.regime}</span>
             <span>S2–S4 {fmtPct(chain.s2_s3_s4_pct, 1, false)}</span>
             <span className={crowded ? 'ml-auto font-semibold text-amber' : 'ml-auto text-ink-3'}>
-              {crowded ? '🔥 拥挤' : '拥挤度'} {fmtPct(chain.crowd_pct, 1, false)}
+              {crowded ? '高拥挤' : '拥挤度'} {fmtPct(chain.crowd_pct, 1, false)}
             </span>
           </span>
         </button>;

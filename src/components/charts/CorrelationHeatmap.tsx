@@ -38,9 +38,9 @@ export function CorrelationHeatmap({ rows, theme }: Props) {
           if (value == null) return '—';
           if (xIdx === yIdx) return `${correlation.labels[yIdx] ?? '—'}（自身对照）<br/>相关系数：1.00`;
           const hint = value > 0.75
-            ? '<br/><b style="color:#D7263D">⚠️ 高相关（> 0.75）：同涨同跌明显，建议二选一</b>'
+            ? '<br/><b style="color:#D7263D">高相关（> 0.75）：同涨同跌明显，建议二选一</b>'
             : value < 0.3
-              ? '<br/><span style="color:#1B7F4B">✅ 低相关：走势较独立，分散效果好</span>'
+              ? '<br/><span style="color:#1B7F4B">低相关：走势较独立，分散效果好</span>'
               : '<br/><span>中等相关：可搭配观察</span>';
           return `${correlation.labels[yIdx] ?? '—'} × ${correlation.labels[xIdx] ?? '—'}<br/>20日相关系数：<b>${value.toFixed(2)}</b>${hint}`;
         },
@@ -84,7 +84,7 @@ export function CorrelationHeatmap({ rows, theme }: Props) {
   }
   return <div className="space-y-2">
     <div className="rounded border border-line bg-surface-2 px-3 py-1.5 text-[10px] text-ink-2">
-      📖 <b>怎么看：</b>方格数字为两只股票近 20 日收益率相关系数（<code>-1 ~ +1</code>）。对角线 <code>1.00</code> 为自身对比跳过不看；<b>非对角线越红（&gt; 0.75）代表越容易同涨同跌，建议二选一防“假分散”</b>；越白或越绿代表走势越独立。
+      <b>怎么看：</b>方格数字为两只股票近 20 日收益率相关系数（<code>-1 ~ +1</code>）。对角线 <code>1.00</code> 为自身对比跳过不看；<b>非对角线越红（&gt; 0.75）代表越容易同涨同跌，建议二选一防“假分散”</b>；越白或越绿代表走势越独立。
     </div>
     <div ref={chart.ref} className="h-[380px] w-full" aria-label="候选池20日收益率相关性热力图" />
   </div>;

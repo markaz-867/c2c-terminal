@@ -48,7 +48,7 @@ export function buildLiveSectorCommentary(
     ? `赛道当前处于 ${regimeCode}（${regimeMeta.name}，建议：${regimeMeta.action}）`
     : '赛道状态随每日收盘更新';
   const crowdPart = sectorRegime?.crowd_pct != null
-    ? `，近 250 日成交额拥挤度 ${sectorRegime.crowd_pct.toFixed(1)}%${sectorRegime.crowd_alert ? '（🔥 高拥挤警戒）' : ''}`
+    ? `，近 250 日成交额拥挤度 ${sectorRegime.crowd_pct.toFixed(1)}%${sectorRegime.crowd_alert ? '（高拥挤警戒）' : ''}`
     : '';
 
   return `【${asofDate} 实时研判】${sectorName}共 ${rows.length} 只标的今日均涨跌 ${fmtSignedPct(avgChg)}；${ytdPart}。全组距 52 周高点回撤区间 ${ddRange}，${pePart}。${regimePart}${crowdPart}（[L] 实时前复权口径自动生成，仅供监测，不构成投资建议）。`;

@@ -32,7 +32,7 @@ export function WorkspaceButtons({
           ? 'bg-surface-2 text-accent ring-1 ring-inset ring-line'
           : 'text-ink-2 hover:bg-surface-2 hover:text-ink'}`}
       >
-        <Icon size={mobile ? 18 : 15} aria-hidden />
+        <Icon strokeWidth={1.75} size={mobile ? 16 : 15} aria-hidden />
         {mobile ? short : label}
         {id === 'action' && newAlertCount > 0 && (
           <span className={`num rounded-full bg-red-600 px-1.5 text-[10px] leading-4 text-white ${mobile ? 'absolute left-[56%] top-1' : ''}`}>

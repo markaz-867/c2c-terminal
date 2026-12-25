@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { MiniSparkline } from '../common/MicroCharts';
+import { Fragment, useMemo, useState } from 'react';
 import type { ReactNode, KeyboardEvent } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, Download, Search, Table2 } from 'lucide-react';
 import type { DataState, DrawerPayload, LiveEquityRow } from '../../types/c2c';
@@ -321,21 +322,23 @@ export function MarketDataTable({
           <thead>
             <tr>
               {columns.map((c) => (
-                <th
-                  key={c.key}
-                  onClick={() => toggleSort(c.key)}
-                  className={`${c.align === 'left' ? 'sticky-col left-0 text-left' : 'text-right'} ${c.align === 'left' ? '' : 'num'}`}
-                  title={`点击按${c.label}排序`}
-                >
-                  <span className="inline-flex items-center gap-1">
-                    {c.label}
-                    {sort.key === c.key ? (
-                      sort.dir === 'asc' ? <ArrowUp size={11} /> : <ArrowDown size={11} />
-                    ) : (
-                      <ArrowUpDown size={10} className="opacity-30" />
-                    )}
-                  </span>
-                </th>
+                <Fragment key={c.key}>
+                  <th
+                    onClick={() => toggleSort(c.key)}
+                    className={`${c.align === 'left' ? 'sticky-col left-0 text-left' : 'text-right'} ${c.align === 'left' ? '' : 'num'}`}
+                    title={`点击按${c.label}排序`}
+                  >
+                    <span className="inline-flex items-center gap-1">
+                      {c.label}
+                      {sort.key === c.key ? (
+                        sort.dir === 'asc' ? <ArrowUp size={11} /> : <ArrowDown size={11} />
+                      ) : (
+                        <ArrowUpDown size={10} className="opacity-30" />
+                      )}
+                    </span>
+                  </th>
+                  {c.key === 'chg_pct' && <th className="hidden !cursor-default text-right sm:table-cell">20日走势</th>}
+                </Fragment>
               ))}
             </tr>
           </thead>
@@ -349,15 +352,18 @@ export function MarketDataTable({
                 className={compact ? 'py-1' : ''}
               >
                 {columns.map((c) => (
-                  <td key={c.key} className={`${c.align === 'left' ? 'sticky-col left-0 text-left' : 'text-right'}`}>
-                    {c.render(r)}
-                  </td>
+                  <Fragment key={c.key}>
+                    <td className={`${c.align === 'left' ? 'sticky-col left-0 text-left' : 'text-right'}`}>
+                      {c.render(r)}
+                    </td>
+                    {c.key === 'chg_pct' && <td className="hidden sm:table-cell"><MiniSparkline series={r.ret20_series} className="ml-auto" /></td>}
+                  </Fragment>
                 ))}
               </tr>
             ))}
             {!visible.length && (
               <tr>
-                <td colSpan={columns.length} className="py-6 text-center text-[11px] italic text-ink-3">
+                <td colSpan={columns.length + 1} className="py-6 text-center text-[11px] italic text-ink-3">
                   当前筛选条件下无数据（未以 0 填充缺失值）
                 </td>
               </tr>

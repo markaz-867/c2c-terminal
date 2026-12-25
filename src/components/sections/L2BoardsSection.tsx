@@ -1,3 +1,4 @@
+import { Pin } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Layers3 } from 'lucide-react';
 import type {
@@ -158,7 +159,7 @@ export function L2BoardsSection({ boards, ledger, snapshot, l2Visuals, diff, act
             <div className="card mt-3 border-accent/40 bg-accent/5 p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-[12px] font-semibold text-ink">
-                  <span>📌 2026 Q4 最新产业动态</span>
+                  <span><Pin size={15} strokeWidth={1.75} aria-hidden className="mr-1 inline-block align-text-bottom" />2026 Q4 最新产业动态</span>
                   <span className="chip border-accent text-accent">[O] {board.q4_update.asof} 更新</span>
                 </div>
                 <span className="text-[10px] text-ink-3">来源：{board.q4_update.sources}</span>
