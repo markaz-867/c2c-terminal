@@ -1,14 +1,19 @@
+import { EvidenceChartsPanel } from '../charts/EvidenceChartsPanel';
+import type { ThemeName } from '../../hooks/useTheme';
 import { Dices, History, Microscope, Snowflake, TrendingUp } from 'lucide-react';
 import { SemiEquipPanel } from './SemiEquipPanel';
 import { PhysicalAiPanel } from './PhysicalAiPanel';
 import { useMemo, useState } from 'react';
-import type { AuditPeriod, DynamicUniverseData, PhysicalAiAuditData, SemiEquipAuditData, QuantLabReport, SignalEfficacyAudit, Regime } from '../../types/c2c';
+import type { AuditPeriod, DynamicUniverseData, PhysicalAiAuditData, SemiEquipAuditData, QuantLabReport, SimpleBenchmarkAuditData, SignalEfficacyAudit, Regime } from '../../types/c2c';
 import { engineLabel } from '../../utils/alerts';
 import { fmtNum, fmtPct, numClass, signalText, NA } from '../../utils/format';
 
 interface Props {
+  theme?: ThemeName;
   quantLab: QuantLabReport | null;
   signalAudit: SignalEfficacyAudit | null;
+  simpleAudit?: SimpleBenchmarkAuditData | null;
+  liveSignalCount?: number;
   dynamicUniverse: DynamicUniverseData | null;
   physicalAiAudit: PhysicalAiAuditData | null;
   semiEquipAudit?: SemiEquipAuditData | null;
@@ -29,10 +34,11 @@ const strategyLabels: Record<string, string> = {
 function value(v: number | null | undefined, digits = 1) { return v == null ? NA : fmtNum(v, digits); }
 function Metric({ label, value: v }: { label: string; value: string }) { return <span>{label} <b className="num text-ink">{v}</b></span>; }
 
-export function QuantDynamicTab({ quantLab, signalAudit, dynamicUniverse, physicalAiAudit, semiEquipAudit }: Props) {
+export function QuantDynamicTab({ theme = 'light', quantLab, signalAudit, simpleAudit, liveSignalCount, dynamicUniverse, physicalAiAudit, semiEquipAudit }: Props) {
   const [engine, setEngine] = useState<Engine>('all');
   const challengers = useMemo(() => dynamicUniverse?.challengers.filter((x) => engine === 'all' || x.engine === engine) ?? [], [dynamicUniverse, engine]);
   return <div className="space-y-4">
+    {simpleAudit && <EvidenceChartsPanel audit={simpleAudit} theme={theme} liveSignalCount={liveSignalCount} />}
     {signalAudit && <SignalAuditCard audit={signalAudit} />}
     <section className="space-y-3">
       <div className="flex items-end justify-between"><div><h3 className="text-[13px] font-semibold">V3.5 动态个股池 · 英超升降级</h3><p className="text-[10px] text-ink-3">基座池健康度、挑战者与 按当时数据记录的升降级历史。</p></div><span className="chip">动态跟踪</span></div>

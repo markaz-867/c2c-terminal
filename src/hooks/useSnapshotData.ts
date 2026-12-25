@@ -20,7 +20,7 @@ import type {
   AlertsLatestData,
   AlertRulesConfig,
   QuantLabReport,
-  SignalEfficacyAudit,
+  SignalEfficacyAudit, SimpleBenchmarkAuditData,
   DynamicUniverseData,
   PhysicalAiAuditData, SemiEquipAuditData,
   IntelLatestData,
@@ -71,6 +71,7 @@ export interface LoadedData {
 }
 
 export interface SnapshotDataState {
+  simpleAudit: SimpleBenchmarkAuditData | null;
   loading: boolean;
   error: string | null;
   data: LoadedData | null;
@@ -100,13 +101,22 @@ function allRows(s: SnapshotData | null): LiveEquityRow[] {
 }
 
 /** 一次性加载 public/data/ 下全部真实 JSON，并管理时光机选中态与 Diff */
-export function useSnapshotData(): SnapshotDataState {
+export function useSnapshotData(showEvidence = false): SnapshotDataState {
   const [data, setData] = useState<LoadedData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedDate, setSelectedDate] = useState('');
   const [compareMode, setCompareMode] = useState<CompareMode>({ kind: 'none' });
   const [reloadKey, setReloadKey] = useState(0);
+  const [simpleAudit, setSimpleAudit] = useState<SimpleBenchmarkAuditData | null>(null);
+
+  useEffect(() => {
+    if (!showEvidence) return;
+    let alive = true;
+    getOptionalJson<SimpleBenchmarkAuditData>('static/simple_benchmark_audit.json')
+      .then(audit => { if (alive) setSimpleAudit(audit); });
+    return () => { alive = false; };
+  }, [showEvidence, reloadKey]);
 
   useEffect(() => {
     let alive = true;
@@ -185,6 +195,7 @@ export function useSnapshotData(): SnapshotDataState {
   const reload = useCallback(() => setReloadKey((k) => k + 1), []);
 
   return {
+    simpleAudit,
     loading,
     error,
     data,

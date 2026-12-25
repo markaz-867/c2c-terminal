@@ -46,10 +46,10 @@ function allRows(snapshotRows: {
 }
 
 export default function App() {
-  const state = useSnapshotData();
   const [accountProfile, setAccountProfile] = useState(loadAccountProfile);
   const [workspace, setWorkspace] = useState(() => parseUrlState().ws);
   const [tabs, setTabs] = useState<Partial<Record<WorkspaceId, DecisionTab>>>({});
+  const state = useSnapshotData(workspace === 'lab' && tabs.lab === 6);
   const [destination, setDestination] = useState<{ id?: string } | null>(null);
   const { theme, toggleTheme } = useTheme();
   const [drawer, setDrawer] = useState<DrawerPayload | null>(null);
@@ -254,6 +254,8 @@ export default function App() {
           alertRules={data.alertRules}
           quantLab={data.quantLab}
           signalAudit={data.signalAudit}
+          simpleAudit={state.simpleAudit}
+          liveSignalCount={state.simpleAudit?.live_signal_count}
           dynamicUniverse={data.dynamicUniverse}
           physicalAiAudit={data.physicalAiAudit}
           semiEquipAudit={data.semiEquipAudit}

@@ -1,6 +1,6 @@
 import { Activity, Crosshair, FlaskConical, History, ShieldCheck, Zap } from 'lucide-react';
 import { lazy, Suspense, useMemo, useState } from 'react';
-import type { AlertRulesConfig, AlertsLatestData, BacktestSummary, CatalystProposalsData, DrawerPayload, DynamicUniverseData, PhysicalAiAuditData, SemiEquipAuditData, IntelLatestData, LiveEquityRow, QuantLabReport, SignalEfficacyAudit, Regime, SectorRegime, SnapshotData, StockTags } from '../../types/c2c';
+import type { AlertRulesConfig, AlertsLatestData, BacktestSummary, CatalystProposalsData, DrawerPayload, DynamicUniverseData, PhysicalAiAuditData, SemiEquipAuditData, IntelLatestData, LiveEquityRow, QuantLabReport, SimpleBenchmarkAuditData, SignalEfficacyAudit, Regime, SectorRegime, SnapshotData, StockTags } from '../../types/c2c';
 import type { ThemeName } from '../../hooks/useTheme';
 import { CorrelationHeatmap } from '../charts/CorrelationHeatmap';
 import { classifyRegime, REGIME_META, runScreener } from '../../utils/screener';
@@ -26,6 +26,8 @@ interface Props {
   alertRules: AlertRulesConfig | null;
   quantLab: QuantLabReport | null;
   signalAudit: SignalEfficacyAudit | null;
+  simpleAudit?: SimpleBenchmarkAuditData | null;
+  liveSignalCount?: number;
   dynamicUniverse: DynamicUniverseData | null;
   physicalAiAudit: PhysicalAiAuditData | null;
   semiEquipAudit?: SemiEquipAuditData | null;
@@ -99,7 +101,7 @@ const decisionLabels: Record<DecisionTab, string> = {
   6: '量化实验室 & 动态池',
 };
 
-export function DecisionDeskSection({ tab: selected, allowedTabs = [1, 2, 3, 4, 5, 6], setTab, accountProfile, snapshot, stockTags, backtestSummary, alertsLatest, alertRules, quantLab, signalAudit, dynamicUniverse, physicalAiAudit, semiEquipAudit, intelLatest, catalystProposals, theme, onOpen, onNavigate }: Props) {
+export function DecisionDeskSection({ tab: selected, allowedTabs = [1, 2, 3, 4, 5, 6], setTab, accountProfile, snapshot, stockTags, backtestSummary, alertsLatest, alertRules, quantLab, signalAudit, simpleAudit, liveSignalCount, dynamicUniverse, physicalAiAudit, semiEquipAudit, intelLatest, catalystProposals, theme, onOpen, onNavigate }: Props) {
   const [track, setTrack] = useState<'core' | 'core_adjacent' | 'all'>('core');
   const [includeS0, setIncludeS0] = useState(false);
   const [excludeLosses, setExcludeLosses] = useState(true);
@@ -165,7 +167,7 @@ export function DecisionDeskSection({ tab: selected, allowedTabs = [1, 2, 3, 4, 
     {tab === 5 && <>
       <ActionDeskWorkspace accountProfile={accountProfile} alerts={alertsLatest} rules={alertRules} snapshot={snapshot} onOpen={onOpen} intelLatest={intelLatest} catalystProposals={catalystProposals} />
     </>}
-    {tab === 6 && <Suspense fallback={<p>正在加载量化实验室…</p>}><QuantDynamicTab quantLab={quantLab} signalAudit={signalAudit} dynamicUniverse={dynamicUniverse} physicalAiAudit={physicalAiAudit} semiEquipAudit={semiEquipAudit} /></Suspense>}
+    {tab === 6 && <Suspense fallback={<p>正在加载量化实验室…</p>}><QuantDynamicTab theme={theme} simpleAudit={simpleAudit} liveSignalCount={liveSignalCount} quantLab={quantLab} signalAudit={signalAudit} dynamicUniverse={dynamicUniverse} physicalAiAudit={physicalAiAudit} semiEquipAudit={semiEquipAudit} /></Suspense>}
     <p className="mt-3 border-t border-line pt-3 text-center text-[10px] leading-relaxed text-ink-3">系统输出为量化研究筛选与状态观察，不构成投资建议，仓位与止损由用户自行决策。</p>
   </section>;
 }

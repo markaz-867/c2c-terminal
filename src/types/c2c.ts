@@ -977,3 +977,42 @@ export interface SemiEquipAuditData {
   latest_snapshot: { asof_date: string; stocks: SemiEquipStock[]; subchains: SemiEquipSubchain[]; etfs: SemiEquipEtf[] };
   verdict: PhysicalAiAuditData['verdict'] & { recommendation: 'observation_only'; event_any_fdr_passed: boolean };
 }
+
+export type BenchmarkStrategy = 'frozen_v38' | 'ma60_plain' | 'ma60_gated' | 'equal_weight';
+interface BenchmarkMetrics extends AuditMetrics {
+  max_dd_recovery_days: number | null;
+  dd_recovered: boolean;
+  trough_date: string;
+  annual_turnover: number;
+  total_cost_pct: number;
+}
+type BenchmarkPool = Record<AuditPeriod, Record<BenchmarkStrategy, BenchmarkMetrics>> & {
+  stocks: number;
+  curves: { dates: string[] } & Record<BenchmarkStrategy | 'kc50', number[]>;
+  drawdowns: { dates: string[] } & Record<Exclude<BenchmarkStrategy, 'ma60_plain'>, number[]>;
+  trade_distribution: {
+    count: number;
+    mean_pct: number | null;
+    median_pct: number | null;
+    std_pct: number | null;
+    win_rate_pct: number | null;
+    avg_win_pct: number | null;
+    avg_loss_pct: number | null;
+    avg_hold_days: number | null;
+    median_hold_days: number | null;
+    buckets: { label: string; count: number; positive: boolean }[];
+  };
+};
+export type SimpleBenchmarkAuditData = Record<AuditPool, BenchmarkPool> & {
+  status: string;
+  execution: string;
+  buy_cost: number;
+  sell_cost: number;
+  freeze_date: string;
+  live_signal_count?: number;
+  methodology: string;
+  splits: Record<AuditPeriod, [string, string, number]>;
+  verdict: { summary_zh: string } & Record<AuditPool, Record<'out_of_train' | 'post_freeze', {
+    dd_diff_pp: number; ret_diff_pp: number;
+  }>>;
+};
