@@ -1,5 +1,6 @@
-import { fmtPrice, NA } from './format';
-import type { AlertCandidateItem, AlertEntryPlan, AlertPoolType, AlertMarketGate } from '../types/c2c';
+import { fmtPrice, isNum, NA, stripUiEmoji } from './format';
+import { pendingCatalystProposals } from './intel';
+import type { AlertsLatestData, IntelLatestData, CatalystProposalsData, AlertCandidateItem, AlertEntryPlan, AlertPoolType, AlertMarketGate } from '../types/c2c';
 
 export function alertPoolLabel(pool: AlertPoolType | string): string {
   return ({ trend_pullback: '主升回踩买点', breakout: '右侧拐点启动', bottoming: '深跌筑底潜伏', catalyst: '催化共振窗口' } as Record<string, string>)[pool] ?? '—';
@@ -63,4 +64,50 @@ export function resolveEntryPlan(item: AlertCandidateItem, isIntraday = false): 
 
 export function formatEntryRange(plan: AlertEntryPlan | null): string {
   return plan ? `${fmtPrice(plan.price_low)}–${fmtPrice(plan.price_high)}` : NA;
+}
+
+interface TodayHeadline {
+  level: 'danger' | 'action' | 'warn' | 'idle';
+  headline: string;
+  detail: string;
+}
+
+export function buildTodayHeadline(
+  alerts: AlertsLatestData | null,
+  intelLatest: IntelLatestData | null,
+  catalystProposals: CatalystProposalsData | null,
+): TodayHeadline {
+  if (!alerts) return { level: 'idle', headline: '信号数据暂不可用', detail: '暂无法判断今日动作' };
+  const { pending_exits: exits = [], new_alerts: signals, tracking_watchlist: holdings, invalidated_today: closed } = alerts;
+  const risk = intelLatest?.stock_announcements.filter(a => a.risk_level === 'risk').length;
+  const pending = catalystProposals && pendingCatalystProposals(catalystProposals.proposals).length;
+  const events = `风险公告 ${risk ?? NA} · 待审催化 ${pending ?? NA}`;
+  const detail = alerts.is_intraday ? '盘中预览 · 待收盘确认 · ' + events : events;
+  if (exits.length) {
+    const names = exits.map(x => stripUiEmoji(x.name) || x.code).join('、');
+    return { level: 'danger', headline: `明日开盘拟退出 ${exits.length} 只（${names}）`, detail };
+  }
+  if (signals.length) {
+    return { level: 'action', headline: `今日新增买点信号 ${signals.length} 只（次日 09:25–09:30 开盘观察）`, detail };
+  }
+
+  let nearest: { name: string; stop: number; cushion: number } | undefined;
+  for (const holding of holdings) {
+    const current = holding.current_price;
+    const stop = holding.invalidation_spec?.primary_stop_price;
+    if (!isNum(current) || current <= 0 || !isNum(stop) || stop <= 0) continue;
+    const cushion = (current - stop) / current * 100;
+    if (!nearest || cushion < nearest.cushion) {
+      nearest = { name: stripUiEmoji(holding.name) || holding.code, stop, cushion };
+    }
+  }
+  if (nearest && nearest.cushion < 3) {
+    return { level: 'warn', headline: `持仓临近止损位（${nearest.name} · 安全垫 ${nearest.cushion.toFixed(1)}%）`, detail };
+  }
+  const settlement = closed.length ? ` · 今日已失效结算 ${closed.length} 只` : '';
+  const stopLabel = nearest ? `（最近止损位 ¥${fmtPrice(nearest.stop)}）` : '';
+  return {
+    level: 'idle', headline: '今日无需新开仓' + settlement,
+    detail: `在轨持有 ${holdings.length} 只${stopLabel} · ${detail}`,
+  };
 }

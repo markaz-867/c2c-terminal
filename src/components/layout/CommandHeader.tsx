@@ -1,3 +1,4 @@
+import { TERMINAL_VERSION_LABEL } from '../../utils/version';
 import { GitCompareArrows, Moon, Search, ShieldAlert, Sun } from 'lucide-react';
 import { BrandLogo } from '../common/BrandLogo';
 import type { CompareMode, SnapshotIndex } from '../../types/c2c';
@@ -45,7 +46,7 @@ export function CommandHeader({
             <span className="hidden sm:inline">C2C 传导台</span>
             <span className="sm:hidden">C2C</span>
           </span>
-          <span className="hidden text-[10px] font-semibold text-accent lg:inline">V3.8-Frozen · 4.0</span>
+          <span className="hidden text-[10px] font-semibold text-accent lg:inline">{TERMINAL_VERSION_LABEL}</span>
         </div>
 
         <button

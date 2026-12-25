@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  boardOfCode, buildTradeLogCsv, fallbackEtfForSector, loadAccountProfile, loadTradeLogs,
+  boardOfCode, buildTradeLogCsv, computeExecutionDeviation, summarizeTradeDeviations, fallbackEtfForSector, loadAccountProfile, loadTradeLogs,
   saveAccountProfile, saveTradeLogs, sizeSignalForAccount, type PersonalTradeLogItem,
 } from '../personalAccount';
 
@@ -49,8 +49,8 @@ describe('个人账户与整手测算', () => {
 describe('个人日志与浏览器存储', () => {
   afterEach(() => vi.unstubAllGlobals());
   it('CSV 含 BOM、中文表头，转义逗号、引号和换行，保留空成交信息', () => {
-    expect(buildTradeLogCsv([trade])).toBe('\uFEFF信号日,代码,名称,系统建议,我的操作,成交价,股数,没照做的原因\r\n' +
-      '2026-12-22,000001,平安银行,"买入,跟踪",跳过,,,"跳空,""超预算""\n观望"');
+    expect(buildTradeLogCsv([trade])).toBe('\uFEFF信号日,代码,名称,系统建议,我的操作,成交价,股数,没照做的原因,计划参考价,执行偏差%\r\n' +
+      '2026-12-22,000001,平安银行,"买入,跟踪",跳过,,,"跳空,""超预算""\n观望",,');
   });
   it('无 window 或存储被禁用时安全降级', () => {
     expect(saveTradeLogs([trade])).toBe(false);
@@ -66,9 +66,36 @@ describe('个人日志与浏览器存储', () => {
     saveAccountProfile(changed);
     saveTradeLogs([trade]);
     expect(loadAccountProfile()).toEqual(changed);
-    expect(loadTradeLogs()).toEqual([trade]);
+    expect(loadTradeLogs()).toEqual([{ ...trade, plannedPrice: null }]);
     store.forEach((_, key) => store.set(key, '{'));
     expect(loadAccountProfile()).toEqual(profile);
     expect(loadTradeLogs()).toEqual([]);
+  });
+});
+
+describe('执行偏差', () => {
+  const above = { ...trade, plannedPrice: 20, fillPrice: 21, shares: 100 };
+  it('按计划价计算有符号偏差，拒绝无效价格', () => {
+    expect(computeExecutionDeviation(20, 21)).toBe(5);
+    expect(computeExecutionDeviation(20, 19)).toBe(-5);
+    for (const invalid of [null, undefined, 0, -1, NaN, Infinity]) {
+      expect(computeExecutionDeviation(invalid, 10)).toBeNull();
+      expect(computeExecutionDeviation(10, invalid)).toBeNull();
+    }
+  });
+  it('平均逐笔偏差，按实际股数累计金额', () => {
+    expect(summarizeTradeDeviations([trade, above, { ...above, fillPrice: 18, shares: 200 },
+      { ...above, shares: null }])).toEqual({ count: 3, avgDevPct: 0, totalImpactYuan: -300 });
+    expect(summarizeTradeDeviations([trade])).toEqual({ count: 0, avgDevPct: null, totalImpactYuan: null });
+    expect(summarizeTradeDeviations([{ ...above, shares: null }]).totalImpactYuan).toBeNull();
+  });
+  it('兼容旧日志并保留新计划价', () => {
+    vi.stubGlobal('window', { localStorage: { getItem: () => JSON.stringify([trade, above]) } });
+    try {
+      expect(loadTradeLogs()).toEqual([{ ...trade, plannedPrice: null }, above]);
+    } finally { vi.unstubAllGlobals(); }
+  });
+  it('CSV 输出计划参考价和百分数', () => {
+    expect(buildTradeLogCsv([above])).toMatch(/,20,5\.00$/);
   });
 });

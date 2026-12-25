@@ -58,6 +58,7 @@ export interface PersonalTradeLogItem {
   name: string;
   systemAction: string;
   myAction: 'followed' | 'skipped' | 'partial' | 'manual_exit';
+  plannedPrice?: number | null;
   fillPrice: number | null;
   shares: number | null;
   deviationReason: string;
@@ -99,11 +100,37 @@ export function loadTradeLogs(): PersonalTradeLogItem[] {
     ['id', 'signalDate', 'code', 'name', 'systemAction', 'deviationReason', 'createdAt'].every(k => typeof row?.[k] === 'string') &&
     Object.keys(actionLabels).includes(row.myAction) &&
     (row.fillPrice === null || Number.isFinite(row.fillPrice)) &&
-    (row.shares === null || Number.isInteger(row.shares))) : [];
+    (row.shares === null || Number.isInteger(row.shares)))
+    .map(row => ({ ...row, plannedPrice: Number.isFinite(row.plannedPrice) ? row.plannedPrice : null })) : [];
 }
 
 export const saveAccountProfile = (profile: AccountProfile) => save(profileKey, profile);
 export const saveTradeLogs = (logs: PersonalTradeLogItem[]) => save(logsKey, logs);
+
+export function computeExecutionDeviation(
+  plannedPrice: number | null | undefined, fillPrice: number | null | undefined,
+): number | null {
+  if (plannedPrice == null || fillPrice == null || plannedPrice <= 0 || fillPrice <= 0) return null;
+  const pct = (fillPrice - plannedPrice) / plannedPrice * 100;
+  return Number.isFinite(pct) ? pct : null;
+}
+
+export function summarizeTradeDeviations(logs: PersonalTradeLogItem[]) {
+  let count = 0;
+  let totalPct = 0;
+  let totalImpactYuan: number | null = null;
+  for (const { plannedPrice, fillPrice, shares } of logs) {
+    if (plannedPrice == null || fillPrice == null) continue;
+    const deviation = computeExecutionDeviation(plannedPrice, fillPrice);
+    if (deviation == null) continue;
+    count++;
+    totalPct += deviation;
+    if (shares != null && Number.isInteger(shares) && shares > 0) {
+      totalImpactYuan = (totalImpactYuan ?? 0) + (fillPrice - plannedPrice) * shares;
+    }
+  }
+  return { count, avgDevPct: count ? totalPct / count : null, totalImpactYuan };
+}
 
 function csvCell(value: string | number | null) {
   const text = String(value ?? '');
@@ -111,8 +138,9 @@ function csvCell(value: string | number | null) {
 }
 
 export function buildTradeLogCsv(logs: PersonalTradeLogItem[]) {
-  const header = '信号日,代码,名称,系统建议,我的操作,成交价,股数,没照做的原因';
+  const header = '信号日,代码,名称,系统建议,我的操作,成交价,股数,没照做的原因,计划参考价,执行偏差%';
   const rows = logs.map(row => [row.signalDate, row.code, row.name, row.systemAction, actionLabels[row.myAction],
-    row.fillPrice, row.shares, row.deviationReason].map(csvCell).join(','));
+    row.fillPrice, row.shares, row.deviationReason, row.plannedPrice ?? null,
+    computeExecutionDeviation(row.plannedPrice, row.fillPrice)?.toFixed(2) ?? null].map(csvCell).join(','));
   return '\uFEFF' + [header, ...rows].join('\r\n');
 }

@@ -6,7 +6,10 @@ import { parseUrlState, syncUrlState } from '../../hooks/useUrlState';
 import snapshot from '../../../public/data/snapshots/2026-12-24.json';
 import tags from '../../../public/data/static/stock_tags.json';
 import { DecisionDeskSection, type DecisionTab } from '../../components/sections/DecisionDeskSection';
-import type { SnapshotData, StockTags } from '../../types/c2c';
+import meta from '../../../public/data/static/meta_contract.json';
+import summary from '../../../public/data/signals/backtest_summary.json';
+import { GovernanceSection } from '../../components/sections/GovernanceSection';
+import type { MetaContract, SnapshotData, StockTags } from '../../types/c2c';
 import { loadAccountProfile } from '../personalAccount';
 import { workspaceTabs } from '../workspace';
 
@@ -71,7 +74,7 @@ describe('决策台按工作台挂载', () => {
       snapshot: snapshot as unknown as SnapshotData, stockTags: tags as StockTags,
       accountProfile: loadAccountProfile(), alertsLatest: null, alertRules: null,
       quantLab: null, signalAudit: null, dynamicUniverse: null, physicalAiAudit: null,
-      intelLatest: null, catalystProposals: null, backtestSummary: null,
+      intelLatest: null, catalystProposals: null, backtestSummary: { ...summary, regime_transitions: [], recent_records: [] },
       onNavigate: vi.fn(), onOpen: vi.fn(),
     }));
   }
@@ -92,6 +95,31 @@ describe('决策台按工作台挂载', () => {
     }
     expect(explorer).toContain('风险与相关性矩阵');
     expect(lab).toContain('量化实验室');
+  });
+
+  it('主表与默认折叠的观察区分开，综合分标为参考', () => {
+    const html = renderDesk([2]);
+    const [main, observe] = html.split('<details');
+    expect(main).toMatch(/综合分\(参考\)|暂无 S3\/S4 主升段候选/);
+    expect(observe).toMatch(/^[^>]*><summary[^>]*>S1\/S2 观察区/);
+    expect(observe).not.toMatch(/^[^>]* open/);
+  });
+
+  it('回测说明与打分口径不暴露数据字段', () => {
+    const html = renderDesk([4]);
+    expect(html).toContain('完整四维评分');
+    expect(html).toContain('仅量价三维（回填）');
+    expect(html).not.toMatch(/full_4d|price_only_3d|horizons_by_mode|next_open|history\.jsonl/);
+  });
+
+  it('仅展示三条必读，其余警示完整折叠', () => {
+    const html = renderToStaticMarkup(createElement(GovernanceSection, {
+      meta: meta as MetaContract, ledger: null, eventStudy: null,
+    }));
+    const [main, rest] = html.split('<details');
+    expect(main.match(/<li /g)).toHaveLength(3);
+    expect(rest.split('</details>')[0].match(/<li /g)).toHaveLength(meta.warnings.length - 3);
+    expect(rest).not.toMatch(/^[^>]* open/);
   });
 
   it('未指定允许列表时保留六个入口', () => {

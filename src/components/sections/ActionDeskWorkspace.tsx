@@ -1,10 +1,10 @@
-import { Activity, Clock3, Compass, History, Radar, ShieldCheck, Target, Wallet, type LucideIcon } from 'lucide-react';
+import { Activity, AlertTriangle, Clock3, Compass, History, Radar, ShieldCheck, Target, Wallet, type LucideIcon } from 'lucide-react';
 import type {
   AlertCandidateItem, AlertHistoryItem, AlertRulesConfig, AlertsLatestData, CatalystProposalsData,
   CatalystStatusMap, DrawerPayload, IntelLatestData, SemiEquipAuditData, SnapshotData, StockAnnouncementItem,
 } from '../../types/c2c';
-import { fmtNum, fmtPct, fmtPrice, NA, numClass, stripUiEmoji } from '../../utils/format';
-import { alertPoolLabel, engineLabel, resolveEntryPlan } from '../../utils/alerts';
+import { fmtNum, fmtPct, fmtPrice, NA, numClass, signalText, stripUiEmoji } from '../../utils/format';
+import { alertPoolLabel, buildTodayHeadline, engineLabel, resolveEntryPlan } from '../../utils/alerts';
 import { overdueCount } from '../../utils/catalyst';
 import { groupAnnouncementsByCode, pendingCatalystProposals } from '../../utils/intel';
 import { boardLabels, boards, sizeSignalForAccount, type AccountProfile } from '../../utils/personalAccount';
@@ -62,18 +62,18 @@ function AlertCandidateCard({ accountProfile, isIntraday, item, onOpen, snapshot
       <p className="mt-1 text-[11px] text-ink-3">按止损距与 2×ATR 较大值估算，跳空可能超损。单笔测算未扣持仓，请另核仓位上限及可用资金。</p>
     </div>
     <div className="mt-3 grid grid-cols-2 gap-2 text-[11px] text-ink-2 sm:grid-cols-4"><span>{item.primary_pool === 'trend_pullback' ? 'V3.4 回踩分' : '综合分'} <b className="num text-accent">{fmtNum(item.primary_pool === 'trend_pullback' ? (item.tp_score ?? item.score) : item.score, 1)}</b></span><span>状态 <b>{item.regime}</b></span><span>现价 <AlertPrice value={item.last} /></span><span className={numClass(item.chg_pct)}>今日 {fmtPct(item.chg_pct, 2)}</span></div>
-    <div className="mt-2 text-[11px] text-ink-2">{item.suggested_weight_pct != null && <>ATR 逆波 建议仓位 <b className="num text-accent">{item.suggested_weight_pct.toFixed(1)}%</b> · </>}{item.shrink_5_20 != null && <>缩量比 <b className="num">{item.shrink_5_20.toFixed(2)}×</b> · </>}触发证据：{item.trigger_reasons.map(stripUiEmoji).filter(Boolean).join('；') || NA}</div>
+    <div className="mt-2 text-[11px] text-ink-2">{item.suggested_weight_pct != null && <>ATR 逆波 建议仓位 <b className="num text-accent">{item.suggested_weight_pct.toFixed(1)}%</b> · </>}{item.shrink_5_20 != null && <>缩量比 <b className="num">{item.shrink_5_20.toFixed(2)}×</b> · </>}触发证据：{item.trigger_reasons.map(signalText).filter(Boolean).join('；') || NA}</div>
     {plan && <div className="mt-3 border-t border-line pt-3 text-[11px] leading-5 text-ink-2">
       <b className="text-ink"><Clock3 {...icon} />开仓时间与参考区间</b>
       <p>{stripUiEmoji(plan.action_window_short || plan.action_window)}</p>
       <PriceGaugeBar mode="entry" stopPrice={item.stop_price} low={plan.price_low} high={plan.price_high} current={plan.reference_price} />
       <p className="text-amber">{stripUiEmoji(plan.discipline_note)}</p>
     </div>}
-    <div className="mt-1 text-[11px] text-red-500">主止损位：<AlertPrice value={item.stop_price} /> · {stripUiEmoji(item.invalidation)}</div>
+    <div className="mt-1 text-[11px] text-red-500">主止损位：<AlertPrice value={item.stop_price} /> · {signalText(item.invalidation)}</div>
   </div>;
 }
 
-function HistoryTable({ items }: { items: AlertHistoryItem[] }) { return <div><div className="overflow-x-auto rounded border border-line"><table className="w-full min-w-[680px] text-left text-[11px]"><thead className="bg-surface-2 text-ink-3"><tr><th className="px-2 py-2">日期</th><th>事件</th><th>标的</th><th>池类别</th><th>价格</th><th>说明</th></tr></thead><tbody>{[...items].sort((a, b) => b.date.localeCompare(a.date)).map((x, i) => <tr key={`${x.code}-${x.date}-${i}`} className="border-t border-line"><td className="px-2 py-2 num">{x.date}</td><td>{x.event === 'new_alert' ? '新入池' : '失效移出'}</td><td>{x.name} <span className="code-font text-ink-3">{x.code}</span></td><td>{alertPoolLabel(x.primary_pool)}</td><td className="num">{fmtNum(x.last ?? x.exit_price ?? x.entry_price, 2)}</td><td className="max-w-[360px] text-ink-2">{stripUiEmoji(x.event === 'new_alert' ? x.invalidation : x.exit_reason ?? x.invalidation) || NA}</td></tr>)}</tbody></table></div></div>; }
+function HistoryTable({ items }: { items: AlertHistoryItem[] }) { return <div><div className="overflow-x-auto rounded border border-line"><table className="w-full min-w-[680px] text-left text-[11px]"><thead className="bg-surface-2 text-ink-3"><tr><th className="px-2 py-2">日期</th><th>事件</th><th>标的</th><th>池类别</th><th>价格</th><th>说明</th></tr></thead><tbody>{[...items].sort((a, b) => b.date.localeCompare(a.date)).map((x, i) => <tr key={`${x.code}-${x.date}-${i}`} className="border-t border-line"><td className="px-2 py-2 num">{x.date}</td><td>{x.event === 'new_alert' ? '新入池' : '失效移出'}</td><td>{x.name} <span className="code-font text-ink-3">{x.code}</span></td><td>{alertPoolLabel(x.primary_pool)}</td><td className="num">{fmtNum(x.last ?? x.exit_price ?? x.entry_price, 2)}</td><td className="max-w-[360px] text-ink-2">{signalText(x.event === 'new_alert' ? x.invalidation : x.exit_reason ?? x.invalidation) || NA}</td></tr>)}</tbody></table></div></div>; }
 
 function Stats({ alerts }: { alerts: AlertsLatestData }) {
   const statCard = (h: 'T+5' | 'T+20') => {
@@ -86,11 +86,12 @@ function Stats({ alerts }: { alerts: AlertsLatestData }) {
 
 function Rules({ rules }: Pick<Props, 'rules'>) {
   const poolKeys = ['trend_pullback', 'breakout', 'catalyst', 'bottoming'] as const;
-  return <details className="card p-3"><summary className="cursor-pointer text-[11px] font-semibold">规则透明：四池阈值、限额与双时点</summary><div className="mt-2 grid gap-2 text-[11px] text-ink-2 sm:grid-cols-3">{rules ? poolKeys.map((pool) => { const r = rules.pools[pool]; return r ? <div key={pool} className="rounded border border-line p-2"><b>{r.label}</b><div className="mt-1">{r.enabled ? '启用' : '已停用'} · 20日均额 ≥ {r.min_amount_20d_yi}亿 · 市值 ≥ {r.min_cap_yi}亿</div><div>最低分 {r.min_tp_score ?? r.min_score ?? NA} · 适用 {r.tiers.join('、')}</div></div> : <div key={pool} className="rounded border border-line p-2">{alertPoolLabel(pool)} · 未配置</div>; }) : <span>规则文件暂不可用</span>}<div className="rounded border border-line p-2">单赛道上限 {rules?.market_gate.max_per_sector ?? NA} 只 · 总推送上限 {rules?.market_gate.max_total_new_alerts ?? NA} 只 · 冷却 {rules?.market_gate.cooldown_days ?? NA} 天</div></div><div className="mt-2 text-[11px] text-ink-3">V3.6 双金工防线：S4 赛道拥挤≥90% 逃顶拦截 · 缩量回踩比≤1.25 过滤放量砸盘 · 相关性去重 &gt; {rules?.market_gate.max_corr_with_picked ?? 0.78} · 建议持有至少 {rules?.market_gate.min_hold_days ?? 15} 天 · 次日开盘买入，收盘失效后下一交易日开盘退出，跌停锁死顺延。</div></details>;
+  return <details className="card p-3"><summary className="cursor-pointer text-[11px] font-semibold">规则透明：四池阈值、限额与双时点</summary><div className="mt-2 grid gap-2 text-[11px] text-ink-2 sm:grid-cols-3">{rules ? poolKeys.map((pool) => { const r = rules.pools[pool]; return r ? <div key={pool} className="rounded border border-line p-2"><b>{r.label}</b><div className="mt-1">{r.enabled ? '启用' : '已停用'} · 20日均额 ≥ {r.min_amount_20d_yi}亿 · 市值 ≥ {r.min_cap_yi}亿</div><div>最低分 {r.min_tp_score ?? r.min_score ?? NA} · 适用 {r.tiers.map(t => t === 'core' ? '主线' : t === 'adjacent' ? '关联延展' : '外围').join('、')}</div></div> : <div key={pool} className="rounded border border-line p-2">{alertPoolLabel(pool)} · 未配置</div>; }) : <span>规则文件暂不可用</span>}<div className="rounded border border-line p-2">单赛道上限 {rules?.market_gate.max_per_sector ?? NA} 只 · 总推送上限 {rules?.market_gate.max_total_new_alerts ?? NA} 只 · 冷却 {rules?.market_gate.cooldown_days ?? NA} 天</div></div><div className="mt-2 text-[11px] text-ink-3">V3.6 双金工防线：S4 赛道拥挤≥90% 逃顶拦截 · 缩量回踩比≤1.25 过滤放量砸盘 · 相关性去重 &gt; {rules?.market_gate.max_corr_with_picked ?? 0.78} · 建议持有至少 {rules?.market_gate.min_hold_days ?? 15} 天 · 次日开盘买入，收盘失效后下一交易日开盘退出，跌停锁死顺延。</div></details>;
 }
 
 function Ribbon({ alerts, snapshot, accountProfile: profile, onChange, onReview, onCalendar, intelLatest, catalystStatus, catalystProposals }: Props) {
   const gate = alerts?.market_gate;
+  const exposure = alerts && profile.capitalYuan * profile.riskPerTradePct / 100 * alerts.tracking_watchlist.length;
   const first = alerts?.tracking_watchlist[0];
   const exits = alerts?.pending_exits?.length ?? 0;
   const enabled = boards.filter(b => profile.enabledBoards[b]);
@@ -118,6 +119,7 @@ function Ribbon({ alerts, snapshot, accountProfile: profile, onChange, onReview,
         {enabled.length ? enabled.map(b => <span className="chip" key={b}>{boardLabels[b]}</span>) : '未开通板块'}
         {onChange && <AccountSettings profile={profile} onChange={onChange} />}
       </div>
+      <p>建议 AI 主题总敞口 ≤ 60% · 账户自高点回撤 &gt; 20% 暂停开仓复盘</p>
     </section>
     <section className={cell}>
       <Heading glyph={ShieldCheck}>在轨持仓与保护状态</Heading>
@@ -125,7 +127,9 @@ function Ribbon({ alerts, snapshot, accountProfile: profile, onChange, onReview,
         <strong className={value}>{alerts?.tracking_watchlist.length ?? NA} 只</strong>
         {exits > 0 && <b className="rounded-full bg-red-500/10 px-2 py-1 text-red-500">明日拟退出 {exits} 只</b>}
       </div>
-      <p>{first?.name} 主止损位 <b className="num text-ink">{fmtPrice(first?.invalidation_spec?.primary_stop_price)}</b></p>
+      {first && <p>{first.name} 主止损位 <b className="num text-ink">{fmtPrice(first?.invalidation_spec?.primary_stop_price)}</b></p>}
+      <p>估算止损总敞口 <b className="num text-ink">{exposure == null ? NA : '≤ ¥' + fmtNum(exposure)}</b></p>
+      <p>实际敞口以个人持仓股数与止损距为准</p>
     </section>
     <section className={cell}>
       <Heading glyph={Radar}>排雷与待核事件</Heading>
@@ -215,13 +219,13 @@ function Decisions({ alerts, intelLatest, snapshot, onOpen, rules, accountProfil
     <section className="space-y-3">
       <Heading glyph={ShieldCheck}>在轨跟踪持仓监控</Heading>
       {alerts.pending_exits?.map(x => <p key={x.code} className="rounded-lg bg-red-500/10 p-3 text-red-500">
-        明日开盘拟退出 · {x.name} {x.pending_exit_from} {stripUiEmoji(x.pending_exit_reason)} · 跌停锁死顺延
+        明日开盘拟退出 · {x.name} {x.pending_exit_from} {signalText(x.pending_exit_reason)} · 跌停锁死顺延
       </p>)}
       {holdings.length ? holdings.map(x => {
         const row = rows.find(r => r.code === x.code);
         const notice = announcements.get(x.code)?.[0];
         const entry = x.fill_price ?? x.entry_price;
-        const basis = x.fill_status === 'filled_next_open' ? '次日开盘' : x.fill_status === 'filled_next_close' ? '次日收盘' : '待次日开盘';
+        const basis = x.fill_status === 'filled_next_open' ? '次日开盘价成交' : x.fill_status === 'filled_next_close' ? '次日收盘' : '待次日开盘';
         return <article key={x.code} className="card relative space-y-3 p-4 transition hover:border-accent">
           <header className="flex flex-wrap items-center gap-2">
             <button disabled={!row} className="text-base font-semibold after:absolute after:inset-0"
@@ -237,7 +241,7 @@ function Decisions({ alerts, intelLatest, snapshot, onOpen, rules, accountProfil
           </div>
           <PriceGaugeBar mode="holding" entryPrice={entry} current={x.current_price}
             stopPrice={x.invalidation_spec?.primary_stop_price ?? null} high={x.post_entry_high ?? x.invalidation_spec?.trailing_high ?? null} />
-          <p className="leading-relaxed text-ink-2"><b className="chip">{x.current_regime}</b> <b className="text-red-500">失效红线</b> · {stripUiEmoji(x.invalidation)}</p>
+          <p className="leading-relaxed text-ink-2"><b className="chip">{x.current_regime}</b> <b className="text-red-500">失效红线</b> · {signalText(x.invalidation)}</p>
         </article>;
       }) : <p className="card p-4 text-ink-3">暂无跟踪标的</p>}
     </section>
@@ -251,7 +255,7 @@ function Decisions({ alerts, intelLatest, snapshot, onOpen, rules, accountProfil
         <p className="text-ink-2">{stripUiEmoji(x.exit_reason)}</p>
       </div>) : <p className="text-ink-3">今日暂无失效结算</p>}
       <details className="border-t border-line pt-3">
-        <summary className="cursor-pointer font-semibold">近期推送与失效留痕</summary>
+        <summary className="cursor-pointer font-semibold">预警跟踪账本 · 近期推送与失效留痕</summary>
         <Stats alerts={alerts} />
         <HistoryTable items={alerts.recent_history ?? []} />
       </details>
@@ -259,9 +263,23 @@ function Decisions({ alerts, intelLatest, snapshot, onOpen, rules, accountProfil
   </>;
 }
 
+const headlineStyles = {
+  danger: [AlertTriangle, 'border-red-500 bg-red-500/10 text-red-700 dark:text-red-400'],
+  action: [Target, 'border-accent bg-accent/10 text-accent'],
+  warn: [AlertTriangle, 'border-amber bg-amber/10 text-amber-800 dark:text-amber-300'],
+  idle: [ShieldCheck, 'border-emerald-600 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'],
+} as const;
+
 export function ActionDeskWorkspace(props: Props) {
+  const today = buildTodayHeadline(props.alerts, props.intelLatest, props.catalystProposals);
+  const [Glyph, tone] = headlineStyles[today.level];
   const data = props.semiEquipAudit?.engine_scissors;
   return <section id="today-action" className="mb-8 space-y-4 text-xs">
+    <div role="status" className={`flex flex-wrap items-center gap-2 rounded-lg border px-4 py-3 ${tone}`}>
+      <span className="h-2 w-2 rounded-full bg-current" />
+      <strong className="text-sm"><Glyph {...icon} />{today.headline}</strong>
+      <span className="text-ink-2 sm:ml-auto">{today.detail}</span>
+    </div>
     <Ribbon {...props} />
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
       <div className="min-w-0 space-y-4 lg:col-span-8"><Decisions {...props} /></div>
@@ -271,6 +289,6 @@ export function ActionDeskWorkspace(props: Props) {
         <PersonalTradeLog signalDate={props.alerts?.asof_date} />
       </aside>
     </div>
-    <p className="text-center text-[11px] text-ink-3">{stripUiEmoji(props.alerts?.disclaimer)}</p>
+    <p className="text-center text-[11px] text-ink-3">{signalText(props.alerts?.disclaimer)}</p>
   </section>;
 }

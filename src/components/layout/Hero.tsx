@@ -1,5 +1,5 @@
 import { Activity, Cpu, Layers, TrendingUp } from 'lucide-react';
-import { BrandLogo } from '../common/BrandLogo';
+import { TERMINAL_VERSION_LABEL } from '../../utils/version';
 import type {
   BoardsData,
   CompareMode,
@@ -80,21 +80,10 @@ export function Hero({ snapshot, indexItem, ledger, boards, compareMode, diff }:
 
   return (
     <header className="mb-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <BrandLogo className="h-8 w-8 shrink-0 rounded-lg shadow-sm md:h-9 md:w-9" />
-            <h1 className="serif text-[22px] font-bold leading-tight tracking-tight md:text-[26px]">
-              C2C 传导台 <span className="text-accent">3.6</span>
-            </h1>
-            <span className="chip chip-s">择时决策系统</span>
-            <span className="chip chip-c">四层可穿透</span>
-          </div>
-          <p className="mt-1 text-[12px] text-ink-2">
-            从 L1 资本开支 → L2 半导体与材料 → L3 AI 应用 → L4 A 股定价，逐层对齐而非因果归因。
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-sm font-semibold">L1 全球云厂资本开支 → L2 半导体与小金属 → L3 AI 应用 → L4 A 股定价</h1>
         <div className="flex flex-wrap items-center gap-2 text-[11px]">
+          <span className="chip chip-s">{TERMINAL_VERSION_LABEL}</span>
           {indexItem && (
             <span className={`chip ${isIntraday ? 'chip-l' : 'chip-c'}`}>
               {shortDate(indexItem.date)} {indexItem.quote_ts_bjt.slice(11, 16)}
@@ -114,7 +103,7 @@ export function Hero({ snapshot, indexItem, ledger, boards, compareMode, diff }:
             <div key={k.label} className="card p-3.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] text-ink-2">{k.label}</span>
-                <Icon size={14} className={k.tone} />
+                <Icon size={14} strokeWidth={1.75} className={k.tone} />
               </div>
               <div className="mt-2 flex items-baseline gap-1.5">
                 <span className={`num text-[19px] font-semibold leading-none sm:text-[25px] ${k.tone}`}>{k.value}</span>

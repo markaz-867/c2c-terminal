@@ -68,3 +68,14 @@ export function stripUiEmoji(text: string | null | undefined): string {
     .replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\u20E3\p{Emoji_Presentation}]/gu, '')
     .replace(/\s+/g, ' ').trim();
 }
+
+/** 只翻译展示文案，保留原始数据键供筛选、统计使用。 */
+export function signalText(text: string | null | undefined): string {
+  return stripUiEmoji(text)
+    .replace(/full_4d/g, '完整四维评分')
+    .replace(/price_only_3d/g, '仅量价三维（回填）')
+    .replace(/horizons_by_mode/g, '各评分口径下的分期收益')
+    .replace(/next_open/g, '次日开盘价成交')
+    .replace(/(?:signals\/)?history\.jsonl/g, '历史信号账本')
+    .replace(/(?:signals\/)?alert_ledger\.jsonl/g, '预警跟踪账本');
+}
