@@ -1,9 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { AlertCircle, Loader2 } from 'lucide-react';
 import { CommandHeader } from './components/layout/CommandHeader';
 import { CommandPalette } from './components/layout/CommandPalette';
-import { ConductionAxis } from './components/layout/ConductionAxis';
 import { DeferredSection } from './components/layout/DeferredSection';
+import { ConductionAxis, radarSections } from './components/layout/ConductionAxis';
+import { MobileWorkspaceDock } from './components/layout/MobileWorkspaceDock';
+import { pendingCatalystProposals } from './utils/intel';
+import { workspaceTabs } from './utils/workspace';
 import { DeltaTickerBar } from './components/layout/DeltaTickerBar';
 import { DetailDrawer } from './components/layout/DetailDrawer';
 import { Hero } from './components/layout/Hero';
@@ -27,7 +30,7 @@ import {
   syncUrlState,
   urlToCompare,
 } from './hooks/useUrlState';
-import type { DrawerPayload, LiveEquityRow, SearchResult, SearchPreset } from './types/c2c';
+import type { DrawerPayload, LiveEquityRow, SearchResult, SearchPreset, WorkspaceId } from './types/c2c';
 
 function allRows(snapshotRows: {
   indices: LiveEquityRow[]; etf_proxy: LiveEquityRow[]; etfs: LiveEquityRow[]; stocks: LiveEquityRow[];
@@ -44,13 +47,15 @@ function allRows(snapshotRows: {
 export default function App() {
   const state = useSnapshotData();
   const [accountProfile, setAccountProfile] = useState(loadAccountProfile);
-  const [decisionTab, setDecisionTab] = useState<DecisionTab>(1);
+  const [workspace, setWorkspace] = useState(() => parseUrlState().ws);
+  const [tabs, setTabs] = useState<Partial<Record<WorkspaceId, DecisionTab>>>({});
+  const [destination, setDestination] = useState<{ id?: string } | null>(null);
   const { theme, toggleTheme } = useTheme();
   const [drawer, setDrawer] = useState<DrawerPayload | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [l2Active, setL2Active] = useState<string | null>(null);
   const [l3Active, setL3Active] = useState<string | null>(null);
-  const initialized = useRef(false);
+  const [initialized, setInitialized] = useState(false);
 
   const searchApi = useGlobalSearch({
     snapshot: state.activeSnapshot,
@@ -64,21 +69,32 @@ export default function App() {
 
   const onOpen = useCallback((p: DrawerPayload) => setDrawer(p), []);
   const onClose = useCallback(() => setDrawer(null), []);
-  const gotoGovernance = useCallback(() => {
-    document.getElementById('sec-governance')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const visit = useCallback((ws: WorkspaceId, id?: string) => {
+    setWorkspace(ws);
+    setDestination({ id });
   }, []);
+
+  useLayoutEffect(() => {
+    if (!destination) return;
+    if (destination.id) {
+      const target = document.getElementById(destination.id) ?? document.getElementById('sec-decision');
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [destination]);
+
+  const gotoGovernance = useCallback(() => visit('lab', 'sec-governance'), [visit]);
 
   const navigateTo = useCallback((where: 'l2' | 'l3', target: string) => {
     if (where === 'l2') setL2Active(target || null);
     else setL3Active(target || null);
-    window.setTimeout(() => {
-      document.getElementById(where === 'l2' ? 'sec-l2' : 'sec-l3')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 60);
-  }, []);
+    visit('radar', `sec-${where}`);
+  }, [visit]);
 
   /** 首次数据就绪时从 URL 还原视图 */
   useEffect(() => {
-    if (!state.data || !state.activeSnapshot || initialized.current) return;
+    if (!state.data || !state.activeSnapshot || initialized) return;
     const url = parseUrlState();
     if (url.date && state.data.snapshots[url.date]) state.setSelectedDate(url.date);
     if (url.cmp) state.setCompareMode(urlToCompare(url.cmp));
@@ -90,21 +106,22 @@ export default function App() {
       const row = allRows(state.activeSnapshot).find((r) => r.code === url.code);
       if (row) setDrawer({ kind: 'equity', row });
     }
-    initialized.current = true;
-  }, [state.data, state.activeSnapshot, state.setSelectedDate, state.setCompareMode]);
+    setInitialized(true);
+  }, [initialized, state.data, state.activeSnapshot, state.setSelectedDate, state.setCompareMode]);
 
   /** 视图状态写入 URL Hash，支持刷新与分享（默认最新日期不锁死在 URL，确保日更后自动落到最新日） */
   useEffect(() => {
-    if (!initialized.current) return;
+    if (!initialized) return;
     const latestDate = state.data?.index.latest;
     syncUrlState({
+      ws: workspace,
       date: state.selectedDate && state.selectedDate !== latestDate ? state.selectedDate : undefined,
       cmp: compareToUrl(state.compareMode),
       l2: l2Active ?? undefined,
       l3: l3Active ?? undefined,
       code: drawer?.kind === 'equity' ? drawer.row.code : undefined,
     });
-  }, [state.data?.index.latest, state.selectedDate, state.compareMode, l2Active, l3Active, drawer]);
+  }, [initialized, workspace, state.data?.index.latest, state.selectedDate, state.compareMode, l2Active, l3Active, drawer]);
 
   /** Cmd+K / Ctrl+K 全局闪电检索 */
   useEffect(() => {
@@ -121,13 +138,11 @@ export default function App() {
   const onPick = useCallback((r: SearchResult) => {
     setDrawer(r.payload);
     setPaletteOpen(false);
-    if (r.action === 'l2' && r.target) navigateTo('l2', r.target);
-    if (r.action === 'l3' && r.target) navigateTo('l3', r.target);
-    if (r.action === 'metal' && r.target) navigateTo('l2', '上游小金属');
-    if (r.action === 'chain') {
-      document.getElementById('sec-chain')?.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, [navigateTo]);
+    if (r.action === 'l2' || r.action === 'l3') navigateTo(r.action, r.target ?? '');
+    else if (r.action === 'metal') navigateTo('l2', '上游小金属');
+    else if (r.action === 'chain') visit('radar', 'sec-chain');
+    else if (r.kind === 'equity') visit('explorer', 'sec-overview');
+  }, [navigateTo, visit]);
 
   if (state.loading) {
     return (
@@ -150,6 +165,16 @@ export default function App() {
 
   const { data, diff, activeSnapshot, activeIndexItem } = state;
 
+  // 跳转时同步挂载目标及前序区块，避免滚动途中骨架展开导致锚点偏移。
+  const targetIndex = radarSections.findIndex(section => section.id === destination?.id);
+  const eager = (id: string) => radarSections.findIndex(section => section.id === id) <= targetIndex;
+  const navigation = {
+    workspace,
+    onWorkspace: visit,
+    newAlertCount: data.alertsLatest?.new_alerts.length,
+    pendingReviewCount: pendingCatalystProposals(data.catalystProposals?.proposals ?? []).length,
+  };
+
   // 时光机切换日期时，已打开的标的抽屉实时同步为当前快照的新行情行
   const resolvedDrawer: DrawerPayload | null =
     drawer?.kind === 'equity'
@@ -162,6 +187,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-bg text-ink">
       <CommandHeader
+        {...navigation}
         theme={theme}
         onToggleTheme={toggleTheme}
         index={data.index}
@@ -182,9 +208,8 @@ export default function App() {
         onOpen={onOpen}
       />
 
-      <div className="mx-auto flex max-w-[1600px] flex-wrap">
-        <ConductionAxis ready />
-        <main className="min-w-0 flex-1 px-3 py-5 md:px-5">
+      <main className="mx-auto min-w-0 max-w-[1600px] px-3 pb-20 pt-5 md:px-5 md:pb-6">
+        {workspace === 'action' && (
           <TodayActionBanner
             alerts={data.alertsLatest}
             intelLatest={data.intelLatest}
@@ -195,11 +220,11 @@ export default function App() {
               setAccountProfile(profile);
               return saveAccountProfile(profile);
             }}
-            onReview={() => {
-              setDecisionTab(5);
-              document.getElementById('sec-decision')?.scrollIntoView({ behavior: 'smooth' });
-            }}
+            onReview={() => visit('action', 'sec-review')}
           />
+        )}
+        {workspace === 'radar' && <>
+          <ConductionAxis ready onJump={id => visit('radar', id)} />
           <Hero
             snapshot={activeSnapshot}
             indexItem={activeIndexItem}
@@ -208,28 +233,31 @@ export default function App() {
             compareMode={state.compareMode}
             diff={diff}
           />
+        </>}
 
-          <DecisionDeskSection
-            tab={decisionTab}
-            setTab={setDecisionTab}
-            accountProfile={accountProfile}
-            snapshot={activeSnapshot}
-            stockTags={data.stockTags}
-            backtestSummary={data.backtestSummary}
-            alertsLatest={data.alertsLatest}
-            alertRules={data.alertRules}
-            quantLab={data.quantLab}
-            signalAudit={data.signalAudit}
-            dynamicUniverse={data.dynamicUniverse}
-            physicalAiAudit={data.physicalAiAudit}
-            semiEquipAudit={data.semiEquipAudit}
-            intelLatest={data.intelLatest}
-            catalystProposals={data.catalystProposals}
-            theme={theme}
-            onOpen={onOpen}
-            onNavigate={navigateTo}
-          />
+        <DecisionDeskSection
+          allowedTabs={workspaceTabs[workspace]}
+          tab={tabs[workspace] ?? workspaceTabs[workspace][0]}
+          setTab={tab => setTabs(prev => ({ ...prev, [workspace]: tab }))}
+          accountProfile={accountProfile}
+          snapshot={activeSnapshot}
+          stockTags={data.stockTags}
+          backtestSummary={data.backtestSummary}
+          alertsLatest={data.alertsLatest}
+          alertRules={data.alertRules}
+          quantLab={data.quantLab}
+          signalAudit={data.signalAudit}
+          dynamicUniverse={data.dynamicUniverse}
+          physicalAiAudit={data.physicalAiAudit}
+          semiEquipAudit={data.semiEquipAudit}
+          intelLatest={data.intelLatest}
+          catalystProposals={data.catalystProposals}
+          theme={theme}
+          onOpen={onOpen}
+          onNavigate={navigateTo}
+        />
 
+        {workspace === 'explorer' && (
           <OverviewSection
             snapshot={activeSnapshot}
             indexItem={activeIndexItem}
@@ -238,8 +266,10 @@ export default function App() {
             theme={theme}
             onOpen={onOpen}
           />
+        )}
 
-          <DeferredSection id="sec-chain">
+        {workspace === 'radar' && <>
+          <DeferredSection id="sec-chain" eager={eager('sec-chain')}>
             <ChainSection
               ledger={data.ledger}
               snapshot={activeSnapshot}
@@ -252,7 +282,7 @@ export default function App() {
 
           <L1CapexSection ledger={data.ledger} theme={theme} onOpen={onOpen} />
 
-          <DeferredSection id="sec-l2">
+          <DeferredSection id="sec-l2" eager={eager('sec-l2')}>
             <L2BoardsSection
               boards={data.boards}
               ledger={data.ledger}
@@ -267,7 +297,7 @@ export default function App() {
             />
           </DeferredSection>
 
-          <DeferredSection id="sec-l3">
+          <DeferredSection id="sec-l3" eager={eager('sec-l3')}>
             <L3AppsSection
               snapshot={activeSnapshot}
               ledger={data.ledger}
@@ -279,7 +309,7 @@ export default function App() {
             />
           </DeferredSection>
 
-          <DeferredSection id="sec-calendar">
+          <DeferredSection id="sec-calendar" eager={eager('sec-calendar')}>
             <CatalystCalendar
               boards={data.boards}
               catalystStatus={data.catalystStatus}
@@ -289,7 +319,7 @@ export default function App() {
             />
           </DeferredSection>
 
-          <DeferredSection id="sec-macro">
+          <DeferredSection id="sec-macro" eager={eager('sec-macro')}>
             <MacroTrendSection
               trend={data.trend}
               annual={data.annual}
@@ -300,17 +330,21 @@ export default function App() {
               onOpen={onOpen}
             />
           </DeferredSection>
+        </>}
 
-          <DeferredSection id="sec-governance">
+        {workspace === 'lab' && (
+          <DeferredSection id="sec-governance" eager={destination?.id === 'sec-governance'}>
             <GovernanceSection meta={data.meta} ledger={data.ledger} eventStudy={data.eventStudy} />
           </DeferredSection>
+        )}
 
-          <footer className="border-t border-line py-5 text-center text-[10px] leading-relaxed text-ink-3">
-            C2C 传导台 3.6 · 金工择时与动态池 · 数据直读 public/data/ 真实抽取 JSON · [C]/[S]/[L]/[—] 四态隔离 ·
-            研究监测口径与行情整理，不构成投资建议。
-          </footer>
-        </main>
-      </div>
+        <footer className="border-t border-line py-5 text-center text-[10px] leading-relaxed text-ink-3">
+          C2C 传导台 V3.8-Frozen · 4.0 · 数据直读 public/data/ 真实抽取 JSON · [C]/[S]/[L]/[—] 四态隔离 ·
+          研究监测口径与行情整理，不构成投资建议。
+        </footer>
+      </main>
+
+      <MobileWorkspaceDock {...navigation} />
 
       <DetailDrawer
         payload={resolvedDrawer}
@@ -320,6 +354,7 @@ export default function App() {
         boards={data.boards}
         stockTags={data.stockTags}
         onNavigate={navigateTo}
+        onCalendar={() => visit('radar', 'sec-calendar')}
       />
 
       <CommandPalette

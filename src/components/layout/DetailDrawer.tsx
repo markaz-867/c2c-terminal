@@ -11,6 +11,7 @@ interface Props {
   indexItem: SnapshotIndexItem | null;
   boards: BoardsData | null;
   stockTags: StockTags;
+  onCalendar?: () => void;
   onNavigate?: (where: 'l2' | 'l3', target: string) => void;
 }
 
@@ -20,7 +21,7 @@ function GradeChip({ grade }: { grade: string }) {
   return <span className="chip chip-c">[{grade}] {GRADE_LABEL[grade] ?? grade}</span>;
 }
 
-export function DetailDrawer({ payload, onClose, onOpen, indexItem, boards, stockTags, onNavigate }: Props) {
+export function DetailDrawer({ payload, onClose, onOpen, indexItem, boards, stockTags, onNavigate, onCalendar }: Props) {
   const open = payload !== null;
 
   useEffect(() => {
@@ -62,7 +63,8 @@ export function DetailDrawer({ payload, onClose, onOpen, indexItem, boards, stoc
       : [];
 
   const jumpTo = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (id === 'sec-calendar' && onCalendar) onCalendar();
+    else document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     onClose();
   };
 

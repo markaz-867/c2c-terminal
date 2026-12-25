@@ -3,34 +3,35 @@
 @tailwind utilities;
 
 :root {
-  --bg: #F8FAFC;
+  --bg: #F5F7FB;
   --surface: #FFFFFF;
-  --surface-2: #F1F5F9;
-  --ink: #111827;
-  --ink-2: #4B5563;
+  --surface-2: #EEF2F8;
+  --ink: #0F172A;
+  --ink-2: #475569;
   --ink-3: #94A3B8;
   --line: #E2E8F0;
-  --accent: #185FA5;
-  --slate: #3E6E8C;
+  --accent: #1D4ED8;
+  --slate: #0284C7;
   --purple: #7C3AED;
-  --up: #D7263D;
-  --down: #1B7F4B;
-  --amber: #B8791B;
+  --up: #DC2626;
+  --down: #059669;
+  --amber: #D97706;
 }
 
 :root.dark {
-  --bg: #0B0F17;
-  --surface: #121824;
-  --surface-2: #1A2233;
+  color-scheme: dark;
+  --bg: #070B14;
+  --surface: #0E1525;
+  --surface-2: #151F33;
   --ink: #F1F5F9;
   --ink-2: #94A3B8;
   --ink-3: #64748B;
-  --line: #243045;
-  --accent: #3B82F6;
-  --slate: #38BDF8;
+  --line: #1E2C44;
+  --accent: #38BDF8;
+  --slate: #60A5FA;
   --purple: #A78BFA;
-  --up: #F43F5E;
-  --down: #10B981;
+  --up: #FB7185;
+  --down: #34D399;
   --amber: #F59E0B;
 }
 
@@ -60,11 +61,30 @@ body {
   .card {
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 10px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(15,23,42,.045), 0 1px 2px rgba(15,23,42,.03);
+  }
+  .dark .card {
+    box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 4px 16px rgba(0,0,0,0.28);
+  }
+  .card-elevated {
+    border-color: color-mix(in srgb, var(--accent) 26%, var(--line));
+    background: linear-gradient(110deg, color-mix(in srgb, var(--accent) 6%, var(--surface)), var(--surface) 65%);
+  }
+  .terminal-glass {
+    background: var(--surface);
+    background: color-mix(in srgb, var(--surface) 90%, transparent);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+  }
+  .kpi-hero {
+    font-size: 24px;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
   .divider { border-color: var(--line); }
-  .section-anchor { scroll-margin-top: 118px; }
+  .section-anchor { scroll-margin-top: 108px; }
 
   .chip {
     display: inline-flex;

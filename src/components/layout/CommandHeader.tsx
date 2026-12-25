@@ -3,8 +3,9 @@ import { BrandLogo } from '../common/BrandLogo';
 import type { CompareMode, SnapshotIndex } from '../../types/c2c';
 import { shortDate } from '../../utils/format';
 import type { ThemeName } from '../../hooks/useTheme';
+import { WorkspaceButtons, type WorkspaceNavProps } from './MobileWorkspaceDock';
 
-interface Props {
+interface Props extends WorkspaceNavProps {
   theme: ThemeName;
   onToggleTheme: () => void;
   index: SnapshotIndex | null;
@@ -28,6 +29,7 @@ export function CommandHeader({
   warningsCount,
   onGotoGovernance,
   onSearch,
+  ...navigation
 }: Props) {
   const active = index?.snapshots.find((s) => s.date === selectedDate) ?? null;
   const dates = index?.snapshots.map((s) => s.date) ?? [];
@@ -35,21 +37,21 @@ export function CommandHeader({
   const baseDate = compareMode.kind === 'snapshot' ? compareMode.baseDate : '';
 
   return (
-    <div className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
+    <div className="sticky top-0 z-40 border-b border-line terminal-glass">
       <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-1.5 px-2 sm:gap-3 md:px-5">
         <div className="flex shrink-0 items-center gap-2">
           <BrandLogo className="h-7 w-7 shrink-0 rounded-md shadow-sm" />
-          <span className="serif text-[15px] font-bold tracking-tight md:text-[16px]">
+          <span className="serif hidden [@media(min-width:360px)]:inline text-[15px] font-bold tracking-tight md:text-[16px]">
             <span className="hidden sm:inline">C2C 传导台</span>
             <span className="sm:hidden">C2C</span>
           </span>
-          <span className="chip chip-c hidden sm:inline-flex">3.6 · 金工动态池</span>
+          <span className="hidden text-[10px] font-semibold text-accent lg:inline">V3.8-Frozen · 4.0</span>
         </div>
 
         <button
           type="button"
           onClick={onSearch}
-          className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border border-line bg-surface-2 px-2.5 text-left text-[11px] text-ink-3 transition hover:border-accent hover:text-ink-2 md:max-w-[420px]"
+          className="flex h-8 min-w-8 flex-1 items-center gap-2 rounded-md border border-line bg-surface-2 px-2 text-left text-[11px] text-ink-3 transition hover:border-accent hover:text-ink-2 md:max-w-[420px]"
           aria-label="打开搜索与快捷过滤"
         >
           <Search size={14} className="shrink-0" />
@@ -79,6 +81,7 @@ export function CommandHeader({
             className={`flex h-8 items-center gap-1 rounded-md border px-2 text-[11px] transition ${
               enableCompare ? 'border-accent bg-accent/10 text-accent' : 'border-line text-ink-2 hover:border-accent'
             }`}
+            aria-label="对比前收"
             aria-pressed={enableCompare}
           >
             <GitCompareArrows size={13} />
@@ -91,7 +94,7 @@ export function CommandHeader({
               onChange={(e) =>
                 onCompareMode(e.target.value ? { kind: 'snapshot', baseDate: e.target.value } : { kind: 'prev_close' })
               }
-              className="h-8 rounded-md border border-line bg-surface px-1.5 text-[11px] text-ink outline-none focus:border-accent"
+              className="h-8 w-14 rounded-md border border-line bg-surface px-1 text-[11px] text-ink outline-none focus:border-accent sm:w-auto"
               aria-label="选择对比基期"
             >
               <option value="">前一交易日收盘</option>
@@ -105,8 +108,8 @@ export function CommandHeader({
             type="button"
             onClick={onToggleTheme}
             className="flex h-8 w-8 items-center justify-center rounded-md border border-line text-ink-2 hover:border-accent hover:text-accent"
-            aria-label={theme === 'light' ? '切换到深色看盘模式' : '切换到浅色研报模式'}
-            title={theme === 'light' ? '深色看盘' : '浅色研报'}
+            aria-label={theme === 'light' ? '切换到暗黑交易台' : '切换到纸白模式'}
+            title={theme === 'light' ? '切换到暗黑' : '切换到纸白'}
           >
             {theme === 'light' ? <Moon size={15} /> : <Sun size={15} />}
           </button>
@@ -119,10 +122,13 @@ export function CommandHeader({
           >
             <ShieldAlert size={14} />
             <span className="hidden sm:inline">口径</span>
-            <span className="num">({warningsCount})</span>
+            <span className="num hidden sm:inline">({warningsCount})</span>
           </button>
         </div>
       </div>
+      <nav aria-label="工作台" className="mx-auto hidden max-w-[1600px] gap-1 px-5 pb-2 md:flex">
+        <WorkspaceButtons {...navigation} />
+      </nav>
     </div>
   );
 }

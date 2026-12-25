@@ -1,6 +1,9 @@
-/** URL Hash 视图状态：刷新 / 分享链接可还原日期、对比、激活赛道、抽屉标的 */
+/** URL Hash 视图状态：刷新 / 分享链接可还原工作台、日期、对比、激活赛道、抽屉标的 */
+
+import type { WorkspaceId } from '../types/c2c';
 
 export interface UrlViewState {
+  ws?: WorkspaceId;
   date?: string;
   cmp?: string;
   l2?: string;
@@ -16,13 +19,15 @@ function readParams(): URLSearchParams {
   return hashParams;
 }
 
-export function parseUrlState(): UrlViewState {
+export function parseUrlState(): UrlViewState & { ws: WorkspaceId } {
   const p = readParams();
+  const ws = p.get('ws');
   const get = (k: string) => {
     const v = p.get(k);
     return v ? decodeURIComponent(v) : undefined;
   };
   return {
+    ws: ws === 'radar' || ws === 'explorer' || ws === 'lab' ? ws : 'action',
     date: get('date'),
     cmp: get('cmp'),
     l2: get('l2'),
@@ -32,20 +37,23 @@ export function parseUrlState(): UrlViewState {
 }
 
 export function syncUrlState(state: UrlViewState): void {
+  const query = new URLSearchParams(window.location.search);
+  const localFile = window.location.protocol === 'file:';
   const p = new URLSearchParams();
   (Object.entries(state) as [keyof UrlViewState, string | undefined][]).forEach(([k, v]) => {
+    if (k === 'ws' && v === 'action' && !(localFile && query.has('ws'))) return;
     if (v) p.set(k, encodeURIComponent(v));
   });
   const hash = p.toString();
   try {
-    if (window.location.protocol === 'file:') {
+    if (localFile) {
       if ((window.location.hash.replace(/^#/, '')) !== hash) {
         window.location.hash = hash;
       }
       return;
     }
-    const query = new URLSearchParams(window.location.search);
     query.delete('code');
+    query.delete('ws');
     const search = query.toString();
     const url = `${window.location.pathname}${search ? `?${search}` : ''}${hash ? `#${hash}` : ''}`;
     window.history.replaceState(null, '', url);

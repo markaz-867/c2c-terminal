@@ -1,3 +1,5 @@
+export type WorkspaceId = 'action' | 'radar' | 'explorer' | 'lab';
+
 /**
  * C2C 传导台 2.0 · 全局强类型契约
  * 四态隔离：[C] 账本 VERIFIED / [S] 研究快照 / [L] 实时行情 / [NA] 缺失

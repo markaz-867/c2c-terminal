@@ -31,7 +31,7 @@ export function TodayActionBanner({ alerts, intelLatest, catalystProposals, cata
   const buys = signals.filter(s => s.status === 'buyable');
   const denied = signals.filter(s => s.status === 'no_permission').length;
   const card = 'min-w-0 rounded bg-surface-2 px-3 py-2 leading-5 text-ink-2';
-  return <section id="today-action" className="card mb-4 p-3 text-[11px]">
+  return <section id="today-action" className="card card-elevated mb-4 p-3 text-[11px]">
     <div className="mb-2 flex flex-wrap items-center gap-2">
       <h2 className="text-[13px] font-semibold">⚡ 今日行动摘要（个人决策速览）</h2>
       <span className="rounded-full bg-surface-2 px-2 py-1">{profile.capitalYuan / 10000}万 · 单笔≤{profile.riskPerTradePct}% · {enabled.join('/') || '未开通板块'}</span>
@@ -53,7 +53,7 @@ export function TodayActionBanner({ alerts, intelLatest, catalystProposals, cata
     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
       <div className={card}>
         <h3 className="font-semibold text-ink">市场闸门与仓位上限</h3>
-        <p className="font-semibold text-accent">{gate?.label ?? NA} · 上限 {percent(gate?.gross_cap)}</p>
+        <p className="font-semibold text-accent">{gate?.label ?? NA} · 上限 <span className="num kpi-hero">{percent(gate?.gross_cap)}</span></p>
         <p>赛道 S0 {percent(gate?.s0_ratio)} · 个股 S0 {percent(gate?.stock_s0_ratio)}</p>
       </div>
       <div className={card}>

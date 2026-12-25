@@ -17,6 +17,7 @@ export type DecisionTab = 1 | 2 | 3 | 4 | 5 | 6;
 interface Props {
   accountProfile: AccountProfile;
   tab: DecisionTab;
+  allowedTabs?: readonly DecisionTab[];
   setTab: (tab: DecisionTab) => void;
   snapshot: SnapshotData;
   stockTags: StockTags;
@@ -82,7 +83,16 @@ function buildRegimes(rows: LiveEquityRow[], snapshot: SnapshotData): SectorRegi
   });
 }
 
-export function DecisionDeskSection({ tab, setTab, accountProfile, snapshot, stockTags, backtestSummary, alertsLatest, alertRules, quantLab, signalAudit, dynamicUniverse, physicalAiAudit, semiEquipAudit, intelLatest, catalystProposals, theme, onOpen, onNavigate }: Props) {
+const decisionLabels: Record<DecisionTab, string> = {
+  1: '赛道择时状态机与地缘剪刀差',
+  2: '多因子候选池',
+  3: '风险与相关性矩阵',
+  4: '信号复盘留痕',
+  5: '潜力推送与跟踪',
+  6: '量化实验室 & 动态池',
+};
+
+export function DecisionDeskSection({ tab: selected, allowedTabs = [1, 2, 3, 4, 5, 6], setTab, accountProfile, snapshot, stockTags, backtestSummary, alertsLatest, alertRules, quantLab, signalAudit, dynamicUniverse, physicalAiAudit, semiEquipAudit, intelLatest, catalystProposals, theme, onOpen, onNavigate }: Props) {
   const [track, setTrack] = useState<'core' | 'core_adjacent' | 'all'>('core');
   const [includeS0, setIncludeS0] = useState(false);
   const [excludeLosses, setExcludeLosses] = useState(true);
@@ -96,9 +106,30 @@ export function DecisionDeskSection({ tab, setTab, accountProfile, snapshot, sto
   const distribution = useMemo(() => allRegimes.map((regime) => [regime, rows.filter((row) => displayRegime(row) === regime).length] as const), [rows]);
   const dataFallback = !snapshot._derived?.sector_regimes;
 
+  if (!allowedTabs.length) return null;
+  const tab = allowedTabs.includes(selected) ? selected : allowedTabs[0];
   return <section id="sec-decision" className="section-anchor mb-8">
-    <div className="mb-3 flex flex-wrap items-end justify-between gap-2"><div><h2 className="serif text-[17px] font-bold">🎯 决策台 · 3.6 金工择时与动态池</h2><p className="mt-0.5 text-[11px] text-ink-2">状态机、拥挤度逃顶、缩量回踩候选与动态池升降级，一屏完成首轮筛选。</p></div><div className="text-[10px] text-ink-3">{snapshot._meta.asof_date} · {rows.length} 只唯一标的</div></div>
-    <div className="mb-3 flex flex-wrap gap-1 rounded-md border border-line bg-surface-2 p-1">{([[1, '🚦 赛道择时状态机'], [2, '🎯 多因子候选池'], [3, '🧩 风险与相关性矩阵'], [4, '📈 信号复盘留痕'], [5, '⚡ 潜力推送与跟踪'], [6, '🧪 量化实验室 & 动态池']] as const).map(([key, label]) => <button key={key} type="button" className={`flex min-w-[145px] flex-1 items-center justify-center gap-1 rounded px-2 py-1.5 text-[11px] transition ${tab === key ? 'bg-surface font-semibold text-accent shadow-card' : 'text-ink-2 hover:text-ink'}`} onClick={() => setTab(key)}>{label}{key === 5 && (alertsLatest?.new_alerts.length ?? 0) > 0 && <span className="rounded-full bg-up px-1.5 py-0.5 text-[9px] font-bold text-white">{alertsLatest?.new_alerts.length}</span>}{key === 6 && (dynamicUniverse?.challengers.length ?? 0) > 0 && <span className="rounded-full bg-accent px-1.5 py-0.5 text-[9px] font-bold text-white">{dynamicUniverse?.challengers.length}</span>}</button>)}</div>
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <h2 className="text-[17px] font-bold">{decisionLabels[tab]}</h2>
+      <div className="num text-[11px] text-ink-2">{snapshot._meta.asof_date} · {rows.length} 只唯一标的</div>
+    </div>
+    {allowedTabs.length > 1 && (
+      <div className="mb-3 flex flex-wrap gap-1 rounded-xl border border-line bg-surface-2 p-1">
+        {allowedTabs.map(key => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={tab === key}
+            className={`flex flex-1 basis-32 items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11px] transition ${tab === key ? 'bg-surface font-semibold text-accent shadow-card' : 'text-ink-2 hover:text-ink'}`}
+            onClick={() => setTab(key)}
+          >
+            {decisionLabels[key]}
+            {key === 5 && !!alertsLatest?.new_alerts.length && <span className="num text-up">{alertsLatest.new_alerts.length}</span>}
+            {key === 6 && !!dynamicUniverse?.challengers.length && <span className="num text-accent">{dynamicUniverse.challengers.length}</span>}
+          </button>
+        ))}
+      </div>
+    )}
     {(tab === 2 || tab === 3) && (
       <div className="card mb-3 space-y-2 p-2.5">
         <div className="flex flex-wrap items-center justify-between gap-1.5 text-[10px]">
@@ -176,7 +207,7 @@ function IntelRadar({ intelLatest, catalystProposals }: { intelLatest: IntelLate
   const pending = pendingCatalystProposals(catalystProposals?.proposals ?? []);
   const announcements = intelLatest.stock_announcements;
   const intel = intelLatest.industry_intel.slice(0, 3);
-  return <section className="card space-y-3 p-3"><div><div className="text-[13px] font-semibold">📡 V3.7 算力硬核情报与公告雷达</div><div className="mt-1 text-[10px] text-ink-3">[L] 官方公告 / [O] 情报观察，二者均不混入量化打分 · {intelLatest._meta.llm_mode === 'deterministic' ? '规则降级' : 'LLM 编排'} · 更新 {intelLatest._meta.asof_date}</div></div><div className="rounded border border-line bg-surface-2 px-2 py-1.5 text-[10px] text-ink-2">{intelLatest._meta.state_note}</div>
+  return <section id="sec-review" className="section-anchor card space-y-3 p-3"><div><div className="text-[13px] font-semibold">📡 V3.7 算力硬核情报与公告雷达</div><div className="mt-1 text-[10px] text-ink-3">[L] 官方公告 / [O] 情报观察，二者均不混入量化打分 · {intelLatest._meta.llm_mode === 'deterministic' ? '规则降级' : 'LLM 编排'} · 更新 {intelLatest._meta.asof_date}</div></div><div className="rounded border border-line bg-surface-2 px-2 py-1.5 text-[10px] text-ink-2">{intelLatest._meta.state_note}</div>
     <div><div className="mb-1.5 text-[11px] font-semibold">📣 个股公告排雷清单（{announcements.length}）</div>{announcements.length ? <div className="space-y-1.5">{announcements.map((item) => <div key={item.art_code} className="flex flex-wrap items-center gap-1.5 border-t border-line pt-1.5 text-[10px]"><span className="code-font">{item.code}</span><b>{item.name}</b>{announcementBadge(item)}<span className="text-ink-3">[L] {item.notice_date}</span><a href={item.url} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate text-ink-2 hover:text-accent">{item.title}</a></div>)}</div> : <div className="text-[10px] text-ink-3">暂无公告排雷项。</div>}</div>
     <div><div className="mb-1.5 text-[11px] font-semibold">⚙️ 每日算力硬核情报（{intel.length}/3）</div>{intel.length ? <div className="grid gap-2 md:grid-cols-3">{intel.map((item) => <IntelCard key={item.id} item={item} />)}</div> : <div className="text-[10px] text-ink-3">今日暂无硬核产业情报。</div>}</div>
     <div><div className="mb-1.5 text-[11px] font-semibold">📝 待审核催化剂提议（{pending.length}）</div>{pending.length ? <div className="space-y-2">{pending.map((item) => <div key={item.id} className="rounded border border-line p-2 text-[10px]"><div className="flex flex-wrap justify-between gap-2"><b>{item.title}</b><span className="text-ink-3">{item.window} · {item.due_date}</span></div><div className="mt-1 text-ink-2">{item.rationale}</div><a href={item.url} target="_blank" rel="noreferrer" className="mt-1 inline-block text-accent hover:underline">原文：{item.source}</a></div>)}</div> : <div className="text-[10px] text-ink-3">暂无待审核提议。</div>}<div className="mt-1 text-[10px] text-amber">人工确认后执行 <code>--approve &lt;id&gt;</code> 写入正式催化剂日历。</div></div>
