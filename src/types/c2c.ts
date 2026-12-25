@@ -881,3 +881,97 @@ export interface PhysicalAiAuditData {
     subchains: PhysicalAiSubchain[];
   };
 }
+
+// EXP-09 与 EXP-08 共用行情、回测和压力窗口口径。
+export type SemiEquipStock = PhysicalAiStock;
+export interface SemiEquipEtf extends Omit<SemiEquipStock, 'subchain' | 'shrink_5_20'> {
+  role: 'primary_benchmark' | 'secondary_benchmark';
+}
+export interface SemiEquipSubchain extends PhysicalAiSubchain {
+  crowd_alert: boolean;
+}
+type EngineKey = 'overseas' | 'domestic' | 'semi_equip' | 'resource';
+export interface EngineScissorItem extends Pick<SemiEquipSubchain,
+  'asof_date' | 'regime' | 's2_s3_s4_pct' | 'avg_chg_pct' | 'crowd_pct' | 'crowd_alert'> {
+  key: EngineKey;
+  label: string;
+  ret20_pct: number | null;
+}
+
+interface PolicyEvent {
+  id: string;
+  date: string;
+  state: string;
+  direction: 'tighten';
+  title: string;
+  scope: string;
+  t0: string | null;
+  windows: Partial<Record<`window_0_${number}`, {
+    end_date: string;
+    engines: Record<EngineKey, { ret_pct: number | null; benchmark_pct: number | null; car_pct: number | null }>;
+  }>>;
+}
+interface PolicyCar {
+  benchmark: string;
+  n: number;
+  mean_car_pct: number | null;
+  t_stat: number | null;
+  df: number | null;
+  p_value: number | null;
+  q: number | null;
+  placebo_baseline_pct: number | null;
+  net_shock_pct: number | null;
+  placebo_p: number | null;
+  significant_fdr_05: boolean;
+}
+export interface PolicyEventStudy {
+  asof_date: string;
+  events: PolicyEvent[];
+  recent_events: PolicyEvent[];
+  outside_coverage: PolicyEvent[];
+  sample_warning: string;
+  placebo_sims: number;
+  seed: number;
+  window_0_5: Record<EngineKey, PolicyCar>;
+  window_0_20: Record<EngineKey, PolicyCar>;
+}
+
+export interface SemiEquipAuditData {
+  _meta: Omit<PhysicalAiAuditData['_meta'], 'experiment' | 'c2c_stocks'> & {
+    experiment: 'EXP-09';
+    recommendation: 'observation_only';
+    latest_date: string;
+    etfs: number;
+    subchains: number;
+  };
+  segments: PhysicalAiAuditData['segments'];
+  correlation_and_hedge: Omit<PhysicalAiAuditData['correlation_and_hedge'], 'stress_20d'> & {
+    stress_20d: Record<'overseas' | 'c2c_all', Omit<PhysicalAiStress, 'physical_ai_mean_pct'> & {
+      semi_equip_mean_pct: number | null;
+    }>;
+  };
+  strategy_audit: PhysicalAiAuditData['strategy_audit'];
+  policy_event_study: PolicyEventStudy;
+  engine_scissors: {
+    asof_date: string;
+    engines: EngineScissorItem[];
+    leader_key: EngineKey | null;
+    leader_label: string | null;
+    upcoming_milestones: {
+      id: string;
+      title: string;
+      base_date: string;
+      target_date_approx: string;
+      date_precision: 'approx';
+      watch_engines: EngineKey[];
+      days_remaining: number;
+    }[];
+    spread_b1_vs_a_20d: number | null;
+    spread_b_vs_a_20d: number | null;
+    spread_c_vs_a_20d: number | null;
+    crowd_method: string;
+    summary_zh: string;
+  };
+  latest_snapshot: { asof_date: string; stocks: SemiEquipStock[]; subchains: SemiEquipSubchain[]; etfs: SemiEquipEtf[] };
+  verdict: PhysicalAiAuditData['verdict'] & { recommendation: 'observation_only'; event_any_fdr_passed: boolean };
+}

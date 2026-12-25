@@ -1,14 +1,16 @@
-import { useMemo, useState } from 'react';
-import type { AlertCandidateItem, AlertHistoryItem, AlertRulesConfig, AlertsLatestData, BacktestSummary, CatalystProposalsData, DrawerPayload, DynamicUniverseData, PhysicalAiAuditData, IndustryIntelItem, IntelLatestData, LiveEquityRow, QuantLabReport, SignalEfficacyAudit, Regime, SectorRegime, SnapshotData, StockTags, StockAnnouncementItem } from '../../types/c2c';
+import { lazy, Suspense, useMemo, useState } from 'react';
+import type { AlertCandidateItem, AlertHistoryItem, AlertRulesConfig, AlertsLatestData, BacktestSummary, CatalystProposalsData, DrawerPayload, DynamicUniverseData, PhysicalAiAuditData, SemiEquipAuditData, IndustryIntelItem, IntelLatestData, LiveEquityRow, QuantLabReport, SignalEfficacyAudit, Regime, SectorRegime, SnapshotData, StockTags, StockAnnouncementItem } from '../../types/c2c';
 import type { ThemeName } from '../../hooks/useTheme';
 import { CorrelationHeatmap } from '../charts/CorrelationHeatmap';
 import { classifyRegime, REGIME_META, runScreener } from '../../utils/screener';
 import { fmtNum, fmtPct, NA, numClass } from '../../utils/format';
 import { alertGateTone, alertPoolLabel, engineLabel, resolveEntryPlan } from '../../utils/alerts';
-import { QuantDynamicTab } from './QuantDynamicTab';
+import { formatSpreadPct, isSemiEquipCrowded } from '../../utils/semiEquip';
 import { groupAnnouncementsByCode, pendingCatalystProposals } from '../../utils/intel';
 import { boardLabels, sizeSignalForAccount, type AccountProfile } from '../../utils/personalAccount';
 import { PersonalTradeLog } from './PersonalTradeLog';
+
+const QuantDynamicTab = lazy(() => import('./QuantDynamicTab').then(m => ({ default: m.QuantDynamicTab })));
 
 export type DecisionTab = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -25,6 +27,7 @@ interface Props {
   signalAudit: SignalEfficacyAudit | null;
   dynamicUniverse: DynamicUniverseData | null;
   physicalAiAudit: PhysicalAiAuditData | null;
+  semiEquipAudit?: SemiEquipAuditData | null;
   intelLatest: IntelLatestData | null;
   catalystProposals: CatalystProposalsData | null;
   theme: ThemeName;
@@ -79,7 +82,7 @@ function buildRegimes(rows: LiveEquityRow[], snapshot: SnapshotData): SectorRegi
   });
 }
 
-export function DecisionDeskSection({ tab, setTab, accountProfile, snapshot, stockTags, backtestSummary, alertsLatest, alertRules, quantLab, signalAudit, dynamicUniverse, physicalAiAudit, intelLatest, catalystProposals, theme, onOpen, onNavigate }: Props) {
+export function DecisionDeskSection({ tab, setTab, accountProfile, snapshot, stockTags, backtestSummary, alertsLatest, alertRules, quantLab, signalAudit, dynamicUniverse, physicalAiAudit, semiEquipAudit, intelLatest, catalystProposals, theme, onOpen, onNavigate }: Props) {
   const [track, setTrack] = useState<'core' | 'core_adjacent' | 'all'>('core');
   const [includeS0, setIncludeS0] = useState(false);
   const [excludeLosses, setExcludeLosses] = useState(true);
@@ -117,7 +120,7 @@ export function DecisionDeskSection({ tab, setTab, accountProfile, snapshot, sto
         </div>
       </div>
     )}
-    {tab === 1 && <StateTab rows={rows} regimes={regimes} distribution={distribution} fallback={dataFallback} onNavigate={onNavigate} />}
+    {tab === 1 && <StateTab semiEquipAudit={semiEquipAudit} rows={rows} regimes={regimes} distribution={distribution} fallback={dataFallback} onNavigate={onNavigate} />}
     {tab === 2 && <CandidateTab result={result} onOpen={onOpen} showExcluded={showExcluded} setShowExcluded={setShowExcluded} />}
     {tab === 3 && <RiskTab result={result} theme={theme} />}
     {tab === 4 && <BacktestTab summary={backtestSummary} />}
@@ -125,7 +128,7 @@ export function DecisionDeskSection({ tab, setTab, accountProfile, snapshot, sto
       <AlertsTab accountProfile={accountProfile} alerts={alertsLatest} rules={alertRules} snapshot={snapshot} onOpen={onOpen} intelLatest={intelLatest} catalystProposals={catalystProposals} />
       <PersonalTradeLog signalDate={alertsLatest?.asof_date} />
     </>}
-    {tab === 6 && <QuantDynamicTab quantLab={quantLab} signalAudit={signalAudit} dynamicUniverse={dynamicUniverse} physicalAiAudit={physicalAiAudit} />}
+    {tab === 6 && <Suspense fallback={<p>正在加载量化实验室…</p>}><QuantDynamicTab quantLab={quantLab} signalAudit={signalAudit} dynamicUniverse={dynamicUniverse} physicalAiAudit={physicalAiAudit} semiEquipAudit={semiEquipAudit} /></Suspense>}
     <p className="mt-3 border-t border-line pt-3 text-center text-[10px] leading-relaxed text-ink-3">系统输出为量化研究筛选与状态观察，不构成投资建议，仓位与止损由用户自行决策。</p>
   </section>;
 }
@@ -226,9 +229,11 @@ function InvalidatedSection({ alerts, snapshot, onOpen, announcements }: { alert
 
 function HistoryTable({ items }: { items: AlertHistoryItem[] }) { return <div><div className="mb-2 text-[12px] font-semibold">📜 近期推送与失效留痕</div><div className="overflow-x-auto rounded border border-line"><table className="w-full min-w-[680px] text-left text-[10px]"><thead className="bg-surface-2 text-ink-3"><tr><th className="px-2 py-2">日期</th><th>事件</th><th>标的</th><th>池类别</th><th>价格</th><th>说明</th></tr></thead><tbody>{[...items].sort((a, b) => b.date.localeCompare(a.date)).map((x, i) => <tr key={`${x.code}-${x.date}-${i}`} className="border-t border-line"><td className="px-2 py-2 num">{x.date}</td><td>{x.event === 'new_alert' ? '新入池' : '失效移出'}</td><td>{x.name} <span className="code-font text-ink-3">{x.code}</span></td><td>{alertPoolLabel(x.primary_pool)}</td><td className="num">{fmtNum(x.last ?? x.exit_price ?? x.entry_price, 2)}</td><td className="max-w-[360px] text-ink-2">{x.event === 'new_alert' ? (x.invalidation ?? NA) : (x.exit_reason ?? x.invalidation ?? NA)}</td></tr>)}</tbody></table></div></div>; }
 
-function StateTab({ rows, regimes, distribution, fallback, onNavigate }: { rows: LiveEquityRow[]; regimes: SectorRegime[]; distribution: ReadonlyArray<readonly [Regime, number]>; fallback: boolean; onNavigate: Props['onNavigate'] }) {
+function StateTab({ semiEquipAudit, rows, regimes, distribution, fallback, onNavigate }: { semiEquipAudit?: Props['semiEquipAudit']; rows: LiveEquityRow[]; regimes: SectorRegime[]; distribution: ReadonlyArray<readonly [Regime, number]>; fallback: boolean; onNavigate: Props['onNavigate'] }) {
   const groups = new Map<string, LiveEquityRow[]>(); rows.forEach((row) => { const key = row.sector ?? row.app ?? '未归属'; groups.set(key, [...(groups.get(key) ?? []), row]); });
-  return <div className="space-y-3">{fallback && <div className="rounded border border-dashed border-amber/60 bg-amber/5 px-3 py-2 text-[10px] text-ink-2">旧快照未含 `_derived.sector_regimes`，当前状态由快照字段实时回退计算；刷新后端快照即可获得预计算口径。</div>}<div className="card p-3"><div className="mb-2 flex flex-wrap gap-1.5">{distribution.map(([r, count]) => <span key={r} className="chip" style={{ borderColor: REGIME_META[r].color }}>{r} {count}只</span>)}</div><div className="flex h-2 overflow-hidden rounded bg-surface-2">{distribution.map(([r, count]) => <div key={r} style={{ width: `${rows.length ? count / rows.length * 100 : 0}%`, backgroundColor: REGIME_META[r].color }} title={`${r}: ${count}`} />)}</div></div><div className="grid gap-2 sm:grid-cols-2">{regimes.slice(0, 15).map((item) => <button key={`${item.layer}-${item.name}`} type="button" className="card p-3 text-left transition hover:border-accent" onClick={() => onNavigate(item.layer === 'L3' ? 'l3' : 'l2', item.name)}><div className="mb-2 flex items-center justify-between gap-2"><span className="truncate text-[12px] font-semibold">{item.layer} · {item.name}</span><span className="flex items-center gap-1">{item.crowd_pct != null && <span className={`rounded px-1.5 py-0.5 text-[9px] font-semibold num ${item.crowd_alert ? 'border border-up/60 bg-up/10 text-up' : 'bg-surface-2 text-ink-3'}`}>{item.crowd_alert ? `🔥 拥挤 ${item.crowd_pct}%` : `拥挤 ${item.crowd_pct}%`}</span>}<RegimeBadge regime={item.regime} />{item.raw_regime && item.raw_regime !== item.regime && <span className="rounded border border-amber/60 bg-amber/10 px-1 py-0.5 text-[9px] text-amber">待确认→{item.raw_regime}</span>}</span></div><MetricBar label="站上 MA20 广度" value={item.breadth_ma20_pct} /><div className="mt-2 grid grid-cols-2 gap-2 text-[10px] text-ink-3"><span>均涨跌 <b className="num text-ink-2">{fmtPct(item.avg_chg_pct, 1)}</b></span><span>均回撤 <b className="num text-ink-2">{fmtPct(item.avg_drawdown_pct, 1)}</b></span></div><div className="mt-2 text-[10px] text-ink-2">允许动作：{item.action}</div><div className="mt-1 text-[10px] text-down">失效红线：{item.invalidation ?? NA}</div></button>)}</div>{groups.size > regimes.length && <div className="text-[10px] text-ink-3">已按当前快照展示 {regimes.length} 个可识别分组。</div>}</div>;
+  return <div className="space-y-3">
+    {semiEquipAudit?.engine_scissors && <EngineStrip data={semiEquipAudit.engine_scissors} />}
+    {fallback && <div className="rounded border border-dashed border-amber/60 bg-amber/5 px-3 py-2 text-[10px] text-ink-2">旧快照未含 `_derived.sector_regimes`，当前状态由快照字段实时回退计算；刷新后端快照即可获得预计算口径。</div>}<div className="card p-3"><div className="mb-2 flex flex-wrap gap-1.5">{distribution.map(([r, count]) => <span key={r} className="chip" style={{ borderColor: REGIME_META[r].color }}>{r} {count}只</span>)}</div><div className="flex h-2 overflow-hidden rounded bg-surface-2">{distribution.map(([r, count]) => <div key={r} style={{ width: `${rows.length ? count / rows.length * 100 : 0}%`, backgroundColor: REGIME_META[r].color }} title={`${r}: ${count}`} />)}</div></div><div className="grid gap-2 sm:grid-cols-2">{regimes.slice(0, 15).map((item) => <button key={`${item.layer}-${item.name}`} type="button" className="card p-3 text-left transition hover:border-accent" onClick={() => onNavigate(item.layer === 'L3' ? 'l3' : 'l2', item.name)}><div className="mb-2 flex items-center justify-between gap-2"><span className="truncate text-[12px] font-semibold">{item.layer} · {item.name}</span><span className="flex items-center gap-1">{item.crowd_pct != null && <span className={`rounded px-1.5 py-0.5 text-[9px] font-semibold num ${item.crowd_alert ? 'border border-up/60 bg-up/10 text-up' : 'bg-surface-2 text-ink-3'}`}>{item.crowd_alert ? `🔥 拥挤 ${item.crowd_pct}%` : `拥挤 ${item.crowd_pct}%`}</span>}<RegimeBadge regime={item.regime} />{item.raw_regime && item.raw_regime !== item.regime && <span className="rounded border border-amber/60 bg-amber/10 px-1 py-0.5 text-[9px] text-amber">待确认→{item.raw_regime}</span>}</span></div><MetricBar label="站上 MA20 广度" value={item.breadth_ma20_pct} /><div className="mt-2 grid grid-cols-2 gap-2 text-[10px] text-ink-3"><span>均涨跌 <b className="num text-ink-2">{fmtPct(item.avg_chg_pct, 1)}</b></span><span>均回撤 <b className="num text-ink-2">{fmtPct(item.avg_drawdown_pct, 1)}</b></span></div><div className="mt-2 text-[10px] text-ink-2">允许动作：{item.action}</div><div className="mt-1 text-[10px] text-down">失效红线：{item.invalidation ?? NA}</div></button>)}</div>{groups.size > regimes.length && <div className="text-[10px] text-ink-3">已按当前快照展示 {regimes.length} 个可识别分组。</div>}</div>;
 }
 
 function CandidateTab({ result, onOpen, showExcluded, setShowExcluded }: { result: ReturnType<typeof runScreener>; onOpen: Props['onOpen']; showExcluded: boolean; setShowExcluded: (v: boolean) => void }) {
@@ -249,4 +254,32 @@ function BacktestTab({ summary }: { summary: BacktestSummary | null }) {
   if (!summary) return <div className="card p-6 text-center text-[11px] text-ink-3">暂无信号复盘数据，待生成 backtest_summary.json 后自动接入。</div>;
   const horizons = mode === 'all' ? summary.horizons : summary.horizons_by_mode?.[mode] ?? summary.horizons;
   return <div className="space-y-3"><div className="text-[11px] font-semibold">每日候选榜 Top10（history.jsonl）</div>{summary._meta.zero_lookahead ? <div className="rounded border border-accent/40 bg-accent/5 px-3 py-2 text-[10px] text-ink-2">零前视入账口径：历史 T+5/T+20 收益均按信号日次一交易日开盘价（<code>next_open</code>）起算，且已严格按日期去重。</div> : null}{summary.excluded_dates?.length ? <div className="rounded border border-line bg-surface-2 px-3 py-2 text-[10px] text-ink-2">已剔除不具备 3.0 量价口径的归档基线日：{summary.excluded_dates.map((x) => x.date).join('、')}</div> : null}{summary.comparability_note ? <div className="rounded border border-amber/50 bg-amber/10 px-3 py-2 text-[10px] text-amber">{summary.comparability_note}</div> : null}<div className="flex flex-wrap gap-1"><button type="button" className={`chip ${mode === 'all' ? 'border-accent text-accent' : ''}`} onClick={() => setMode('all')}>全部汇总</button><button type="button" className={`chip ${mode === 'full_4d' ? 'border-accent text-accent' : ''}`} onClick={() => setMode('full_4d')}>实盘 4 维 (full_4d)</button><button type="button" className={`chip ${mode === 'price_only_3d' ? 'border-accent text-accent' : ''}`} onClick={() => setMode('price_only_3d')}>回填 3 维 (price_only_3d)</button></div><div className="grid gap-2 md:grid-cols-3">{(['T+5', 'T+20', 'T+60'] as const).map((h) => { const s = horizons[h]; return <div key={h} className="card p-3"><div className="flex items-center justify-between"><b className="text-[13px]">{h}</b><span className="text-[10px] text-ink-3">n={s.n}</span></div><div className="mt-2 grid grid-cols-2 gap-1 text-[10px] text-ink-2"><span>组合均收益 <b className={`num ${numClass(s.avg_ret_pct)}`}>{fmtPct(s.avg_ret_pct, 2)}</b></span><span>胜率 <b className="num">{fmtPct(s.win_rate_kc50_pct, 1, false)}</b></span><span>超科创50 <b className={`num ${numClass(s.excess_kc50_pct)}`}>{fmtPct(s.excess_kc50_pct, 2)}</b></span><span>超全池 <b className={`num ${numClass(s.excess_pool_pct)}`}>{fmtPct(s.excess_pool_pct, 2)}</b></span></div>{!s.sample_sufficient && <div className="mt-2 rounded bg-amber/10 px-2 py-1 text-[10px] text-amber">样本积累中（n&lt;10），暂不下统计结论</div>}</div>; })}</div><div className="card p-3"><div className="mb-2 text-[11px] font-semibold">赛道状态跃迁</div>{summary.regime_transitions.length ? <div className="flex flex-wrap gap-2">{summary.regime_transitions.map((t) => <span key={`${t.layer}-${t.name}`} className="chip border-accent">{t.name}：{t.from} → {t.to}</span>)}</div> : <div className="text-[10px] text-ink-3">最新一期暂无赛道状态跃迁</div>}</div><div className="overflow-x-auto rounded border border-line"><table className="w-full text-left text-[10px]"><thead className="bg-surface-2 text-ink-3"><tr><th className="px-2 py-2">日期</th><th className="px-2 py-2">当日 S2/S3 赛道数</th><th className="px-2 py-2">Top 3 候选</th><th className="px-2 py-2">打分口径</th></tr></thead><tbody>{[...summary.recent_records].sort((a, b) => b.date.localeCompare(a.date)).map((r) => <tr key={r.date} className="border-t border-line"><td className="px-2 py-2 num">{r.date}</td><td className="px-2 py-2 num">{r.sector_regimes.filter((x) => x.regime === 'S2' || x.regime === 'S3').length}</td><td className="px-2 py-2">{r.top_candidates.slice(0, 3).map((c) => `${c.name}(${c.code}) ${fmtNum(c.score, 1)}`).join(' · ') || NA}</td><td className="px-2 py-2">{r.score_mode === 'price_only_3d' ? '3维无估值' : '4维实盘'}</td></tr>)}</tbody></table></div><div className="text-[10px] text-ink-3">只读存档口径：信号日志与真实快照收盘价回算，样本不足时不作统计结论。</div></div>;
+}
+
+function EngineStrip({ data }: { data: SemiEquipAuditData['engine_scissors'] }) {
+  return <section className="card space-y-1.5 p-3 text-[11px]">
+    <header className="flex flex-wrap items-center gap-2">
+      <h3 className="font-semibold">🧭 [O] 地缘双引擎剪刀差与 S.6088/MATCH 窗口</h3>
+      <span className="chip text-amber">[O] 仅观察</span>
+      <time className="text-ink-3">{data.asof_date}</time>
+      <span className="text-ink-2">{data.summary_zh}</span>
+    </header>
+    <div className="grid grid-cols-2 gap-1.5 md:grid-cols-4">
+      {data.engines.map(item => {
+        const hot = isSemiEquipCrowded(item.crowd_pct);
+        return <div key={item.key} title={item.asof_date} className="grid grid-cols-2 items-center gap-1 rounded bg-surface-2 p-2 num">
+          <b>{item.label}{item.key === 'semi_equip' && '(EXP-09)'}</b>
+          <span className="chip justify-self-end">{item.regime}</span>
+          <span className={numClass(item.ret20_pct)}>20 日 {formatSpreadPct(item.ret20_pct)}</span>
+          <span className={hot ? 'text-right font-semibold text-amber' : 'text-right text-ink-3'}>{hot && '🔥'}拥挤 {fmtPct(item.crowd_pct, 1, false)}</span>
+        </div>;
+      })}
+    </div>
+    <footer className="flex flex-wrap items-center gap-2 text-ink-3">
+      {data.upcoming_milestones.map(m => <span key={m.id} className="chip" title={m.title}>
+        {m.title.match(/RASA|MATCH/)?.[0] ?? m.title} {m.title.match(/约\d+天/)?.[0]}窗{m.days_remaining >= 0 ? '剩 ' + m.days_remaining + ' 天' : '已过'}
+      </span>)}
+      近似窗口，不自动触发催化池
+    </footer>
+  </section>;
 }

@@ -241,6 +241,44 @@ def _dynamic_panel(path: Path = STATIC_DIR / "dynamic_universe.json") -> Any:
     return _card_panel(f"**🆕 动态池雷达：新晋黑马 {len(challengers)} / 休眠 {len(demotions)}（点击展开）**", lines or [_md("—")])
 
 
+def _geopolitics_equip_panel(path: Path = STATIC_DIR / "semi_equip_audit.json") -> Any:
+    """独立观察数据异常时不影响正式收盘卡。"""
+    try:
+        audit = load_json(path)
+        scissors, snapshot = audit["engine_scissors"], audit["latest_snapshot"]
+        engines = scissors["engines"]
+        b1 = next(row for row in engines if row["key"] == "semi_equip")
+        crowd, regime = b1["crowd_pct"], b1["regime"]
+        flags = ("🔥" if crowd is not None and crowd >= 90 else "") + ("🔄" if regime in ("S2", "S3", "S4") else "")
+        title = (f"**🧭 [O] 地缘双引擎与国产设备观察：{flags}设备{regime}·拥挤{fmt_num(crowd, 1)}%"
+                 f" ｜ 20日领跑 {scissors['leader_label']}（点击展开）**")
+        returns = " · ".join(f"{row['label']} {fmt_pct(row['ret20_pct'])}" for row in engines)
+        spreads = " · ".join(f"{label} {fmt_pct(scissors[field])}"
+                             for label, field in (("芯片材料", "spread_b_vs_a_20d"),
+                                                  ("设备", "spread_b1_vs_a_20d"),
+                                                  ("小金属", "spread_c_vs_a_20d")))
+        windows = " · ".join(f"{m['title']} 剩 {m['days_remaining']} 天"
+                             for m in scissors["upcoming_milestones"] if m["days_remaining"] >= 0)
+        chains = " · ".join(f"{row['subchain']} {row['regime']} {fmt_num(row['crowd_pct'], 1)}%"
+                            for row in snapshot["subchains"])
+        funds = "\n".join(f"{row['code']} {row['name']} {fmt_num(row['last'], 3)} {fmt_pct(row['chg_pct'])} {row['regime']}"
+                          for row in snapshot["etfs"])
+        panel = _card_panel(title, [
+            _md(f"**近20日 · {scissors['asof_date']}** {returns}\n相对出海链 {spreads}\n{scissors['summary_zh']}"),
+            _md(f"**前瞻** {windows or '暂无'}\n近似窗口，不自动触发催化池"),
+            _md(f"**子链状态与拥挤度** 设备{regime} · {fmt_num(crowd, 1)}%\n{chains}"),
+            _md(f"**设备 ETF**\n{funds}"),
+            _md("<font color='grey'>[O] 仅宏观与轮动观察，不构成 V3.8-Frozen 买点信号</font>"),
+        ])
+        for block in [panel["header"]["title"], *panel["elements"][:-1]]:
+            content = block["content"]
+            if content.count("**") != 2 or any(token in content for token in ("`", "full_4d", "<font")):
+                return None
+        return panel
+    except (OSError, ValueError, TypeError, KeyError, StopIteration):
+        return None
+
+
 def _intel_panel(intel_path: Path = SIGNALS_DIR / "intel_latest.json", proposals_path: Path = SIGNALS_DIR / "catalyst_proposals.json") -> Any:
     intel = load_json(intel_path) if intel_path.exists() else {}
     proposals = load_json(proposals_path) if proposals_path.exists() else {}
@@ -417,6 +455,9 @@ def build_card(site_url: str, mode: str = "close", alerts_file: str = "public/da
         if dynamic:
             elements.append(dynamic)
         elements.append(_intel_panel(Path(intel_file), Path(proposals_file)))
+        observation = _geopolitics_equip_panel()
+        if observation:
+            elements.append(observation)
     elements.append(_card_panel("**📖 状态与评分说明（点击展开）**", [_md("S0下跌 / S1筑底 / S2萌芽 / S3主升 / S4过热；第1行胶囊=个股状态、第2行胶囊=所属赛道状态；综合分为同赛道四维评分 0-100；研究监测口径不构成投资建议。")]))
     if site_url:
         elements.append(_card_button_row(site_url, new_items))
@@ -467,6 +508,21 @@ def main() -> int:
                 assert chr(96) not in node and "full_4d" not in node
                 assert not re.search(r"<font[^>]*>(?:(?!</font>).)*<font", node, re.S)
 
+        observation = _geopolitics_equip_panel()
+        assert observation and not observation["expanded"] and len(observation["elements"]) == 5
+        check_card(observation)
+        assert all(x in str(observation) for x in ("[O]", "159516", "561980", "不构成 V3.8-Frozen 买点信号"))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "audit.json"
+            assert _geopolitics_equip_panel(path) is None
+            path.write_text("{", encoding="utf-8")
+            assert _geopolitics_equip_panel(path) is None
+            audit = load_json(STATIC_DIR / "semi_equip_audit.json")
+            b1 = next(x for x in audit["engine_scissors"]["engines"] if x["key"] == "semi_equip")
+            b1.update(regime="S2", crowd_pct=90)
+            path.write_text(json.dumps(audit), encoding="utf-8")
+            assert "🔥🔄设备S2" in str(_geopolitics_equip_panel(path))
+
         self_alerts = Path(tempfile.gettempdir()) / "c2c-selftest-alerts.json"
         sample_item = lambda index: {"name": f"测试标的{index}", "code": f"00000{index}", "sector": "光模块", "sector_regime": "S2", "primary_pool": "trend_pullback", "engine_bucket": "overseas" if index % 2 else "domestic", "suggested_weight_pct": 12.5, "tp_score": 60 - index, "score": 60 - index, "regime": "S2", "last": 12.34 + index, "chg_pct": 1.23, "trigger_reasons": ["评分 60"], "invalidation": "收盘跌破 MA20（193.16）连续2日不收回，或跌破2×ATR止损位（166.20），或退回 S0（任一触发即失效）"}
         self_alerts.write_text(json.dumps({"market_gate": {"label": "✅ 顺势活跃期"}, "pending_exits": [{"name": "待退出", "code": "000008"}], "new_alerts": [sample_item(i) for i in range(1, 5)], "crowd_blocked": [{"name": "过热股", "sector": "光模块"}], "invalidated_today": [{"name": "失效标的", "code": "000009", "ret_pct": -2.5, "exit_reason": "跌破止损"}], "tracking_watchlist": [{"name": "跟踪标的", "current_ret_pct": 0.0, "days_held": 2}]}, ensure_ascii=False), encoding="utf-8")
@@ -491,6 +547,8 @@ def main() -> int:
         assert "V3.8-Frozen 盘中预览信号" in intraday_blob
         panel = next(el for el in payload["card"]["body"]["elements"] if "四维打分观察榜" in str(el))
         assert panel["tag"] == "collapsible_panel" and not panel["expanded"] and "🛑" not in str(panel)
+        assert observation in payload["card"]["body"]["elements"]
+        assert "地缘双引擎与国产设备观察" not in intraday_blob
         for card, blob in ((payload, text_blob), (intraday_payload, intraday_blob)):
             check_card(card)
             assert "C2C" in card["card"]["header"]["title"]["content"]

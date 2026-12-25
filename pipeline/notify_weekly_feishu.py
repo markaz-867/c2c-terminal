@@ -24,6 +24,8 @@ from typing import Any, Dict, List, Optional, Tuple
 try:
     from notify_feishu import (
         _card_panel,
+        _geopolitics_equip_panel,
+        fmt_pct,
         _col,
         _color_pct,
         _columns,
@@ -37,6 +39,8 @@ try:
 except ImportError:
     from pipeline.notify_feishu import (
         _card_panel,
+        _geopolitics_equip_panel,
+        fmt_pct,
         _col,
         _color_pct,
         _columns,
@@ -302,6 +306,20 @@ def build_weekly_card(
     intel_lines.append(_md(f"<font color='grey'>情报源异常数：{len(health_errs)} · 逾期未核旧催化：{overdue_cats} 条</font>"))
     elements.append(_card_panel("**📡 公告排雷与待审催化剂体检（点击展开）**", intel_lines))
 
+    observation = _geopolitics_equip_panel(static_dir / "semi_equip_audit.json")
+    lines = observation["elements"][:-1] if observation else []
+    physical = _read_json(static_dir / "physical_ai_audit.json", {})
+    try:
+        stress = physical["correlation_and_hedge"]["stress_20d"]["overseas"]
+        lines.append(_md(f"**EXP-08 物理 AI** 出海链20日跌幅 ≥ 10% 的 {int(stress['windows'])} 个历史窗口"
+                         f" · 相对缓冲 {fmt_pct(stress['hedge_spread_pct'])}"
+                         f" · 胜率 {fmt_num(stress['positive_buffer_win_rate_pct'], 1)}%"))
+    except (KeyError, TypeError, ValueError):
+        pass
+    if lines:
+        lines.append(_md("<font color='grey'>[O] 仅宏观与轮动观察，不构成 V3.8-Frozen 买点信号</font>"))
+        elements.append(_card_panel("**🧭 [O] 地缘剪刀差与 EXP-08/09 独立观察池周结（点击展开）**", lines))
+
     # 6. 折叠面板：完整周报摘要与合规声明
     full_lines = [_md("\n".join(summary_lines[:14]))] if summary_lines else []
     full_lines.append(_md("<font color='grey'>以上复盘严格遵循 V3.8-Frozen 量化研究监测与纪律验证口径，不构成任何投资建议。</font>"))
@@ -367,6 +385,9 @@ def validate_card_2_0(payload: Dict[str, Any]) -> None:
             for x in node:
                 walk(x)
 
+        elif isinstance(node, str):
+            assert node.count("**") % 2 == 0
+
     walk(payload)
 
 
@@ -401,6 +422,12 @@ def self_test() -> int:
         card = build_weekly_card(DEFAULT_SITE_URL, rep, "33/33 PASS", True, is_test=True)
         validate_card_2_0(card)
         blob = json.dumps(card, ensure_ascii=False)
+        panel = next(x for x in card["card"]["body"]["elements"] if "独立观察池周结" in str(x))
+        assert not panel["expanded"]
+        assert all(x in str(panel) for x in ("[O]", "159516", "561980", "物理 AI", "相对缓冲", "近似窗口", "不构成"))
+        missing = build_weekly_card(DEFAULT_SITE_URL, rep, "PASS", True, static_dir=tmp)
+        validate_card_2_0(missing)
+        assert "独立观察池周结" not in str(missing)
         assert "C2C 每周策略复盘" in blob and "collapsible_panel" in blob and "打开 C2C 看板 ↗" in blob
     print("notify_weekly_feishu self-test: PASS")
     return 0

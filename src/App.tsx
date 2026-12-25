@@ -222,6 +222,7 @@ export default function App() {
             signalAudit={data.signalAudit}
             dynamicUniverse={data.dynamicUniverse}
             physicalAiAudit={data.physicalAiAudit}
+            semiEquipAudit={data.semiEquipAudit}
             intelLatest={data.intelLatest}
             catalystProposals={data.catalystProposals}
             theme={theme}

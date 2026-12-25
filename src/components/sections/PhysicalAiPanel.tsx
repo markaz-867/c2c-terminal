@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { PhysicalAiAuditData, PhysicalAiStock } from '../../types/c2c';
+import type { PhysicalAiAuditData, PhysicalAiStock, SemiEquipAuditData } from '../../types/c2c';
 import { fmtNum, fmtPct, numClass } from '../../utils/format';
 import { filterPhysicalAiStocks, isPhysicalAiCrowded } from '../../utils/physicalAi';
 
@@ -9,7 +9,9 @@ const benchmarks = [
 const periods = [['full', '全周期'], ['out_of_train', '训练外'], ['oos', 'OOS']] as const;
 const tableStyle = 'w-full whitespace-nowrap text-right num [&_th]:px-2 [&_td]:px-2 [&_tr]:h-7 [&_tbody_tr]:border-t [&_tbody_tr]:border-line';
 
-function HedgeCard({ hedge }: { hedge: PhysicalAiAuditData['correlation_and_hedge'] }) {
+type ObservationAudit = PhysicalAiAuditData | SemiEquipAuditData;
+
+export function HedgeCard({ hedge, showBeta }: { showBeta?: boolean; hedge: ObservationAudit['correlation_and_hedge'] }) {
   return <article className="card min-w-0 space-y-2 p-3">
     <h4 className="font-semibold">相关性与压力对冲（出海链 &amp; C2C 全池）</h4>
     <div className="grid grid-cols-2 gap-1 sm:grid-cols-4">
@@ -32,11 +34,11 @@ function HedgeCard({ hedge }: { hedge: PhysicalAiAuditData['correlation_and_hedg
         })}</tbody>
       </table>
     </div>
-    <p className="text-ink-3">压力窗口可重叠。相对缓冲为观察池与基准的平均收益差，观察池仍可能下跌。</p>
+    <p className="text-ink-3">{showBeta && <>对 C2C 全池 Beta {fmtNum(hedge.beta_vs_c2c_all, 3)} · </>}压力窗口可重叠。相对缓冲为观察池与基准的平均收益差，观察池仍可能下跌。</p>
   </article>;
 }
 
-function StrategyCard({ audit }: { audit: PhysicalAiAuditData }) {
+export function StrategyCard({ audit }: { audit: ObservationAudit }) {
   const { strategy_audit: strategy, verdict } = audit;
   return <article className="card min-w-0 space-y-2 p-3">
     <h4 className="font-semibold">V3.8-Frozen 策略跨池迁移{verdict.u5_passed ? '复核' : '证伪'}（U5 {strategy.sims.toLocaleString('en-US')} 次对照）</h4>
@@ -59,11 +61,13 @@ function StrategyCard({ audit }: { audit: PhysicalAiAuditData }) {
       </table>
     </div>
     <p className="text-ink-3">训练外含验证期与 OOS。随机对照仅计区间内完整交易，分位不代表显著性。</p>
-    {!verdict.u5_passed && <p className="text-amber">本次回测显示，算力回踩模型不适用于高波动机器人主题，故严格隔离，不自动发信号。</p>}
+    {!verdict.u5_passed && <p className="text-amber">{audit._meta.experiment === 'EXP-09'
+      ? 'U5 未通过。高 Beta 板块驱动而非选股 Alpha，严禁自动发信号，右侧趋势确认时设备 ETF 性价比更高。'
+      : '本次回测显示，算力回踩模型不适用于高波动机器人主题，故严格隔离，不自动发信号。'}</p>}
   </article>;
 }
 
-function StockTable({ stocks }: { stocks: readonly PhysicalAiStock[] }) {
+export function StockTable({ stocks }: { stocks: readonly PhysicalAiStock[] }) {
   return <div className="max-h-72 overflow-auto rounded border border-line">
     <table className={tableStyle}>
       <thead className="sticky top-0 bg-surface-2 text-ink-3"><tr>
