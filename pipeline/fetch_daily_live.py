@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """C2C 传导台 2.0 · 日更行情抓取与历史真实日 K 回填（零第三方依赖 + 零错配校验）。
 
-数据源（全量同源 · 前复权口径）：
+数据源：
   - 历史日 K：腾讯前复权日 K（web.ifzq.gtimg.cn qfqday / 指数用 day），消除 ETF 份额拆分与个股送转失真，
     用于 52 周 / 3 年 / 60 日 / YTD 窗口及历史收盘回填；按交易日精准截断（盘中 < target_date，收盘 <= target_date）。
+  - 股指期货：东财中金所日 K 和实时行情，新浪备选，独立于主表。
   - 实时行情：腾讯 qt.gtimg.cn，用于现价 / 昨收 / PE(TTM) / PB / 市值。
 
 红线：
@@ -13,6 +14,7 @@
 
 用法：
   python3 pipeline/fetch_daily_live.py --self-test
+  python3 pipeline/fetch_daily_live.py --refresh-futures-date 2026-12-24 --dry-run
   python3 pipeline/fetch_daily_live.py --dry-run
   python3 pipeline/fetch_daily_live.py --backfill-since 2026-12-02
 """
@@ -41,6 +43,20 @@ EASTMONEY_QFQ_KLINE = (
     "https://push2his.eastmoney.com/api/qt/stock/kline/get?secid={secid}"
     "&klt=101&fqt=1&end=20500101&lmt=800"
 )
+FUTURES_SPEC = [("IC0", "IC主力连续", "220.ICM"), ("IM0", "IM主力连续", "220.IMM")]
+FUTURES_KLINE = (
+    "https://push2his.eastmoney.com/api/qt/stock/kline/get?secid={secid}"
+    "&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56,f57&klt=101&fqt=0&lmt=800&end=20500101"
+)
+FUTURES_QUOTE = (
+    "https://push2.eastmoney.com/api/qt/stock/get?secid={secid}"
+    "&fields=f43,f44,f45,f46,f47,f48,f57,f58,f60,f170,f86"
+)
+SINA_FUTURES_KLINE = (
+    "https://stock2.finance.sina.com.cn/futures/api/jsonp.php/var%20_{code}=/"
+    "InnerFuturesNewService.getDailyKLine?symbol={code}"
+)
+SINA_FUTURES_QUOTE = "https://hq.sinajs.cn/list=nf_IC0,nf_IM0"
 TENCENT_QUOTE = "https://qt.gtimg.cn/q={codes}"
 KLINE_SRC_LABEL = "腾讯前复权日K"
 EASTMONEY_KLINE_SRC_LABEL = "东方财富前复权日K"
@@ -73,10 +89,13 @@ def log(msg: str) -> None:
 
 def http_get_bytes(url: str, timeout: int = 20, retries: int = 3) -> bytes:
     last_err: Optional[Exception] = None
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     for attempt in range(retries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            if "sina" in url:
+                req.add_header("Referer", "https://finance.sina.com.cn/")
+            with opener.open(req, timeout=timeout) as resp:
                 payload = resp.read()
             time.sleep(0.15)
             return payload
@@ -274,6 +293,8 @@ def confirm_regime(raw_series: List[str]) -> Tuple[str, str, bool]:
 
 
 def estimate_amount_yi(bar: Dict[str, Any], code: str = "") -> Optional[float]:
+    if code in ("IC0", "IM0"):
+        return None  # 期货不可套用股票手数估算成交额
     close = finite(bar.get("close"))
     volume_raw = finite(bar.get("volume_hand"))
     if close is None or volume_raw is None:
@@ -346,6 +367,58 @@ def parse_eastmoney_kline_payload(raw: bytes) -> List[Dict[str, Any]]:
             out.append(bar)
         except (IndexError, TypeError, ValueError):
             continue
+    return out
+
+
+def parse_eastmoney_futures_kline(payload: bytes) -> List[Dict[str, Any]]:
+    return [dict(bar, source="东财中金所日K") for bar in parse_eastmoney_kline_payload(payload)]
+
+
+def parse_sina_futures_kline(payload: bytes) -> List[Dict[str, Any]]:
+    text = payload.decode("gbk", errors="replace")
+    rows = json.loads(text[text.index("["):text.rindex("]") + 1])
+    return [
+        {"day": r["d"], "open": float(r["o"]), "close": float(r["c"]),
+         "high": float(r["h"]), "low": float(r["l"]), "volume_hand": finite(r.get("v")),
+         "amount_yi": None, "source": "新浪中金所日K"}
+        for r in rows
+    ]
+
+
+def valid_futures_prices(row: Dict[str, Any]) -> bool:
+    low, high, opening, last = (finite(row.get(k)) or 0 for k in ("low", "high", "open", "last"))
+    return 0 < low <= opening <= high and low <= last <= high
+
+
+def parse_eastmoney_futures_quote(payload: bytes) -> Optional[Dict[str, Any]]:
+    data = json.loads(payload).get("data") or {}
+
+    def scaled(key: str, scale: float = 10.0) -> Optional[float]:
+        value = finite(data.get(key))
+        return value / scale if value is not None else None
+
+    quote = {"last": scaled("f43"), "high": scaled("f44"), "low": scaled("f45"),
+             "open": scaled("f46"), "prev_close": scaled("f60"), "chg_pct": scaled("f170", 100),
+             "amount_yi": scaled("f48", 1e8), "volume_hand": finite(data.get("f47")),
+             "code": data.get("f57")}
+    if data.get("f86"):
+        timestamp = dt.datetime.fromtimestamp(int(data["f86"]), dt.timezone(dt.timedelta(hours=8)))
+        quote["date"] = timestamp.date().isoformat()
+    return quote if valid_futures_prices(quote) else None
+
+
+def parse_sina_futures_quotes(payload: bytes) -> Dict[str, Dict[str, Any]]:
+    out = {}
+    for code, line in re.findall(r'hq_str_nf_(IC0|IM0)\s*=\s*"([^"]*)"', payload.decode("gbk", errors="replace")):
+        parts = line.split(",")
+        if len(parts) < 37:
+            continue
+        # 索引 5 金额单位以及 13/14 列结算价口径不确定，昨收统一由日 K 提供。
+        quote = {"open": finite(parts[0]), "high": finite(parts[1]), "low": finite(parts[2]),
+                 "last": finite(parts[3]), "volume_hand": finite(parts[4]),
+                 "amount_yi": None, "date": parts[36].strip()}
+        if valid_futures_prices(quote):
+            out[code] = quote
     return out
 
 
@@ -668,6 +741,101 @@ def compute_fields(
     }
 
 
+FuturesHistory = Dict[str, List[Dict[str, Any]]]
+
+
+def futures_history(code: str, secid: str, target_date: str, intraday: bool,
+                    cache: FuturesHistory) -> List[Dict[str, Any]]:
+    for url, parse in (
+        (FUTURES_KLINE.format(secid=secid), parse_eastmoney_futures_kline),
+        (SINA_FUTURES_KLINE.format(code=code), parse_sina_futures_kline),
+    ):
+        try:
+            # 同批历史回填只请求一次，各日单独截断，不向缓存追加盘中 bar。
+            if url not in cache:
+                cache[url] = []
+                cache[url] = parse(http_get_bytes(url, timeout=6, retries=1))
+            bars = sorted((b for b in cache[url]
+                           if b["day"] < target_date or (not intraday and b["day"] == target_date)),
+                          key=lambda b: b["day"])
+            if not bars or (not intraday and (len(bars) < 2 or bars[-1]["day"] != target_date)):
+                raise ValueError("缺目标日或昨收")
+            for i, bar in enumerate(bars):
+                if (dt.date.fromisoformat(bar["day"]).isoformat() != bar["day"]
+                        or (i and bars[i-1]["day"] == bar["day"])
+                        or not valid_futures_prices(dict(bar, last=bar["close"]))):
+                    raise ValueError(f"无效日K {bar['day']}")
+            return bars
+        except Exception as exc:
+            log(f"[WARN] {code} {parse.__name__}: {exc}")
+    raise ValueError("双源均无有效日K")
+
+
+def fetch_futures_rows(target_date: str, is_intraday: bool, *,
+                       history: Optional[FuturesHistory] = None) -> List[Dict[str, Any]]:
+    if history is None:
+        history = {}
+    rows = []
+    sina_quotes = None
+    for code, name, secid in FUTURES_SPEC:
+        try:
+            bars = futures_history(code, secid, target_date, is_intraday, history)
+            if is_intraday:
+                try:
+                    raw = http_get_bytes(FUTURES_QUOTE.format(secid=secid), timeout=6, retries=1)
+                    quote = parse_eastmoney_futures_quote(raw)
+                    if not quote or quote.get("date", target_date) != target_date:
+                        raise ValueError("实时行情为空或日期不符")
+                    if quote.get("code") and quote["code"] not in (secid.split(".")[1], code):
+                        raise ValueError("合约代码不符")
+                except Exception as exc:
+                    log(f"[WARN] {code} 东财实时行情: {exc}，尝试新浪")
+                    if sina_quotes is None:
+                        sina_quotes = parse_sina_futures_quotes(http_get_bytes(SINA_FUTURES_QUOTE, timeout=6, retries=1))
+                    quote = sina_quotes.get(code)
+                    if not quote or quote["date"] != target_date:
+                        raise ValueError("新浪实时行情为空或日期不符")
+                # 用盘中行情构造唯一的当日 bar，均线、极值和火花线均截至该时点。
+                bars.append({**quote, "day": target_date, "close": quote["last"]})
+            today = bars[-1]
+            fields = compute_fields(bars, {**today, "last": today["close"], "prev_close": bars[-2]["close"]},
+                                    int(target_date[:4]), "future", code=code)
+            rows.append({**fields, "code": code, "name": name, "date": target_date,
+                         "high": today["high"], "low": today["low"], "limit_up_60d": None,
+                         "kline_src": bars[-2]["source"], "asof_note": ""})
+        except Exception as exc:
+            log(f"[WARN] {code} 股指期货刷新失败，跳过期货组: {exc}")
+            return []
+    errors = validate_futures(rows, target_date)
+    if errors:
+        log(f"[WARN] 跳过期货组: {errors}")
+        return []
+    return rows
+
+
+def validate_futures(rows: Any, day: str) -> List[str]:
+    if (not isinstance(rows, list) or len(rows) != 2 or not all(isinstance(r, dict) for r in rows)
+            or sorted(str(r.get("code")) for r in rows) != ["IC0", "IM0"]):
+        return ["期货组须包含 IC0 / IM0 各一条"]
+    errors = []
+    for row in rows:
+        code = row["code"]
+        prices = [row.get(k) for k in ("hi3y", "hi52", "last", "lo52", "lo3y", "prev_close")]
+        if row.get("date") != day or not all(type(v) in (int, float) and math.isfinite(v) and v > 0 for v in prices):
+            errors.append(f"{code} 日期或价格无效")
+            continue
+        hi3, hi, last, lo, lo3, prev = prices
+        if not hi3 >= hi >= last >= lo >= lo3:
+            errors.append(f"{code} 区间异常")
+        expected = {"chg_pct": pct(last, prev), "dd_hi52_pct": pct(last, hi), "up_lo52_pct": pct(last, lo),
+                    "ytd_pct": pct(last, finite(row.get("ytd_base"))), "d60_pct": pct(last, finite(row.get("d60_base"))),
+                    "w3_pos_pct": round((last - lo3) / (hi3 - lo3) * 100, 1) if hi3 > lo3 else None}
+        for key, value in expected.items():
+            if row.get(key) != value:
+                errors.append(f"{code} {key} 重算不符")
+    return errors
+
+
 def build_sources_meta(source_counts: Dict[str, int]) -> List[str]:
     return [
         f"历史日 K：腾讯/东财双源前复权（QFQ），本轮源计数 {json.dumps(source_counts, ensure_ascii=False)}，严禁不复权混源",
@@ -821,6 +989,8 @@ def validate(
 ) -> List[str]:
     errors: List[str] = []
     meta = fresh.get("_meta", {})
+    if "futures" in fresh:
+        errors.extend(validate_futures(fresh["futures"], meta.get("asof_date", "")))
     if str(meta.get("asof_date", "")) > "2026-12-01":
         def scan(value: Any, path: str = "_meta") -> None:
             if isinstance(value, dict):
@@ -934,6 +1104,7 @@ def build_historical_snapshot(
 ) -> Optional[Dict[str, Any]]:
     """基于前复权历史日 K 构建指定历史交易日收盘快照（估值字段严格留空 None）。"""
     snap = copy.deepcopy(prev_template)
+    snap.pop("futures", None)
     year = int(day_str[:4])
     for bucket_kind, row in snapshot_rows_tagged(snap):
         sym = exchange_prefix(row["code"], is_index=(bucket_kind == "index"))
@@ -1107,6 +1278,70 @@ def self_test() -> int:
     clean_old["_meta"]["sources"] = build_sources_meta({"腾讯/东财": 1})
     check("洁净归档全树日期与元数据通过校验", not validate(clean_old, clean_old, set(), allow_missing_quote_name=True))
 
+    print("=== 离线自测：股指期货双源与时点 ===")
+    from unittest.mock import patch
+
+    day = "2026-12-24"
+    start = dt.date.fromisoformat(day) - dt.timedelta(days=365)
+    daily = []
+    lines = []
+    for i in range(367):
+        date = (start + dt.timedelta(days=i)).isoformat()
+        price = 1000 + i if i <= 365 else 9000
+        daily.append(dict(d=date, o=price-1, c=price, h=price+2, l=price-2, v=30))
+        lines.append(f"{date},{price-1},{price},{price+2},{price-2},30,350000000")
+    em_k = json.dumps({"data": {"klines": lines}}).encode()
+    sina_k = ("var _IC0=(" + json.dumps(daily[::-1]) + ");").encode()
+    em_q = json.dumps({"data": dict(f43=13700, f44=13800, f45=13500, f46=13600,
+                                    f47=30, f48=250000000, f60=13000, f170=123)}).encode()
+    parts = ["1360", "1380", "1350", "1370", "30", "999"] + [""] * 30 + [day, "主力"]
+    parts[13:15] = ["1300", "1310"]
+    sina_q = "".join(f'var hq_str_nf_{c}="{",".join(parts)}";' for c, _, _ in FUTURES_SPEC).encode("gbk")
+    q = parse_eastmoney_futures_quote(em_q)
+    check("东财期货报价倍率", q is not None and [q[k] for k in ("last", "high", "low", "open", "prev_close", "chg_pct", "amount_yi")]
+          == [1370, 1380, 1350, 1360, 1300, 1.23, 2.5])
+    check("新浪 GBK 双合约解析", set(parse_sina_futures_quotes(sina_q)) == {"IC0", "IM0"})
+
+    def fixture(url: str, **kwargs: Any) -> bytes:
+        if "eastmoney" in url:
+            return em_k if "kline" in url else em_q
+        return sina_q if url == SINA_FUTURES_QUOTE else sina_k
+
+    def fallback(url: str, **kwargs: Any) -> bytes:
+        return b'{"data":null}' if "eastmoney" in url else fixture(url)
+
+    for source, reader in (("东财", fixture), ("新浪", fallback)):
+        with patch(__name__ + ".http_get_bytes", side_effect=reader), patch(__name__ + ".log"):
+            history: FuturesHistory = {}
+            live = fetch_futures_rows(day, True, history=history)
+            closed = fetch_futures_rows(day, False, history=history)
+            prior = fetch_futures_rows("2026-12-23", False, history=history)
+            check(source + "历史批量回填无串日", len(prior) == 2 and prior[0]["last"] == 1364)
+        check(source + "双合约日K与实时", len(closed) == len(live) == 2
+              and all(r["kline_src"].startswith(source) for r in closed + live))
+        for r in closed:
+            check(r["code"] + " 收盘 PIT 与区间", (r["last"], r["prev_close"], r["hi52"], r["lo52"], r["hi3y"], r["lo3y"])
+                  == (1365, 1364, 1367, 1114, 1367, 998))
+            check(r["code"] + " 涨跌、YTD、60日及分位", r["chg_pct"] == pct(1365, 1364)
+                  and r["ytd_pct"] == pct(1365, 1007) and r["d60_pct"] == pct(1365, 1305)
+                  and r["w3_pos_pct"] == round(367 / 369 * 100, 1))
+            check(r["code"] + " 成交额口径", r["amount_yi"] == r["avg_amount_20d_yi"] == (3.5 if source == "东财" else None))
+        for r in live:
+            check(r["code"] + " 盘中覆盖当日日K、昨收与走势", r["bars"] == 366 and r["hi52"] == 1380
+                  and r["prev_close"] == 1364 and r["chg_pct"] == pct(1370, 1364)
+                  and len(r["ret20_series"]) == 20 and r["ret20_series"][-1] == round(1370/1364-1, 4))
+    with patch(__name__ + ".http_get_bytes", side_effect=OSError), patch(__name__ + ".log"):
+        check("双源均失败时跳过期货", fetch_futures_rows(day, False) == [])
+    sample = load_json(SNAPSHOT_DIR / f"{day}.json")
+    enriched = {**sample, "futures": closed}
+    tagged = snapshot_rows_tagged(enriched)
+    check("期货校验与主表守恒", not validate(sample, enriched, set()) and len(tagged) == 198
+          and len({exchange_prefix(r["code"], kind == "index") for kind, r in tagged}) == 157)
+    if closed:
+        for key, bad in (("code", "IM0"), ("date", "2026-12-25"), ("last", 0), ("hi3y", 1), ("chg_pct", 42)):
+            broken = {**sample, "futures": [{**closed[0], key: bad}, closed[1]]}
+            check("拦截异常期货 " + key, bool(validate(sample, broken, set())))
+
     print("=== 离线自测：universe 结构与数量 ===")
     ref = load_json(REF_BOARDS)
     codes = {code for code, _ in iter_universe_codes(ref)}
@@ -1124,11 +1359,40 @@ def self_test() -> int:
     return 0
 
 
+def refresh_futures_date(day: str, dry_run: bool) -> int:
+    path = SNAPSHOT_DIR / f"{day}.json"
+    if (not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) or day == "2026-12-01"
+            or path.is_symlink() or not path.is_file()):
+        log("[FAIL] 仅可补刷已存在的非冻结日期快照")
+        return 2
+    old = load_json(path)
+    meta = old["_meta"]
+    if meta["asof_date"] != day or meta.get("is_intraday") or len(snapshot_rows_tagged(old)) != 198:
+        log("[FAIL] 仅支持日期一致、主表完整的收盘快照，无法还原历史盘中时点")
+        return 2
+    rows = fetch_futures_rows(day, False)
+    if len(rows) != 2:
+        return 2
+    fresh = {**old, "futures": rows}
+    codes = {code for code, _ in iter_universe_codes(load_json(REF_BOARDS))}
+    errors = validate(old, fresh, codes, allow_missing_quote_name=meta.get("quote_ts") == 0)
+    if errors:
+        log(f"[FAIL] 补刷校验失败: {errors[:3]}")
+        return 2
+    if not dry_run:
+        tmp = path.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(fresh, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        tmp.replace(path)
+    log(f"[PASS] {day} 期货校验通过，" + ("未写盘" if dry_run else "已写盘"))
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="C2C 日更行情抓取与历史日 K 回填（腾讯/东财双源前复权日 K + 腾讯实时行情）")
+    parser.add_argument("--refresh-futures-date", metavar="YYYY-MM-DD", help="仅补刷指定已有收盘快照的 IC0 / IM0")
     parser.add_argument("--out", default="", help="输出快照路径；默认 public/data/snapshots/<date>.json")
     parser.add_argument("--date", default="", help="目标交易日 YYYY-MM-DD；默认按腾讯行情时间戳自动判定")
-    parser.add_argument("--backfill-since", default="", help="用同批新浪日K回填 >= 该日期且 < 今日的历史收盘快照（如 2026-12-02）")
+    parser.add_argument("--backfill-since", default="", help="用同批日K回填 >= 该日期且 < 今日的历史收盘快照（如 2026-12-02）")
     parser.add_argument("--force", action="store_true", help="强制覆盖已有同日快照")
     parser.add_argument("--dry-run", action="store_true", help="抓取并校验但不写文件")
     parser.add_argument("--self-test", action="store_true", help="本地离线自测（不联网、不写文件）")
@@ -1136,6 +1400,8 @@ def main() -> int:
 
     if args.self_test:
         return self_test()
+    if args.refresh_futures_date is not None:
+        return refresh_futures_date(args.refresh_futures_date, args.dry_run)
 
     index = load_json(SNAPSHOT_DIR / "index.json")
     latest = index.get("latest", "")
@@ -1181,6 +1447,7 @@ def main() -> int:
 
     # 1) 构建今日实时快照（就地更新 fresh 全部 198 行，绝不漏跨赛道重复行）
     fresh = copy.deepcopy(prev)
+    fresh.pop("futures", None)
     year = int(target_date[:4])
     hhmm = sh_ts[8:12] if len(sh_ts) >= 12 else "1500"
     sec = sh_ts[12:14] if len(sh_ts) >= 14 else "00"
@@ -1205,6 +1472,10 @@ def main() -> int:
         row["date"] = target_date
         row["kline_src"] = (bars[-1].get("source") if bars else KLINE_SRC_LABEL)
 
+    futures_history_cache: FuturesHistory = {}
+    futures = fetch_futures_rows(target_date, is_intraday, history=futures_history_cache)
+    if len(futures) == 2:
+        fresh["futures"] = futures
     sync_derived_subarrays(fresh)
     previous_sector = (prev.get("_derived", {}) or {}).get("sector_regimes")
     sync_sector_regimes(fresh, previous_sector, klines_by_sym=klines_by_sym, cutoff_date=target_date)
@@ -1257,6 +1528,8 @@ def main() -> int:
         prev_hist_sector: Optional[List[Dict[str, Any]]] = None
         for day_str in sh_days:
             out_day = SNAPSHOT_DIR / f"{day_str}.json"
+            if day_str == "2026-12-01":
+                continue
             if out_day.exists() and not args.force:
                 existing = load_json(out_day)
                 prev_hist_sector = (existing.get("_derived", {}) or {}).get("sector_regimes")
@@ -1265,6 +1538,9 @@ def main() -> int:
             if not hist_snap:
                 log(f"[WARN] {day_str} 历史日 K 不足，跳过")
                 continue
+            historical_futures = fetch_futures_rows(day_str, False, history=futures_history_cache)
+            if len(historical_futures) == 2:
+                hist_snap["futures"] = historical_futures
             h_errs = validate(prev, hist_snap, codes_from_ref, allow_missing_quote_name=True)
             if h_errs:
                 log(f"[WARN] {day_str} 回填校验有告警，跳过: {h_errs[:3]}")
@@ -1285,6 +1561,9 @@ def main() -> int:
         log(f"已写出历史收盘快照：{p.name}")
 
     out = Path(args.out) if args.out else SNAPSHOT_DIR / f"{target_date}.json"
+    if out.resolve() == (SNAPSHOT_DIR / "2026-12-01.json").resolve():
+        log("[FAIL] 禁止覆盖冻结快照")
+        return 2
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(fresh, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     log(f"已写出最新快照：{out.name}")

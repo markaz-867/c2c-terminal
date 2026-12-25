@@ -18,7 +18,8 @@ import { L1CapexSection } from './components/sections/L1CapexSection';
 import { L2BoardsSection } from './components/sections/L2BoardsSection';
 import { L3AppsSection } from './components/sections/L3AppsSection';
 import { MacroTrendSection } from './components/sections/MacroTrendSection';
-import { OverviewSection } from './components/sections/OverviewSection';
+import { allRows } from './utils/diff';
+import { OverviewSection, upstreamFutures } from './components/sections/OverviewSection';
 import { ActionDeskWorkspace } from './components/sections/ActionDeskWorkspace';
 import { loadAccountProfile, saveAccountProfile } from './utils/personalAccount';
 import { DecisionDeskSection, type DecisionTab } from './components/sections/DecisionDeskSection';
@@ -31,19 +32,7 @@ import {
   syncUrlState,
   urlToCompare,
 } from './hooks/useUrlState';
-import type { DrawerPayload, LiveEquityRow, SearchResult, SearchPreset, WorkspaceId } from './types/c2c';
-
-function allRows(snapshotRows: {
-  indices: LiveEquityRow[]; etf_proxy: LiveEquityRow[]; etfs: LiveEquityRow[]; stocks: LiveEquityRow[];
-  l3: { stocks: LiveEquityRow[]; etfs: LiveEquityRow[] };
-  metal: { stocks: LiveEquityRow[]; etfs: LiveEquityRow[] };
-} | null): LiveEquityRow[] {
-  if (!snapshotRows) return [];
-  return [
-    ...snapshotRows.indices, ...snapshotRows.etf_proxy, ...snapshotRows.etfs, ...snapshotRows.stocks,
-    ...snapshotRows.l3.stocks, ...snapshotRows.l3.etfs, ...snapshotRows.metal.stocks, ...snapshotRows.metal.etfs,
-  ];
-}
+import type { DrawerPayload, SearchResult, SearchPreset, WorkspaceId } from './types/c2c';
 
 export default function App() {
   const [accountProfile, setAccountProfile] = useState(loadAccountProfile);
@@ -181,7 +170,9 @@ export default function App() {
     drawer?.kind === 'equity'
       ? {
           ...drawer,
-          row: allRows(activeSnapshot).find((r) => r.code === drawer.row.code) ?? drawer.row,
+          row: allRows(activeSnapshot).find((r) => r.code === drawer.row.code)
+            ?? upstreamFutures(data.annual).find((r) => r.code === drawer.row.code)
+            ?? drawer.row,
         }
       : drawer;
 

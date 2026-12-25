@@ -1,5 +1,20 @@
-import type { CompareMode, LiveEquityRow } from '../types/c2c';
+import type { CompareMode, LiveEquityRow, SnapshotData } from '../types/c2c';
 import { isNum } from './format';
+
+export function allRows(s: SnapshotData | null): LiveEquityRow[] {
+  if (!s) return [];
+  return [
+    ...s.indices,
+    ...s.etf_proxy,
+    ...(s.futures ?? []),
+    ...s.etfs,
+    ...s.stocks,
+    ...s.l3.stocks,
+    ...s.l3.etfs,
+    ...s.metal.stocks,
+    ...s.metal.etfs,
+  ];
+}
 
 export interface RowDiff {
   code: string;

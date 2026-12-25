@@ -8,7 +8,6 @@ import type {
   EventStudyCarData,
   LedgerVerified,
   L2VisualsData,
-  LiveEquityRow,
   MetaContract,
   SnapshotData,
   SnapshotIndex,
@@ -26,7 +25,7 @@ import type {
   IntelLatestData,
   CatalystProposalsData,
 } from '../types/c2c';
-import { computeDiff, type DiffResult } from '../utils/diff';
+import { allRows, computeDiff, type DiffResult } from '../utils/diff';
 
 const DATA_BASE = `${import.meta.env.BASE_URL}data`;
 
@@ -84,20 +83,6 @@ export interface SnapshotDataState {
   baseSnapshot: SnapshotData | null;
   diff: DiffResult;
   reload: () => void;
-}
-
-function allRows(s: SnapshotData | null): LiveEquityRow[] {
-  if (!s) return [];
-  return [
-    ...s.indices,
-    ...s.etf_proxy,
-    ...s.etfs,
-    ...s.stocks,
-    ...s.l3.stocks,
-    ...s.l3.etfs,
-    ...s.metal.stocks,
-    ...s.metal.etfs,
-  ];
 }
 
 /** 一次性加载 public/data/ 下全部真实 JSON，并管理时光机选中态与 Diff */

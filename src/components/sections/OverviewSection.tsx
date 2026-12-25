@@ -32,49 +32,58 @@ interface SubTable {
   rows: LiveEquityRow[];
 }
 
+export function upstreamFutures(annual: UpstreamAnnual | null): LiveEquityRow[] {
+  const blank = {
+    prev_close: null, chg_pct: null, ytd_pct: null, d60_pct: null,
+    hi52: null, lo52: null, dd_hi52_pct: null, up_lo52_pct: null,
+    hi3y: null, lo3y: null, w3_pos_pct: null, pe_ttm: null, pb: null,
+    cap_yi: null, float_cap_yi: null,
+  };
+  return ['IC主力连续', 'IM主力连续'].flatMap((key) => {
+    const live = annual?.live[key];
+    if (!live) return [];
+    return [{
+      ...blank,
+      code: annual?.indices[key]?.code ?? key,
+      name: key,
+      date: live.last_date,
+      last: live.last_close,
+      kline_src: '上游收盘层（未刷新）',
+      asof_note: `上游 ${live.last_date}（未刷新）`,
+    }];
+  });
+}
+
+export function broadTable(s: SnapshotData | null, annual: UpstreamAnnual | null, intradayNote: string): SubTable {
+  const liveFutures = s?.futures ?? [];
+  const hasLiveFutures = liveFutures.length > 0;
+  const rows = [...(s?.indices ?? []), ...(s?.etf_proxy ?? []), ...(hasLiveFutures ? liveFutures : upstreamFutures(annual))];
+  const prefix = `${intradayNote}${s?._meta.window_caliber ?? ''}｜实时 ${s?.indices.length ?? 0} 指数 + ${s?.etf_proxy.length ?? 0} ETF 代理`;
+  const stamp = `（${s?._meta.asof_date?.slice(5) ?? '—'} [L]）`;
+  return {
+    key: 'broad',
+    id: 'tbl-broad',
+    label: `② 宽基+代理 (${rows.length})`,
+    title: `② 宽基指数 + ETF 代理（${rows.length} 行）`,
+    note: hasLiveFutures
+      ? `${prefix} + ${liveFutures.length} 股指期货主连${stamp}，全部已同步刷新。`
+      : `${prefix}${stamp}；IC / IM 为上游 2026-11-30 收盘层（未刷新），实时列显示 —，两组时点不调和。`,
+    rows,
+  };
+}
+
 export function OverviewSection({ snapshot, indexItem, annual, diff, theme, onOpen }: Props) {
   const [tab, setTab] = useState<'tables' | 'drawdown' | 'radar'>('tables');
   const [sub, setSub] = useState<SubKey>('l2stock');
   const [expandAll, setExpandAll] = useState(false);
   const s = snapshot;
 
-  /** IC / IM 为上游 2026-11-30 收盘层，未随 12-01 刷新；实时列必须留空 */
-  const upstreamRows = useMemo<LiveEquityRow[]>(() => {
-    const blank = {
-      prev_close: null, chg_pct: null, ytd_pct: null, d60_pct: null,
-      hi52: null, lo52: null, dd_hi52_pct: null, up_lo52_pct: null,
-      hi3y: null, lo3y: null, w3_pos_pct: null, pe_ttm: null, pb: null,
-      cap_yi: null, float_cap_yi: null,
-    };
-    return ['IC主力连续', 'IM主力连续'].flatMap((key) => {
-      const live = annual?.live[key];
-      if (!live) return [];
-      return [{
-        ...blank,
-        code: annual?.indices[key]?.code ?? key,
-        name: key,
-        date: live.last_date,
-        last: live.last_close,
-        kline_src: '上游收盘层（未刷新）',
-        asof_note: `上游 ${live.last_date}（未刷新）`,
-      }];
-    });
-  }, [annual]);
-
-  const windowNote = s?._meta.window_caliber ?? '';
   const intradayNote = indexItem?.is_intraday
     ? `${indexItem.date} 现价为盘中快照，非全日收盘；`
     : '';
 
   const subTables = useMemo<SubTable[]>(() => [
-    {
-      key: 'broad',
-      id: 'tbl-broad',
-      label: `② 宽基+代理 (${(s?.indices.length ?? 0) + (s?.etf_proxy.length ?? 0) + upstreamRows.length})`,
-      title: '② 宽基指数 + ETF 代理（15 行）',
-      note: `${intradayNote}${windowNote}｜实时 ${s?.indices.length ?? 0} 指数 + ${s?.etf_proxy.length ?? 0} ETF 代理（${s?._meta.asof_date?.slice(5) ?? '—'} [L]）；IC / IM 为上游 2026-11-30 收盘层（未刷新），实时列显示 —，两组时点不调和。`,
-      rows: [...(s?.indices ?? []), ...(s?.etf_proxy ?? []), ...upstreamRows],
-    },
+    broadTable(s, annual, intradayNote),
     {
       key: 'l2etf',
       id: 'tbl-l2-etf',
@@ -123,7 +132,7 @@ export function OverviewSection({ snapshot, indexItem, annual, diff, theme, onOp
       note: `${s?.metal.etfs.length ?? 0} 只小金属主题 ETF，缺失估值字段显示 —。`,
       rows: s?.metal.etfs ?? [],
     },
-  ], [s, upstreamRows, intradayNote, windowNote]);
+  ], [s, annual, intradayNote]);
 
   const visibleTables = expandAll ? subTables : subTables.filter((t) => t.key === sub);
 

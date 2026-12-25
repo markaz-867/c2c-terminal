@@ -59,6 +59,7 @@ export function useGlobalSearch({ snapshot, ledger, boards }: Inputs) {
     if (s) {
       s.indices.forEach((r) => out.push(equityResult(r, '宽基指数')));
       s.etf_proxy.forEach((r) => out.push(equityResult(r, '宽基 ETF 代理')));
+      s.futures?.forEach((r) => out.push(equityResult(r, '股指期货主连')));
       s.etfs.forEach((r) => out.push(equityResult(r, 'L2 板块 ETF')));
       s.stocks.forEach((r) => out.push(equityResult(r, 'L2 半导体')));
       s.l3.stocks.forEach((r) => out.push(equityResult(r, 'L3 AI 应用')));

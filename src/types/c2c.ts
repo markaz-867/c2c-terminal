@@ -226,6 +226,7 @@ export interface SnapshotData {
   etfs: LiveEquityRow[];
   etf_proxy: LiveEquityRow[];
   indices: LiveEquityRow[];
+  futures?: LiveEquityRow[];
   l3: L3Block;
   metal: MetalBlock;
   _derived?: {
