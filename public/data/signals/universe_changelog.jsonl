@@ -19,3 +19,5 @@
 {"date": "2026-12-18", "event": "promoted_challenger", "code": "603175", "name": "超颖电子", "engine": "overseas", "board": "电子元件", "cap_yi": 430.9546, "avg_amount_20d_yi": 2.7323, "regime": "S3", "reason": "S3/S4站稳MA60，20日均额达标且未过度偏离MA20"}
 {"date": "2026-12-18", "event": "promoted_challenger", "code": "001232", "name": "嘉立创", "engine": "overseas", "board": "电子元件", "cap_yi": 1042.8417, "avg_amount_20d_yi": 4.957, "regime": "S3", "reason": "S3/S4站稳MA60，20日均额达标且未过度偏离MA20"}
 {"date": "2026-12-18", "event": "demoted_watch", "code": "688549", "name": "中巨芯-U", "engine": "domestic", "board": "电子特气", "cap_yi": 242.86, "avg_amount_20d_yi": 7.1891, "regime": "S0", "reason": "S0下跌趋势、亏损且距52周高点回撤不小于55%"}
+{"date": "2026-12-25", "event": "promoted_challenger", "code": "688615", "name": "合合信息", "engine": "app", "board": "软件开发", "cap_yi": 188.1409, "avg_amount_20d_yi": 3.5769, "regime": "S3", "reason": "S3/S4站稳MA60，20日均额达标且未过度偏离MA20"}
+{"date": "2026-12-25", "event": "demoted_watch", "code": "600556", "name": "天下秀", "engine": "app", "board": "数字营销与 AI 广告", "cap_yi": 67.43, "avg_amount_20d_yi": 1.8956, "regime": "S0", "reason": "S0下跌趋势、亏损且距52周高点回撤不小于55%"}

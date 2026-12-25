@@ -1,7 +1,7 @@
 {
   "_meta": {
-    "asof_date": "2026-12-24",
-    "generated_at_bjt": "2026-12-24T16:51:00.112249+08:00",
+    "asof_date": "2026-12-25",
+    "generated_at_bjt": "2026-12-25T16:51:07.090190+08:00",
     "state_note": "[L] 公告为官方事实；[O] 情报仅供观察，零污染量化评分与正式催化剂日历。",
     "llm_mode": "deterministic",
     "source_health": {
@@ -14,29 +14,10 @@
   "stock_announcements": [],
   "industry_intel": [
     {
-      "id": "intel-26dfebe3e6c886b5",
-      "title": "TrendForce 预测：三星电子 2027 年有望拿下四成 HBM 总营收，重返市占第一",
-      "title_zh": "TrendForce 预测：三星电子 2027 年有望拿下四成 HBM 总营收，重返市占第一",
-      "summary_zh": "IT之家 12 月 24 日消息，TrendForce（集邦）今日发布 2027 年 HBM 市场营收份额预测：整体报价相对较高的三星电子和美光将实现更大市占，其中 三星电子有望以 40% 重返 HBM 营收第一 。 制造商 2026 年 2027 年 变化 三星电子 34% 40% +6 个百分点 SK 海力士 45% 32% -13 个百分点 美光 21% 23% +2 个百分点 整体来看，HBM 产业呈现产能提升、产品升级的格局，但各供应商由于差异化的客户组成、定价策略，营收并未齐头并进。 三星电子的 HBM4 产品性能稳定，竞争力相对较强，在供给相对吃紧的 2027 年取得较佳的议价能力；同时 GPU 与 ASIC 阵营对 HBM4 (E) 和 HBM3E 需求均强劲。双重动力下，三星电子 HBM 营收有望实现“三巨头”中最快增长。 在 SK...",
-      "impact_zh": "关注hbm对产业链供需、资本开支或国产替代预期的影响。",
-      "future_event": "",
-      "layer": "L2",
-      "sector": "算力产业链",
-      "engine_bucket": "resource",
-      "importance": 4,
-      "source": "IT之家",
-      "published_at": "Thu, 24 Dec 2026 06:07:17 GMT",
-      "url": "https://www.ithome.com/1/046/813.htm",
-      "matched_keywords": [
-        "hbm"
-      ],
-      "state": "O"
-    },
-    {
-      "id": "intel-b4a7f5ebb9fafacb",
-      "title": "华硕新款 16\" Zenbook 现身电商，搭载 AMD 十核 \"Medusa Point\" 处理器",
-      "title_zh": "华硕新款 16\" Zenbook 现身电商，搭载 AMD 十核 \"Medusa Point\" 处理器",
-      "summary_zh": "IT之家 12 月 24 日消息，X 平台用户 @94G8LA 注意到，阿塞拜疆电商平台 Eratech 上架了一款 搭载 AMD 锐龙 (AI) 9 级别 10 核心 \"Medusa Point\" 处理器 的华硕 UM5606ZA-SS064W 笔记本电脑。 从配图和产品编号来看，该笔电应该属于 16\" 的 Zenbook（灵耀）序列，很可能会被称为 2027 款 Zenbook S16。 这款灰色机身的华硕笔电配备 32GB 内存、1TB 存储，拥有 2560×1600 的 OLED 屏幕，搭载 Windows 11 家庭版操作系统；外部可见 2 个 USB-C、USB-A、3.5mm 音频插孔、SD 读卡器。 Eratech 对 UM5606ZA-SS064W 标价 5,961 马纳特， 当前约合 23,361.76 元人民币 。 参考...",
+      "id": "intel-86aa01b0f5760185",
+      "title": "Linux 7.5 内核仅删 67 行冗余代码，AMD Zen 1 至 Zen 4 内存释放最高提速 8%",
+      "title_zh": "Linux 7.5 内核仅删 67 行冗余代码，AMD Zen 1 至 Zen 4 内存释放最高提速 8%",
+      "summary_zh": "IT之家 12 月 25 日消息，科技媒体 Phoronix 昨日（12 月 24 日）发布博文，报道称 Linux 7.5 的 x86/mm 分支合入新补丁，没有新增任何代码，仅删除了 67 行代码， 就让 AMD Zen 1 至 Zen 4 处理器内存操作最高提速 8%。 该补丁由 Meta 工程师 Kiryl Shutsemau 提交，主要移除了内核中的 zapped-entry 检查，受益对象是默认启用 SafeRET 缓解机制的 AMD Zen 1 至 Zen 4 处理器。 IT之家注：SafeRET 是 Linux 内核针对 AMD 处理器 SRSO（推测性返回堆栈溢出，又称 Inception）漏洞的默认缓解方案。该方案把内核中的所有函数返回都强制导向一个受控的安全位置，而代价是一定的性能损耗。 而本次引入的补丁主要删除了 SafeRET 之外的冗余检查，涉及以下几个函数，从而减少了不必要的执行开销：...",
       "impact_zh": "关注amd对产业链供需、资本开支或国产替代预期的影响。",
       "future_event": "",
       "layer": "L2",
@@ -44,29 +25,48 @@
       "engine_bucket": "overseas",
       "importance": 4,
       "source": "IT之家",
-      "published_at": "Thu, 24 Dec 2026 07:05:31 GMT",
-      "url": "https://www.ithome.com/1/046/899.htm",
+      "published_at": "Fri, 25 Dec 2026 07:11:23 GMT",
+      "url": "https://www.ithome.com/1/047/483.htm",
       "matched_keywords": [
         "amd"
       ],
       "state": "O"
     },
     {
-      "id": "intel-f6be25dc1145e8ee",
-      "title": "韩国“超级人形机器人”亮相：身高 2.9 米、重达 2 吨，双臂可举起 600 公斤重物",
-      "title_zh": "韩国“超级人形机器人”亮相：身高 2.9 米、重达 2 吨，双臂可举起 600 公斤重物",
-      "summary_zh": "IT之家 12 月 24 日消息，据韩国媒体 Edaily 当地时间 12 月 23 日报道，韩国机器人企业 KNR Systems 当日首次公开了自主研发的工业机器人“超级人形机器人”（Super Humanoid）的完整原型机，主要面向建筑、造船及核电站退役拆除等需要搬运重物的高风险作业场景。 距离该公司于去年底启动设计工作，仅过去约一年时间。今年 7 月，KNR Systems 成功研发出最大握力达 300 公斤的机械手，9 月又研制出能够承受 3 吨载荷的机械腿，并于 11 月成功完成双足行走测试。 这款工业双足机器人身高 2.9 米，自重 2 吨 。 按照设计，其单臂最多可举起 300 公斤重物，双臂最多可举起 600 公斤重物。 下肢最大承载能力为 3 吨，其中包含机器人自身重量。 据 KNR Systems 介绍，目前全球主流人形机器人的有效负载能力通常为 20 至 50...",
-      "impact_zh": "关注人形机器人对产业链供需、资本开支或国产替代预期的影响。",
+      "id": "intel-ddf4f148fe973584",
+      "title": "半导体“超级景气”下三星电子、SK 海力士狂发奖金，明年 Q1 合计可达 60 万亿韩元",
+      "title_zh": "半导体“超级景气”下三星电子、SK 海力士狂发奖金，明年 Q1 合计可达 60 万亿韩元",
+      "summary_zh": "IT之家 12 月 25 日消息，据韩联社 Yonhap Infomax 今天（25 日）上午报道，韩国首尔外汇市场正密切关注三星电子和 SK 海力士明年初的员工绩效奖金发放情况。 受半导体行业超级景气周期推动，两家公司预计 将发放创纪录的绩效奖金 。为筹措支付奖金所需的韩元资金，企业或将大规模出售此前积累的美元资产。 韩国银行估算，三星电子和 SK 海力士明年第一季度发放的绩效奖金（税前） 合计将达到 60 万亿韩元 （IT之家注：现汇率约合 3,010.2 亿元人民币） 。 半导体、汽车、造船等主要行业明年的绩效奖金总额预计 达到 60 万亿至 70 万亿韩元 （现汇率约合 3,010.2 亿至 3,511.9 亿元人民币） ，约为今年 10.9 万亿韩元 （现汇率约合 546.85 亿元人民币） 的 6 倍。 企业税负也在大幅增加。2024 年，三星、SK 海力士缴纳的企业所得税 仅占韩国企业所得税总收入的 2.2%...",
+      "impact_zh": "关注半导体对产业链供需、资本开支或国产替代预期的影响。",
       "future_event": "",
-      "layer": "物理AI",
-      "sector": "具身智能",
-      "engine_bucket": "physical_ai",
+      "layer": "L2",
+      "sector": "算力产业链",
+      "engine_bucket": "overseas",
       "importance": 4,
       "source": "IT之家",
-      "published_at": "Thu, 24 Dec 2026 07:10:25 GMT",
-      "url": "https://www.ithome.com/1/046/913.htm",
+      "published_at": "Fri, 25 Dec 2026 06:02:54 GMT",
+      "url": "https://www.ithome.com/1/047/427.htm",
       "matched_keywords": [
-        "人形机器人"
+        "半导体"
+      ],
+      "state": "O"
+    },
+    {
+      "id": "intel-8542063683d4cbcb",
+      "title": "Dynatron A49 4U Heatpipe Cooler for AMD AM5 Quick Look",
+      "title_zh": "Dynatron A49 4U 热管散热器（适用于 AMD AM5）快速浏览",
+      "summary_zh": "Dynatron A49是一款适用于AMD AM5平台的4U散热器。这款产品很有意思，因为这意味着您可以将其用于AMD Ryzen系统和AMD EPYC 4004/4005系列平台。我们最近买了一个，并想至少展示一下，因为Ryzen/EPYC 4000 […]",
+      "impact_zh": "关注amd对产业链供需、资本开支或国产替代预期的影响。",
+      "future_event": "",
+      "layer": "L2",
+      "sector": "算力产业链",
+      "engine_bucket": "overseas",
+      "importance": 4,
+      "source": "ServeTheHome",
+      "published_at": "Sat, 19 Dec 2026 13:07:48 +0000",
+      "url": "https://www.servethehome.com/dynatron-a49-4u-heatpipe-cooler-for-amd-am5-quick-look/",
+      "matched_keywords": [
+        "amd"
       ],
       "state": "O"
     }

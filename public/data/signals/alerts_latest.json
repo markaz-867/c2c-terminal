@@ -1,5 +1,5 @@
 {
-  "asof_date": "2026-12-24",
+  "asof_date": "2026-12-25",
   "is_intraday": false,
   "entry_price_basis": "next_open",
   "market_gate": {
@@ -9,9 +9,9 @@
     "s0_count": 10,
     "total_sectors": 15,
     "s0_ratio": 0.6667,
-    "stock_s0_count": 81,
+    "stock_s0_count": 84,
     "stock_total": 116,
-    "stock_s0_ratio": 0.6983,
+    "stock_s0_ratio": 0.7241,
     "gross_cap": 0.35,
     "ma60_up_cnt": 0,
     "ma20_up_cnt": 0
@@ -20,24 +20,7 @@
   "corr_deduped": [],
   "crowd_blocked": [],
   "pending_exits": [],
-  "invalidated_today": [
-    {
-      "code": "688981",
-      "name": "中芯国际",
-      "primary_pool": "trend_pullback",
-      "signal_date": "2026-12-14",
-      "fill_price": 119.2,
-      "fill_date": "2026-12-15",
-      "trigger_date": "2026-12-23",
-      "date": "2026-12-24",
-      "exit_date": "2026-12-24",
-      "exit_price": 111.62,
-      "exit_basis": "next_open",
-      "days_held": 9,
-      "exit_reason": "跌破 MA60（114.30）",
-      "ret_pct": -6.36
-    }
-  ],
+  "invalidated_today": [],
   "tracking_watchlist": [
     {
       "atr14_pct": 7.78,
@@ -53,7 +36,7 @@
       "event": "new_alert",
       "fill_price": 211.5,
       "fill_status": "filled_next_open",
-      "invalidation": "跌破 MA60（209.91）或跌破买入后最高价回撤2.5×ATR（194.59）或退回 S0",
+      "invalidation": "跌破 MA60（209.81）或跌破买入后最高价回撤2.5×ATR（194.59）或退回 S0",
       "invalidation_spec": {
         "regime": "S3",
         "atr14_pct": 7.78,
@@ -61,11 +44,11 @@
         "low_10d": null,
         "ma20": null,
         "ma20_consec_days": null,
-        "ma60": 209.9088,
+        "ma60": 209.8115,
         "trailing_high": 241.58,
         "trailing_stop": 194.59269,
         "allow_s0_exit": true,
-        "primary_stop_price": 209.9088
+        "primary_stop_price": 209.8115
       },
       "last": 213.37,
       "matched_pools": [
@@ -80,7 +63,7 @@
       "sector_regime": "S1",
       "shrink_5_20": null,
       "signal_price": 213.37,
-      "stop_price": 209.9088,
+      "stop_price": 209.8115,
       "suggested_weight_pct": 20.0,
       "tp_score": 62.5,
       "track_tier": "core",
@@ -88,10 +71,10 @@
         "S3 主升回踩，V3.6 评分 62.5，MA20乖离Z +0.05"
       ],
       "fill_date": "2026-12-15",
-      "days_held": 9,
-      "current_price": 236.9,
+      "days_held": 10,
+      "current_price": 213.21,
       "current_regime": "S4",
-      "current_ret_pct": 12.01,
+      "current_ret_pct": 0.81,
       "post_entry_high": 241.58,
       "suggested_min_hold_days": 15
     }
@@ -122,20 +105,20 @@
   "recent_history": [
     {
       "code": "688981",
-      "name": "中芯国际",
-      "primary_pool": "trend_pullback",
-      "signal_date": "2026-12-14",
-      "fill_price": 119.2,
-      "fill_date": "2026-12-15",
-      "trigger_date": "2026-12-23",
       "date": "2026-12-24",
+      "days_held": 9,
+      "event": "invalidated",
+      "exit_basis": "next_open",
       "exit_date": "2026-12-24",
       "exit_price": 111.62,
-      "exit_basis": "next_open",
-      "days_held": 9,
       "exit_reason": "跌破 MA60（114.30）",
+      "fill_date": "2026-12-15",
+      "fill_price": 119.2,
+      "name": "中芯国际",
+      "primary_pool": "trend_pullback",
       "ret_pct": -6.36,
-      "event": "invalidated"
+      "signal_date": "2026-12-14",
+      "trigger_date": "2026-12-23"
     },
     {
       "atr14_pct": 5.58,
