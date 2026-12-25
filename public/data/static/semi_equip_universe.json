@@ -1,0 +1,144 @@
+{
+  "_meta": {
+    "asof_date": "2026-12-25",
+    "state": "O",
+    "status": "shadow_only_not_for_production",
+    "recommendation": "observation_only",
+    "note": "EXP-09 独立国产半导体设备/零部件/EDA 观察池（23 只 + 2 ETF，与 C2C 157 算力主池及 EXP-08 28 股均 0 重叠；仅作影子实证与宏观轮动观察，不参与 V3.8-Frozen 生产选股）"
+  },
+  "subchains": [
+    "刻蚀与薄膜沉积",
+    "光刻配套与清洗",
+    "量检测与测试设备",
+    "精密零部件与EDA"
+  ],
+  "stocks": [
+    {
+      "code": "002371",
+      "name": "北方华创",
+      "subchain": "刻蚀与薄膜沉积"
+    },
+    {
+      "code": "688012",
+      "name": "中微公司",
+      "subchain": "刻蚀与薄膜沉积"
+    },
+    {
+      "code": "688072",
+      "name": "拓荆科技",
+      "subchain": "刻蚀与薄膜沉积"
+    },
+    {
+      "code": "688120",
+      "name": "华海清科",
+      "subchain": "刻蚀与薄膜沉积"
+    },
+    {
+      "code": "688147",
+      "name": "微导纳米",
+      "subchain": "刻蚀与薄膜沉积"
+    },
+    {
+      "code": "688729",
+      "name": "屹唐股份",
+      "subchain": "刻蚀与薄膜沉积"
+    },
+    {
+      "code": "688037",
+      "name": "芯源微",
+      "subchain": "光刻配套与清洗"
+    },
+    {
+      "code": "688082",
+      "name": "盛美上海",
+      "subchain": "光刻配套与清洗"
+    },
+    {
+      "code": "688630",
+      "name": "芯碁微装",
+      "subchain": "光刻配套与清洗"
+    },
+    {
+      "code": "603690",
+      "name": "至纯科技",
+      "subchain": "光刻配套与清洗"
+    },
+    {
+      "code": "300316",
+      "name": "晶盛机电",
+      "subchain": "光刻配套与清洗"
+    },
+    {
+      "code": "688361",
+      "name": "中科飞测",
+      "subchain": "量检测与测试设备"
+    },
+    {
+      "code": "300567",
+      "name": "精测电子",
+      "subchain": "量检测与测试设备"
+    },
+    {
+      "code": "300604",
+      "name": "长川科技",
+      "subchain": "量检测与测试设备"
+    },
+    {
+      "code": "688200",
+      "name": "华峰测控",
+      "subchain": "量检测与测试设备"
+    },
+    {
+      "code": "300757",
+      "name": "罗博特科",
+      "subchain": "量检测与测试设备"
+    },
+    {
+      "code": "301095",
+      "name": "广立微",
+      "subchain": "量检测与测试设备"
+    },
+    {
+      "code": "688409",
+      "name": "富创精密",
+      "subchain": "精密零部件与EDA"
+    },
+    {
+      "code": "300260",
+      "name": "新莱应材",
+      "subchain": "精密零部件与EDA"
+    },
+    {
+      "code": "688596",
+      "name": "正帆科技",
+      "subchain": "精密零部件与EDA"
+    },
+    {
+      "code": "688233",
+      "name": "神工股份",
+      "subchain": "精密零部件与EDA"
+    },
+    {
+      "code": "301269",
+      "name": "华大九天",
+      "subchain": "精密零部件与EDA"
+    },
+    {
+      "code": "688206",
+      "name": "概伦电子",
+      "subchain": "精密零部件与EDA"
+    }
+  ],
+  "etfs": [
+    {
+      "code": "159516",
+      "name": "半导体设备ETF国泰",
+      "role": "primary_benchmark"
+    },
+    {
+      "code": "561980",
+      "name": "半导体设备ETF招商",
+      "role": "secondary_benchmark"
+    }
+  ]
+}

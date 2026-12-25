@@ -1,0 +1,100 @@
+{
+  "_meta": {
+    "asof_date": "2026-12-25",
+    "state": "O",
+    "status": "shadow_only_not_for_production",
+    "recommendation": "observation_only",
+    "note": "L1-B 美对华半导体/AI 出口管制历史事件与 S.6088/MATCH 前瞻倒计时（仅作观察与事件研究，不自动触发生产催化池）"
+  },
+  "events": [
+    {
+      "id": "bis-2023-1017",
+      "date": "2023-10-17",
+      "state": "C",
+      "direction": "tighten",
+      "title": "美 BIS 升级 1017 芯片与 DUV 设备出口管制",
+      "scope": "AI芯片 / DUV设备"
+    },
+    {
+      "id": "bis-2024-1202",
+      "date": "2024-12-02",
+      "state": "C",
+      "direction": "tighten",
+      "title": "美 BIS 1202 大清单（24类设备/3类软件/HBM/140实体）",
+      "scope": "半导体设备 / HBM / EDA"
+    },
+    {
+      "id": "bis-2025-0115",
+      "date": "2025-01-15",
+      "state": "C",
+      "direction": "tighten",
+      "title": "美发布 AI 扩散框架三档国别算力限额规则",
+      "scope": "AI算力 / 全球分级"
+    },
+    {
+      "id": "bis-2025-0409",
+      "date": "2025-04-09",
+      "state": "C",
+      "direction": "tighten",
+      "title": "美无限期收紧对华 NVIDIA H20 出口许可要求",
+      "scope": "特供AI芯片"
+    },
+    {
+      "id": "bis-2025-0513",
+      "date": "2025-05-13",
+      "state": "C",
+      "direction": "ease",
+      "title": "美宣布撤销 AI 扩散规则（同时发昇腾供应链警示）",
+      "scope": "规则撤销 / 边际缓和"
+    },
+    {
+      "id": "us-2025-1208",
+      "date": "2025-12-08",
+      "state": "C",
+      "direction": "ease",
+      "title": "美宣布有条件允许对华审批 H200 出口调整",
+      "scope": "高端GPU边际松动"
+    },
+    {
+      "id": "bis-2026-1119",
+      "date": "2026-11-19",
+      "state": "C",
+      "direction": "tighten",
+      "title": "美 BIS 发布海外数据中心 12M TPP 聚合算力许可规则",
+      "scope": "海外云算力"
+    },
+    {
+      "id": "us-2026-1221-s6088",
+      "date": "2026-12-21",
+      "state": "C",
+      "direction": "tighten",
+      "title": "美两院全票通过 S.6088《2026 出口管制现代化法案》（含 MATCH/RASA）",
+      "scope": "全栈芯片 / 存量设备维保 / 云端"
+    }
+  ],
+  "upcoming_milestones": [
+    {
+      "id": "s6088-rasa-60d",
+      "title": "S.6088 / RASA 远程云端算力管制细则窗口（约60天）",
+      "base_date": "2026-12-24",
+      "target_date_approx": "2027-02-22",
+      "date_precision": "approx",
+      "watch_engines": [
+        "domestic",
+        "semi_equip"
+      ]
+    },
+    {
+      "id": "s6088-match-150d",
+      "title": "S.6088 / MATCH 盟友（荷/日）设备与维保对齐截止窗口（约150天）",
+      "base_date": "2026-12-24",
+      "target_date_approx": "2027-05-23",
+      "date_precision": "approx",
+      "watch_engines": [
+        "semi_equip",
+        "domestic",
+        "resource"
+      ]
+    }
+  ]
+}
