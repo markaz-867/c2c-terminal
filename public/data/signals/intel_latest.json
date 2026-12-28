@@ -1,7 +1,7 @@
 {
   "_meta": {
-    "asof_date": "2026-12-25",
-    "generated_at_bjt": "2026-12-25T16:51:07.090190+08:00",
+    "asof_date": "2026-12-28",
+    "generated_at_bjt": "2026-12-28T16:51:12.999996+08:00",
     "state_note": "[L] 公告为官方事实；[O] 情报仅供观察，零污染量化评分与正式催化剂日历。",
     "llm_mode": "deterministic",
     "source_health": {
@@ -14,59 +14,61 @@
   "stock_announcements": [],
   "industry_intel": [
     {
-      "id": "intel-86aa01b0f5760185",
-      "title": "Linux 7.5 内核仅删 67 行冗余代码，AMD Zen 1 至 Zen 4 内存释放最高提速 8%",
-      "title_zh": "Linux 7.5 内核仅删 67 行冗余代码，AMD Zen 1 至 Zen 4 内存释放最高提速 8%",
-      "summary_zh": "IT之家 12 月 25 日消息，科技媒体 Phoronix 昨日（12 月 24 日）发布博文，报道称 Linux 7.5 的 x86/mm 分支合入新补丁，没有新增任何代码，仅删除了 67 行代码， 就让 AMD Zen 1 至 Zen 4 处理器内存操作最高提速 8%。 该补丁由 Meta 工程师 Kiryl Shutsemau 提交，主要移除了内核中的 zapped-entry 检查，受益对象是默认启用 SafeRET 缓解机制的 AMD Zen 1 至 Zen 4 处理器。 IT之家注：SafeRET 是 Linux 内核针对 AMD 处理器 SRSO（推测性返回堆栈溢出，又称 Inception）漏洞的默认缓解方案。该方案把内核中的所有函数返回都强制导向一个受控的安全位置，而代价是一定的性能损耗。 而本次引入的补丁主要删除了 SafeRET 之外的冗余检查，涉及以下几个函数，从而减少了不必要的执行开销：...",
-      "impact_zh": "关注amd对产业链供需、资本开支或国产替代预期的影响。",
+      "id": "intel-3ccb4280010b1638",
+      "title": "华盛昌：旗下伽蓝特推出面向800G、1.6T光模块测试的多款高速光通信测试系列仪器",
+      "title_zh": "华盛昌：旗下伽蓝特推出面向800G、1.6T光模块测试的多款高速光通信测试系列仪器",
+      "summary_zh": "【华盛昌：旗下伽蓝特推出面向800G、1.6T光模块测试的多款高速光通信测试系列仪器】华盛昌消息，公司旗下子公司深圳市伽蓝特科技有限公司（简称“伽蓝特”）已推出面向800G、1.6T光模块测试的多款高速光通信测试系列仪器，覆盖光采样示波器和光时钟恢复仪等品类，已形成从研发验证到产线测试的完整方案。",
+      "impact_zh": "关注1.6t, 光模块对产业链供需、资本开支或国产替代预期的影响。",
       "future_event": "",
       "layer": "L2",
       "sector": "算力产业链",
       "engine_bucket": "overseas",
-      "importance": 4,
-      "source": "IT之家",
-      "published_at": "Fri, 25 Dec 2026 07:11:23 GMT",
-      "url": "https://www.ithome.com/1/047/483.htm",
+      "importance": 5,
+      "source": "东方财富7x24",
+      "published_at": "2026-12-28 16:44:00",
+      "url": "https://finance.eastmoney.com/a/202612283965642388.html",
       "matched_keywords": [
-        "amd"
+        "1.6t",
+        "光模块"
       ],
       "state": "O"
     },
     {
-      "id": "intel-ddf4f148fe973584",
-      "title": "半导体“超级景气”下三星电子、SK 海力士狂发奖金，明年 Q1 合计可达 60 万亿韩元",
-      "title_zh": "半导体“超级景气”下三星电子、SK 海力士狂发奖金，明年 Q1 合计可达 60 万亿韩元",
-      "summary_zh": "IT之家 12 月 25 日消息，据韩联社 Yonhap Infomax 今天（25 日）上午报道，韩国首尔外汇市场正密切关注三星电子和 SK 海力士明年初的员工绩效奖金发放情况。 受半导体行业超级景气周期推动，两家公司预计 将发放创纪录的绩效奖金 。为筹措支付奖金所需的韩元资金，企业或将大规模出售此前积累的美元资产。 韩国银行估算，三星电子和 SK 海力士明年第一季度发放的绩效奖金（税前） 合计将达到 60 万亿韩元 （IT之家注：现汇率约合 3,010.2 亿元人民币） 。 半导体、汽车、造船等主要行业明年的绩效奖金总额预计 达到 60 万亿至 70 万亿韩元 （现汇率约合 3,010.2 亿至 3,511.9 亿元人民币） ，约为今年 10.9 万亿韩元 （现汇率约合 546.85 亿元人民币） 的 6 倍。 企业税负也在大幅增加。2024 年，三星、SK 海力士缴纳的企业所得税 仅占韩国企业所得税总收入的 2.2%...",
-      "impact_zh": "关注半导体对产业链供需、资本开支或国产替代预期的影响。",
+      "id": "intel-ddfc3b83cf63581d",
+      "title": "【华盛昌：旗下伽蓝特推出面向800G、1.6T光模块测试的多款高速光通信测试系列仪器】华盛昌消息，公司旗下子公司深圳市伽蓝特科技有限公司（简称“伽蓝特”）已推出面向800G、1.6T光模块测试的多款高速光通信测试系列仪器，覆盖光采样示波器和光时钟恢复仪等品类，已形成从研发验证到产线测试的完整方案。",
+      "title_zh": "【华盛昌：旗下伽蓝特推出面向800G、1.6T光模块测试的多款高速光通信测试系列仪器】华盛昌消息，公司旗下子公司深圳市伽蓝特科技有限公司（简称“伽蓝特”）已推出面向800G、1.6T光模块测试的多款高速光通信测试系列仪器，覆盖光采样示波器和光时钟恢复仪等品类，已形成从研发验证到产线测试的完整方案。",
+      "summary_zh": "",
+      "impact_zh": "关注1.6t, 光模块对产业链供需、资本开支或国产替代预期的影响。",
       "future_event": "",
       "layer": "L2",
       "sector": "算力产业链",
       "engine_bucket": "overseas",
-      "importance": 4,
-      "source": "IT之家",
-      "published_at": "Fri, 25 Dec 2026 06:02:54 GMT",
-      "url": "https://www.ithome.com/1/047/427.htm",
+      "importance": 5,
+      "source": "新浪财经7x24",
+      "published_at": "2026-12-28 16:45:11",
+      "url": "https://finance.sina.cn/7x24/2026-12-28/detail-inkfsswh6019877.d.html",
       "matched_keywords": [
-        "半导体"
+        "1.6t",
+        "光模块"
       ],
       "state": "O"
     },
     {
-      "id": "intel-8542063683d4cbcb",
-      "title": "Dynatron A49 4U Heatpipe Cooler for AMD AM5 Quick Look",
-      "title_zh": "Dynatron A49 4U 热管散热器（适用于 AMD AM5）快速浏览",
-      "summary_zh": "Dynatron A49是一款适用于AMD AM5平台的4U散热器。这款产品很有意思，因为这意味着您可以将其用于AMD Ryzen系统和AMD EPYC 4004/4005系列平台。我们最近买了一个，并想至少展示一下，因为Ryzen/EPYC 4000 […]",
-      "impact_zh": "关注amd对产业链供需、资本开支或国产替代预期的影响。",
+      "id": "intel-847a497048160fdb",
+      "title": "AI 芯片涨价催生“内鬼”盗窃潮，SK 海力士合作商员工偷走 1.7 亿韩元存储卡获刑后已上诉",
+      "title_zh": "AI 芯片涨价催生“内鬼”盗窃潮，SK 海力士合作商员工偷走 1.7 亿韩元存储卡获刑后已上诉",
+      "summary_zh": "IT之家 12 月 28 日消息，韩国媒体 ChosunBiz 于韩国时间 12 月 28 日报道称，随着人工智能（AI）产业带动存储芯片价格飙升，韩国企业内部正面临日益严峻的半导体零部件盗窃风险。其中， SK 海力士一处生产基地此前发生的 1.7 亿韩元（IT之家注：现汇率约合 85.2 万元人民币）存储卡盗窃案在涉事员工提起上诉后再次引发关注，SK 海力士也已在厂区出入口引入人脸识别门禁以强化管控。 报道指出，该案中一名 SK 海力士合作企业员工将存储卡藏匿于线缆盒与劳保鞋中，在三个多月内多次躲过出入安检，累计盗走价值约 1.7 亿韩元 （现汇率约合 85.2 万元人民币） 的存储卡。该员工因盗窃及盗窃未遂罪一审被判处有期徒刑 1 年 6 个月，目前据称已提出上诉。 IT之家从韩国《中央日报》英文版（Korea JoongAng Daily）此前于韩国时间 2026 年 9 月 10...",
+      "impact_zh": "关注芯片对产业链供需、资本开支或国产替代预期的影响。",
       "future_event": "",
-      "layer": "L2",
+      "layer": "国产",
       "sector": "算力产业链",
-      "engine_bucket": "overseas",
+      "engine_bucket": "domestic",
       "importance": 4,
-      "source": "ServeTheHome",
-      "published_at": "Sat, 19 Dec 2026 13:07:48 +0000",
-      "url": "https://www.servethehome.com/dynatron-a49-4u-heatpipe-cooler-for-amd-am5-quick-look/",
+      "source": "IT之家",
+      "published_at": "Mon, 28 Dec 2026 07:04:58 GMT",
+      "url": "https://www.ithome.com/1/048/457.htm",
       "matched_keywords": [
-        "amd"
+        "芯片"
       ],
       "state": "O"
     }

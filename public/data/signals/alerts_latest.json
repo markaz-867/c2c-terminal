@@ -1,17 +1,17 @@
 {
-  "asof_date": "2026-12-25",
+  "asof_date": "2026-12-28",
   "is_intraday": false,
   "entry_price_basis": "next_open",
   "market_gate": {
     "mode": "defensive",
     "label": "🛡️ 防守轻仓 0.35×",
     "message": "🛡️ 防守轻仓 0.35×（三大指数 MA60 偏弱）",
-    "s0_count": 10,
+    "s0_count": 13,
     "total_sectors": 15,
-    "s0_ratio": 0.6667,
-    "stock_s0_count": 84,
+    "s0_ratio": 0.8667,
+    "stock_s0_count": 89,
     "stock_total": 116,
-    "stock_s0_ratio": 0.7241,
+    "stock_s0_ratio": 0.7672,
     "gross_cap": 0.35,
     "ma60_up_cnt": 0,
     "ma20_up_cnt": 0
@@ -36,7 +36,7 @@
       "event": "new_alert",
       "fill_price": 211.5,
       "fill_status": "filled_next_open",
-      "invalidation": "跌破 MA60（209.81）或跌破买入后最高价回撤2.5×ATR（194.59）或退回 S0",
+      "invalidation": "跌破 MA60（209.84）或跌破买入后最高价回撤2.5×ATR（194.59）或退回 S0",
       "invalidation_spec": {
         "regime": "S3",
         "atr14_pct": 7.78,
@@ -44,11 +44,11 @@
         "low_10d": null,
         "ma20": null,
         "ma20_consec_days": null,
-        "ma60": 209.8115,
+        "ma60": 209.8432,
         "trailing_high": 241.58,
         "trailing_stop": 194.59269,
         "allow_s0_exit": true,
-        "primary_stop_price": 209.8115
+        "primary_stop_price": 209.8432
       },
       "last": 213.37,
       "matched_pools": [
@@ -63,7 +63,7 @@
       "sector_regime": "S1",
       "shrink_5_20": null,
       "signal_price": 213.37,
-      "stop_price": 209.8115,
+      "stop_price": 209.8432,
       "suggested_weight_pct": 20.0,
       "tp_score": 62.5,
       "track_tier": "core",
@@ -71,10 +71,10 @@
         "S3 主升回踩，V3.6 评分 62.5，MA20乖离Z +0.05"
       ],
       "fill_date": "2026-12-15",
-      "days_held": 10,
-      "current_price": 213.21,
-      "current_regime": "S4",
-      "current_ret_pct": 0.81,
+      "days_held": 13,
+      "current_price": 213.18,
+      "current_regime": "S3",
+      "current_ret_pct": 0.79,
       "post_entry_high": 241.58,
       "suggested_min_hold_days": 15
     }
