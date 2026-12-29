@@ -1,7 +1,7 @@
 {
   "_meta": {
-    "asof_date": "2026-12-28",
-    "generated_at_bjt": "2026-12-28T16:51:12.999996+08:00",
+    "asof_date": "2026-12-29",
+    "generated_at_bjt": "2026-12-29T16:51:27.880103+08:00",
     "state_note": "[L] 公告为官方事实；[O] 情报仅供观察，零污染量化评分与正式催化剂日历。",
     "llm_mode": "deterministic",
     "source_health": {
@@ -14,61 +14,61 @@
   "stock_announcements": [],
   "industry_intel": [
     {
-      "id": "intel-3ccb4280010b1638",
-      "title": "华盛昌：旗下伽蓝特推出面向800G、1.6T光模块测试的多款高速光通信测试系列仪器",
-      "title_zh": "华盛昌：旗下伽蓝特推出面向800G、1.6T光模块测试的多款高速光通信测试系列仪器",
-      "summary_zh": "【华盛昌：旗下伽蓝特推出面向800G、1.6T光模块测试的多款高速光通信测试系列仪器】华盛昌消息，公司旗下子公司深圳市伽蓝特科技有限公司（简称“伽蓝特”）已推出面向800G、1.6T光模块测试的多款高速光通信测试系列仪器，覆盖光采样示波器和光时钟恢复仪等品类，已形成从研发验证到产线测试的完整方案。",
-      "impact_zh": "关注1.6t, 光模块对产业链供需、资本开支或国产替代预期的影响。",
-      "future_event": "",
-      "layer": "L2",
-      "sector": "算力产业链",
-      "engine_bucket": "overseas",
-      "importance": 5,
-      "source": "东方财富7x24",
-      "published_at": "2026-12-28 16:44:00",
-      "url": "https://finance.eastmoney.com/a/202612283965642388.html",
-      "matched_keywords": [
-        "1.6t",
-        "光模块"
-      ],
-      "state": "O"
-    },
-    {
-      "id": "intel-ddfc3b83cf63581d",
-      "title": "【华盛昌：旗下伽蓝特推出面向800G、1.6T光模块测试的多款高速光通信测试系列仪器】华盛昌消息，公司旗下子公司深圳市伽蓝特科技有限公司（简称“伽蓝特”）已推出面向800G、1.6T光模块测试的多款高速光通信测试系列仪器，覆盖光采样示波器和光时钟恢复仪等品类，已形成从研发验证到产线测试的完整方案。",
-      "title_zh": "【华盛昌：旗下伽蓝特推出面向800G、1.6T光模块测试的多款高速光通信测试系列仪器】华盛昌消息，公司旗下子公司深圳市伽蓝特科技有限公司（简称“伽蓝特”）已推出面向800G、1.6T光模块测试的多款高速光通信测试系列仪器，覆盖光采样示波器和光时钟恢复仪等品类，已形成从研发验证到产线测试的完整方案。",
-      "summary_zh": "",
-      "impact_zh": "关注1.6t, 光模块对产业链供需、资本开支或国产替代预期的影响。",
-      "future_event": "",
-      "layer": "L2",
-      "sector": "算力产业链",
-      "engine_bucket": "overseas",
-      "importance": 5,
-      "source": "新浪财经7x24",
-      "published_at": "2026-12-28 16:45:11",
-      "url": "https://finance.sina.cn/7x24/2026-12-28/detail-inkfsswh6019877.d.html",
-      "matched_keywords": [
-        "1.6t",
-        "光模块"
-      ],
-      "state": "O"
-    },
-    {
-      "id": "intel-847a497048160fdb",
-      "title": "AI 芯片涨价催生“内鬼”盗窃潮，SK 海力士合作商员工偷走 1.7 亿韩元存储卡获刑后已上诉",
-      "title_zh": "AI 芯片涨价催生“内鬼”盗窃潮，SK 海力士合作商员工偷走 1.7 亿韩元存储卡获刑后已上诉",
-      "summary_zh": "IT之家 12 月 28 日消息，韩国媒体 ChosunBiz 于韩国时间 12 月 28 日报道称，随着人工智能（AI）产业带动存储芯片价格飙升，韩国企业内部正面临日益严峻的半导体零部件盗窃风险。其中， SK 海力士一处生产基地此前发生的 1.7 亿韩元（IT之家注：现汇率约合 85.2 万元人民币）存储卡盗窃案在涉事员工提起上诉后再次引发关注，SK 海力士也已在厂区出入口引入人脸识别门禁以强化管控。 报道指出，该案中一名 SK 海力士合作企业员工将存储卡藏匿于线缆盒与劳保鞋中，在三个多月内多次躲过出入安检，累计盗走价值约 1.7 亿韩元 （现汇率约合 85.2 万元人民币） 的存储卡。该员工因盗窃及盗窃未遂罪一审被判处有期徒刑 1 年 6 个月，目前据称已提出上诉。 IT之家从韩国《中央日报》英文版（Korea JoongAng Daily）此前于韩国时间 2026 年 9 月 10...",
-      "impact_zh": "关注芯片对产业链供需、资本开支或国产替代预期的影响。",
+      "id": "intel-f3d64716c022d92c",
+      "title": "日媒称中国 AI 向华为半导体集结：昇腾代工厂开工率达 97%，明年出货目标超 200 万颗",
+      "title_zh": "日媒称中国 AI 向华为半导体集结：昇腾代工厂开工率达 97%，明年出货目标超 200 万颗",
+      "summary_zh": "IT之家 12 月 29 日消息，《日经中文网》今天（12 月 29 日）发布， 报道称 DeepSeek 等中国 AI 企业正围绕华为半导体深化合作，通过技术共享等方式抱团，以应对美国管制。 DeepSeek 于 12 月 14 日发布旗舰模型“V4.1 Flash”改进版，训练环节同时使用英伟达和华为芯片。此前，华为芯片主要用于该模型的推理环节。 DeepSeek 于 12 月 1 日还公开了使用昇腾提升推理效率的软件，以降低其他 AI 企业适配昇腾的难度。 月之暗面 22 日发布的“Kimi K3.2 Flash”，推理环节支持华为等国产芯片。该公司还表示，10 月发布的“Kimi K3.1 Pro”同样支持昇腾。稀宇科技则宣布，12 月初公开的“M4”模型通过与华为合作提升了推理效率。 华为副董事长兼轮值董事长徐直军 12 月 11 日表示，2026 年昇腾出货量已突破 100 万颗，并计划在五年内将出货量增至 10...",
+      "impact_zh": "关注昇腾, 半导体对产业链供需、资本开支或国产替代预期的影响。",
       "future_event": "",
       "layer": "国产",
       "sector": "算力产业链",
       "engine_bucket": "domestic",
+      "importance": 5,
+      "source": "IT之家",
+      "published_at": "Tue, 29 Dec 2026 06:59:24 GMT",
+      "url": "https://www.ithome.com/1/049/101.htm",
+      "matched_keywords": [
+        "昇腾",
+        "半导体"
+      ],
+      "state": "O"
+    },
+    {
+      "id": "intel-860954aefe8c38fa",
+      "title": "Nvidia’s AI chips now use more EUV capacity for memory than for GPU dies, by one estimate",
+      "title_zh": "Nvidia’s AI chips now use more EUV capacity for memory than for GPU dies, by one estimate",
+      "summary_zh": "According to a new report, Nvidia's AI systems will demand around 8-9% of total global EUV output. But it's not Nvidia's logic dies taking up the lion's share of capacity. Instead, around 5% is solely dedicated to the HBM found in the company's AI accelerators, compared to logic wafers demanding a smaller estimated share of around 3.6% by Q2 2027. Memory alone accounts for around 58% of the EUV demand, Epoch AI...",
+      "impact_zh": "关注euv, nvidia对产业链供需、资本开支或国产替代预期的影响。",
+      "future_event": "",
+      "layer": "L2",
+      "sector": "算力产业链",
+      "engine_bucket": "overseas",
+      "importance": 5,
+      "source": "Tom Hardware",
+      "published_at": "Mon, 28 Dec 2026 13:50:00 +0000",
+      "url": "https://www.tomshardware.com/tech-industry/semiconductors/nvidia-ai-chips-set-to-account-for-up-to-9-percent-of-all-total-euv-capacity-by-q2-2027-with-more-than-half-dedicated-to-memory-production-report-claims-hbm-production-comes-into-focus-as-ai-demand-continues-to-swell",
+      "matched_keywords": [
+        "euv",
+        "nvidia"
+      ],
+      "state": "O"
+    },
+    {
+      "id": "intel-8f736b10d33ff722",
+      "title": "韩国发布人形机器人安全指南：满足条件可不设围栏与工人同空间协作",
+      "title_zh": "韩国发布人形机器人安全指南：满足条件可不设围栏与工人同空间协作",
+      "summary_zh": "IT之家 12 月 29 日消息，据韩联社于韩国标准时间 12 月 29 日报道，在国际安全标准尚未正式出台之际，韩国政府已率先推出人形机器人相关安全规范。 韩国产业通商部与雇佣劳动部于当地时间 12 月 29 日宣布，已先行制定并发布《人形机器人安全指南》，旨在促进人形机器人在工业现场的落地应用并保障劳动者安全。 近年来，人形机器人在工业现场的引入步伐明显加快，但细化安全标准仍属空白。使用人形机器人的韩国企业虽须遵守韩国《产业安全保健法》规定的一般风险评估与安全措施义务，却连可供参考的国际标准都尚未建立。 为此，韩国产业通商部与雇佣劳动部广泛听取了机器人制造企业、标准与安全专家、韩国机器人产业振兴院及韩国产业安全保健公团等相关机构的意见，结合双足型与轮式人形机器人的各自特点完成了指南编制。 在具体内容上，该指南首先针对行走、移动及作业过程中可能出现的风险分类明确了应对标准。...",
+      "impact_zh": "关注人形机器人对产业链供需、资本开支或国产替代预期的影响。",
+      "future_event": "",
+      "layer": "物理AI",
+      "sector": "具身智能",
+      "engine_bucket": "physical_ai",
       "importance": 4,
       "source": "IT之家",
-      "published_at": "Mon, 28 Dec 2026 07:04:58 GMT",
-      "url": "https://www.ithome.com/1/048/457.htm",
+      "published_at": "Tue, 29 Dec 2026 07:07:06 GMT",
+      "url": "https://www.ithome.com/1/049/105.htm",
       "matched_keywords": [
-        "芯片"
+        "人形机器人"
       ],
       "state": "O"
     }

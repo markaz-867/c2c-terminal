@@ -1,22 +1,80 @@
 {
-  "asof_date": "2026-12-28",
+  "asof_date": "2026-12-29",
   "is_intraday": false,
   "entry_price_basis": "next_open",
   "market_gate": {
     "mode": "defensive",
     "label": "🛡️ 防守轻仓 0.35×",
     "message": "🛡️ 防守轻仓 0.35×（三大指数 MA60 偏弱）",
-    "s0_count": 13,
+    "s0_count": 11,
     "total_sectors": 15,
-    "s0_ratio": 0.8667,
-    "stock_s0_count": 89,
+    "s0_ratio": 0.7333,
+    "stock_s0_count": 95,
     "stock_total": 116,
-    "stock_s0_ratio": 0.7672,
+    "stock_s0_ratio": 0.819,
     "gross_cap": 0.35,
     "ma60_up_cnt": 0,
     "ma20_up_cnt": 0
   },
-  "new_alerts": [],
+  "new_alerts": [
+    {
+      "code": "688019",
+      "name": "安集科技",
+      "sector": "上游小金属材料",
+      "sector_regime": "S0",
+      "sector_crowd_pct": 29.6,
+      "shrink_5_20": 0.6786,
+      "track_tier": "core",
+      "primary_pool": "trend_pullback",
+      "matched_pools": [
+        "trend_pullback"
+      ],
+      "score": 39.1,
+      "tp_score": 71.67,
+      "engine_bucket": "resource",
+      "regime": "S3",
+      "last": 217.48,
+      "chg_pct": 1.53,
+      "avg_amount_20d_yi": 13.9689,
+      "stop_price": 211.3468,
+      "entry_plan": {
+        "execution_stage": "confirmed_close",
+        "action_window": "下一交易日开盘（09:25 竞价 / 09:30 开盘）",
+        "action_window_short": "下一交易日开盘(09:25–09:30)",
+        "reference_price": 217.48,
+        "price_low": 212.4,
+        "price_high": 223.37,
+        "band_pct": 2.71,
+        "abort_below": 211.35,
+        "no_chase_above_pct": 2.71,
+        "discipline_note": "低开破止损(211.35)放弃 · 高开超+2.7%不追高"
+      },
+      "invalidation": "跌破 MA60（211.35）或跌破买入后最高价回撤2.5×ATR（187.96）或退回 S0",
+      "invalidation_spec": {
+        "regime": "S3",
+        "atr14_pct": 5.43,
+        "atr_stop": 193.86167199999997,
+        "low_10d": null,
+        "ma20": null,
+        "ma20_consec_days": null,
+        "ma60": 211.3468,
+        "trailing_high": 217.48,
+        "trailing_stop": 187.95709,
+        "allow_s0_exit": true,
+        "primary_stop_price": 211.3468
+      },
+      "atr14_pct": 5.43,
+      "trigger_reasons": [
+        "S3 主升回踩，V3.6 评分 71.7，MA20乖离Z -1.55，缩量比 0.68×"
+      ],
+      "suggested_weight_pct": 20.0,
+      "signal_price": 217.48,
+      "entry_rule": "next_open",
+      "fill_price": null,
+      "fill_status": "pending_next_open",
+      "entry_price": 217.48
+    }
+  ],
   "corr_deduped": [],
   "crowd_blocked": [],
   "pending_exits": [],
@@ -36,7 +94,7 @@
       "event": "new_alert",
       "fill_price": 211.5,
       "fill_status": "filled_next_open",
-      "invalidation": "跌破 MA60（209.84）或跌破买入后最高价回撤2.5×ATR（194.59）或退回 S0",
+      "invalidation": "跌破 MA60（209.90）或跌破买入后最高价回撤2.5×ATR（194.59）或退回 S0",
       "invalidation_spec": {
         "regime": "S3",
         "atr14_pct": 7.78,
@@ -44,11 +102,11 @@
         "low_10d": null,
         "ma20": null,
         "ma20_consec_days": null,
-        "ma60": 209.8432,
+        "ma60": 209.8958,
         "trailing_high": 241.58,
         "trailing_stop": 194.59269,
         "allow_s0_exit": true,
-        "primary_stop_price": 209.8432
+        "primary_stop_price": 209.8958
       },
       "last": 213.37,
       "matched_pools": [
@@ -63,7 +121,7 @@
       "sector_regime": "S1",
       "shrink_5_20": null,
       "signal_price": 213.37,
-      "stop_price": 209.8432,
+      "stop_price": 209.8958,
       "suggested_weight_pct": 20.0,
       "tp_score": 62.5,
       "track_tier": "core",
@@ -71,10 +129,10 @@
         "S3 主升回踩，V3.6 评分 62.5，MA20乖离Z +0.05"
       ],
       "fill_date": "2026-12-15",
-      "days_held": 13,
-      "current_price": 213.18,
+      "days_held": 14,
+      "current_price": 216.1,
       "current_regime": "S3",
-      "current_ret_pct": 0.79,
+      "current_ret_pct": 2.17,
       "post_entry_high": 241.58,
       "suggested_min_hold_days": 15
     }
@@ -103,6 +161,67 @@
     }
   },
   "recent_history": [
+    {
+      "code": "688019",
+      "name": "安集科技",
+      "sector": "上游小金属材料",
+      "sector_regime": "S0",
+      "sector_crowd_pct": 29.6,
+      "shrink_5_20": 0.6786,
+      "track_tier": "core",
+      "primary_pool": "trend_pullback",
+      "matched_pools": [
+        "trend_pullback"
+      ],
+      "score": 39.1,
+      "tp_score": 71.67,
+      "engine_bucket": "resource",
+      "regime": "S3",
+      "last": 217.48,
+      "chg_pct": 1.53,
+      "avg_amount_20d_yi": 13.9689,
+      "stop_price": 211.3468,
+      "entry_plan": {
+        "execution_stage": "confirmed_close",
+        "action_window": "下一交易日开盘（09:25 竞价 / 09:30 开盘）",
+        "action_window_short": "下一交易日开盘(09:25–09:30)",
+        "reference_price": 217.48,
+        "price_low": 212.4,
+        "price_high": 223.37,
+        "band_pct": 2.71,
+        "abort_below": 211.35,
+        "no_chase_above_pct": 2.71,
+        "discipline_note": "低开破止损(211.35)放弃 · 高开超+2.7%不追高"
+      },
+      "invalidation": "跌破 MA60（211.35）或跌破买入后最高价回撤2.5×ATR（187.96）或退回 S0",
+      "invalidation_spec": {
+        "regime": "S3",
+        "atr14_pct": 5.43,
+        "atr_stop": 193.86167199999997,
+        "low_10d": null,
+        "ma20": null,
+        "ma20_consec_days": null,
+        "ma60": 211.3468,
+        "trailing_high": 217.48,
+        "trailing_stop": 187.95709,
+        "allow_s0_exit": true,
+        "primary_stop_price": 211.3468
+      },
+      "atr14_pct": 5.43,
+      "trigger_reasons": [
+        "S3 主升回踩，V3.6 评分 71.7，MA20乖离Z -1.55，缩量比 0.68×"
+      ],
+      "suggested_weight_pct": 20.0,
+      "signal_price": 217.48,
+      "entry_rule": "next_open",
+      "fill_price": null,
+      "fill_status": "pending_next_open",
+      "entry_price": 217.48,
+      "event": "new_alert",
+      "date": "2026-12-29",
+      "entry_stop_price": 211.3468,
+      "entry_regime": "S3"
+    },
     {
       "code": "688981",
       "date": "2026-12-24",
