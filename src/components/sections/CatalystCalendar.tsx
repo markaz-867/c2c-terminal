@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { CalendarClock, Search } from 'lucide-react';
 import type { BoardsData, CatalystStatusMap, CatalystStatusValue, DrawerPayload, EvidenceGrade } from '../../types/c2c';
-import { CATALYST_STATUS_LABEL, isDueSoon, mergeCatalystStatuses, overdueCount, saveCatalystOverride } from '../../utils/catalyst';
+import { CATALYST_STATUS_LABEL, diffDays, isDueSoon, mergeCatalystStatuses, overdueCount, saveCatalystOverride } from '../../utils/catalyst';
 
 interface Props {
   boards: BoardsData;
@@ -46,7 +46,7 @@ export function CatalystCalendar({ boards, onOpen, onNavigate, catalystStatus, a
         <div>
           <h2 className="serif text-[17px] font-bold">五 · 全链路统一催化日历</h2>
           <p className="mt-0.5 text-[11px] text-ink-2">
-            [S] 研究快照 · 54 条关键催化与跟踪节点聚合，点击卡片查看全文并一键跳回赛道。
+            研究快照 · {all.length} 条关键催化与跟踪节点聚合，精确单日事件自动标注倒计时，点击卡片查看全文。
           </p>
         </div>
         <span className="chip chip-s num">{filtered.length} / {all.length} 条</span>
@@ -110,6 +110,10 @@ export function CatalystCalendar({ boards, onOpen, onNavigate, catalystStatus, a
             >
               <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-ink-3">
                 <span className="num">{c.window}</span>
+                {statuses?.items[c.id]?.date_precision === 'day' && statuses.items[c.id].event_date && (() => {
+                  const d = diffDays(statuses.items[c.id].event_date ?? null, asofDate);
+                  return d != null && d >= 0 ? <span className="chip border-accent text-accent num">精确日 · 距今 {d} 天</span> : null;
+                })()}
                 <span className="chip chip-c">[{c.grade}] {GRADE_LABEL[c.grade]}</span>
                 {c.isKey && <span className="chip chip-l">关键节点</span>}
                 {statuses?.items[c.id] && <span className="chip">{CATALYST_STATUS_LABEL[statuses.items[c.id].status]}</span>}

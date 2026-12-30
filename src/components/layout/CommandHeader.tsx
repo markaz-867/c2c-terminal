@@ -116,12 +116,11 @@ export function CommandHeader({
           <button
             type="button"
             onClick={onGotoGovernance}
-            className="flex h-8 items-center gap-1 rounded-md border border-amber/40 px-2 text-[11px] text-amber hover:bg-amber/10"
+            className="flex h-8 w-8 items-center justify-center rounded-md border border-line text-ink-2 hover:border-accent hover:text-accent"
             aria-label={`查看 ${warningsCount} 条口径警示`}
+            title={`口径说明（${warningsCount} 条）`}
           >
-            <ShieldAlert strokeWidth={1.75} size={14} />
-            <span className="hidden sm:inline">口径</span>
-            <span className="num hidden sm:inline">({warningsCount})</span>
+            <ShieldAlert strokeWidth={1.75} size={15} />
           </button>
         </div>
       </div>

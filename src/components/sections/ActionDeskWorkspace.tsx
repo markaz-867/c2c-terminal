@@ -92,7 +92,15 @@ function Rules({ rules }: Pick<Props, 'rules'>) {
 function Ribbon({ alerts, snapshot, accountProfile: profile, onChange, onReview, onCalendar, intelLatest, catalystStatus, catalystProposals }: Props) {
   const gate = alerts?.market_gate;
   const exposure = alerts && profile.capitalYuan * profile.riskPerTradePct / 100 * alerts.tracking_watchlist.length;
-  const first = alerts?.tracking_watchlist[0];
+  const tightest = alerts?.tracking_watchlist.reduce<{ name: string; stop: number; cushion: number | null } | null>((best, item) => {
+    const stop = item.invalidation_spec?.primary_stop_price ?? null;
+    const cur = item.current_price;
+    if (stop == null || stop <= 0) return best;
+    const cushion = cur != null && cur > 0 ? (cur - stop) / cur * 100 : null;
+    if (!best) return { name: item.name, stop, cushion };
+    if (cushion != null && (best.cushion == null || cushion < best.cushion)) return { name: item.name, stop, cushion };
+    return best;
+  }, null);
   const exits = alerts?.pending_exits?.length ?? 0;
   const enabled = boards.filter(b => profile.enabledBoards[b]);
   const risk = intelLatest?.stock_announcements.filter(a => a.risk_level === 'risk').length;
@@ -127,7 +135,7 @@ function Ribbon({ alerts, snapshot, accountProfile: profile, onChange, onReview,
         <strong className={value}>{alerts?.tracking_watchlist.length ?? NA} 只</strong>
         {exits > 0 && <b className="rounded-full bg-red-500/10 px-2 py-1 text-red-500">明日拟退出 {exits} 只</b>}
       </div>
-      {first && <p>{first.name} 主止损位 <b className="num text-ink">{fmtPrice(first?.invalidation_spec?.primary_stop_price)}</b></p>}
+      {tightest && <p>{tightest.name} 主止损位 <b className="num text-ink">{fmtPrice(tightest.stop)}</b>{tightest.cushion != null && <span className={`ml-1 num font-semibold ${tightest.cushion < 2 ? 'text-red-500' : tightest.cushion < 3 ? 'text-amber' : 'text-ink-3'}`}>（安全垫 {fmtPct(tightest.cushion, 1)}）</span>}</p>}
       <p>估算止损总敞口 <b className="num text-ink">{exposure == null ? NA : '≤ ¥' + fmtNum(exposure)}</b></p>
       <p>实际敞口以个人持仓股数与止损距为准</p>
     </section>
@@ -146,7 +154,7 @@ function Barometer({ data, onRadar }: { data: SemiEquipAuditData['engine_scissor
   return <section className="card space-y-3 p-4">
     <Heading glyph={Compass}>地缘双引擎晴雨表</Heading>
     <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-3 gap-y-2 text-[11px]">
-      <span className="text-ink-3">[O] 阵营</span><span>20 日涨跌</span><span className="text-right">拥挤度</span>
+      <span className="text-ink-3">观察阵营</span><span>20 日涨跌</span><span className="text-right">拥挤度</span>
       {data.engines.map(e => <div className="contents" key={e.key}>
         <span title={e.asof_date}>{stripUiEmoji(e.label)}</span>
         <b className={`num text-right ${numClass(e.ret20_pct)}`}>{fmtPct(e.ret20_pct)}</b>
@@ -176,13 +184,13 @@ function Intel({ intelLatest, catalystProposals }: Props) {
   return <section id="sec-review" className="section-anchor card space-y-3 p-4 text-[11px] leading-relaxed">
     <Heading glyph={Radar}>公告排雷与产业情报</Heading>
     {!intelLatest ? <p>情报数据暂不可用</p> : <>
-      <p className="text-ink-3">[L] 官方公告 / [O] 情报观察 · {intelLatest._meta.asof_date}</p>
+      <p className="text-ink-3">官方公告与产业观察 · {intelLatest._meta.asof_date}</p>
       {notices.length ? notices.map(n => <div key={n.art_code} className={n.risk_level === 'risk' ? 'rounded bg-red-500/10 p-2 text-red-500' : 'text-ink-2'}>
         {announcementBadge(n)} <b>{n.name}</b> · {n.notice_date}
         <a className="block hover:underline" href={n.url} target="_blank" rel="noreferrer">{stripUiEmoji(n.title)}</a>
       </div>) : <p>暂无公告排雷项</p>}
       {news?.length ? news.map(n => <article key={n.id} className="space-y-1 border-t border-line pt-3 text-xs leading-relaxed">
-        <b className="text-ink"><span className="text-accent">[O]</span> {stripUiEmoji(n.title_zh || n.title)}</b>
+        <b className="text-ink"><span className="mr-1 rounded bg-accent/10 px-1 py-0.5 text-[10px] font-medium text-accent">观察</span>{stripUiEmoji(n.title_zh || n.title)}</b>
         {n.summary_zh !== n.title_zh && <p className="line-clamp-3 text-ink-2">{stripUiEmoji(n.summary_zh)}</p>}
         <a className="text-accent hover:underline" href={n.url} target="_blank" rel="noreferrer">{stripUiEmoji(n.source)} · 原文直链 ↗</a>
       </article>) : <p>今日暂无硬核产业情报</p>}
@@ -245,11 +253,20 @@ function Decisions({ alerts, intelLatest, snapshot, onOpen, rules, accountProfil
         const notice = announcements.get(x.code)?.[0];
         const entry = x.fill_price ?? x.entry_price;
         const basis = x.fill_status === 'filled_next_open' ? '次日开盘价成交' : x.fill_status === 'filled_next_close' ? '次日收盘' : '待次日开盘';
+        const primaryStop = x.invalidation_spec?.primary_stop_price ?? null;
+        const trailingStop = x.invalidation_spec?.trailing_stop ?? null;
+        const stopCushion = primaryStop != null && x.current_price != null && x.current_price > 0 ? (x.current_price - primaryStop) / x.current_price * 100 : null;
+        const trailCushion = trailingStop != null && x.current_price != null && x.current_price > 0 ? (x.current_price - trailingStop) / x.current_price * 100 : null;
         return <article key={x.code} className="card relative space-y-3 p-4 transition hover:border-accent">
           <header className="flex flex-wrap items-center gap-2">
             <button disabled={!row} className="text-base font-semibold after:absolute after:inset-0"
               onClick={() => row && onOpen({ kind: 'equity', row })}>{x.name} <span className="code-font text-xs text-ink-3">{x.code}</span></button>
             <span className="text-ink-3">{x.date} 入池</span>
+            {stopCushion != null && stopCushion < 3 && (
+              <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold num ${stopCushion < 2 ? 'bg-red-500/15 text-red-500' : 'bg-amber/15 text-amber'}`}>
+                临近止损 · 安全垫 {fmtPct(stopCushion, 1)}
+              </span>
+            )}
             {notice && <span className="relative">{announcementBadge(notice)}</span>}
             <span className="ml-auto rounded-full bg-surface-2 px-2 py-1">持有 {x.days_held ?? NA}天 / 建议≥{x.suggested_min_hold_days ?? rules?.market_gate.min_hold_days ?? 15}天</span>
           </header>
@@ -259,7 +276,13 @@ function Decisions({ alerts, intelLatest, snapshot, onOpen, rules, accountProfil
             <span className="ml-auto">浮盈亏 <b className={`num text-2xl ${numClass(x.current_ret_pct)}`}>{fmtPct(x.current_ret_pct)}</b></span>
           </div>
           <PriceGaugeBar mode="holding" entryPrice={entry} current={x.current_price}
-            stopPrice={x.invalidation_spec?.primary_stop_price ?? null} high={x.post_entry_high ?? x.invalidation_spec?.trailing_high ?? null} />
+            stopPrice={primaryStop} high={x.post_entry_high ?? x.invalidation_spec?.trailing_high ?? null} />
+          {trailingStop != null && (
+            <div className="flex flex-wrap gap-3 text-[11px] text-ink-3 num">
+              <span>主止损 ¥{fmtPrice(primaryStop)}（距 {fmtPct(stopCushion, 1)}）</span>
+              <span>移动止损 ¥{fmtPrice(trailingStop)}（距 {fmtPct(trailCushion, 1)}）</span>
+            </div>
+          )}
           <p className="leading-relaxed text-ink-2"><b className="chip">{x.current_regime}</b> <b className="text-red-500">失效红线</b> · {signalText(x.invalidation)}</p>
         </article>;
       }) : <p className="card p-4 text-ink-3">暂无跟踪标的</p>}

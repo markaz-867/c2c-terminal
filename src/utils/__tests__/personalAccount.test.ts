@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  boardOfCode, buildTradeLogCsv, computeExecutionDeviation, summarizeTradeDeviations, fallbackEtfForSector, loadAccountProfile, loadTradeLogs,
+  boardOfCode, buildTradeLogCsv, computeExecutionDeviation, exportTradeLogsJson, mergeTradeLogs,
+  parseTradeLogsBackup, summarizeTradeDeviations, fallbackEtfForSector, loadAccountProfile, loadTradeLogs,
   saveAccountProfile, saveTradeLogs, sizeSignalForAccount, type PersonalTradeLogItem,
 } from '../personalAccount';
 
@@ -97,5 +98,14 @@ describe('执行偏差', () => {
   });
   it('CSV 输出计划参考价和百分数', () => {
     expect(buildTradeLogCsv([above])).toMatch(/,20,5\.00$/);
+  });
+  it('支持 JSON 备份导出、解析校验与按 id 去重合并', () => {
+    const raw = exportTradeLogsJson([above]);
+    const parsed = parseTradeLogsBackup(raw);
+    expect(parsed).toEqual([above]);
+    expect(parseTradeLogsBackup('{invalid')).toBeNull();
+    const older = { ...trade, id: '2', createdAt: '2026-12-20T08:00:00Z' };
+    const merged = mergeTradeLogs([above], [above, older]);
+    expect(merged.map((x) => x.id)).toEqual(['1', '2']);
   });
 });

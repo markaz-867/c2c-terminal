@@ -335,6 +335,29 @@ def _announcement_alert_panel(intel_path: Path = SIGNALS_DIR / "intel_latest.jso
     return _columns([_col([_md(f"**📢 持仓/观察池公告排雷提醒**\n{lines}")], weight=1, padding="8px 10px 8px 10px")], "orange")
 
 
+def _stop_cushion_alert_panel(alerts: Dict[str, Any], threshold_pct: float = 2.0) -> Any:
+    tracking = alerts.get("tracking_watchlist") or []
+    pending_codes = {str(x.get("code")) for x in (alerts.get("pending_exits") or [])}
+    warnings: List[Tuple[float, str]] = []
+    for item in tracking:
+        code = str(item.get("code") or "")
+        if code in pending_codes:
+            continue
+        cur = item.get("current_price")
+        stop = (item.get("invalidation_spec") or {}).get("primary_stop_price") or item.get("stop_price")
+        if not isinstance(cur, (int, float)) or not isinstance(stop, (int, float)) or cur <= 0 or stop <= 0:
+            continue
+        cushion = (cur - stop) / cur * 100.0
+        if cushion < threshold_pct:
+            name = str(item.get("name") or code).replace("`", "").replace("**", "")
+            warnings.append((cushion, f"· **{name}**（{code}）　现价 {fmt_num(cur)} · 主止损 {fmt_num(stop)} · 安全垫 **{cushion:+.1f}%**"))
+    if not warnings:
+        return None
+    warnings.sort(key=lambda x: x[0])
+    body = "\n".join(line for _, line in warnings[:5])
+    return _columns([_col([_md(f"**⚠️ 持仓临近止损预警（安全垫 < {threshold_pct:.0f}%）**\n{body}")], weight=1, padding="8px 10px 8px 10px")], "orange")
+
+
 def _card_button_row(site_url: str, items: List[Dict[str, Any]]) -> Dict[str, Any]:
     columns = []
     if site_url:
@@ -424,6 +447,9 @@ def build_card(site_url: str, mode: str = "close", alerts_file: str = "public/da
             _col([_md(f"**跟踪**\n**{len(alerts.get('tracking_watchlist') or [])}**")], padding="6px 8px 6px 8px"),
         ], "grey"))
         elements.extend(_alert_section_v2(alerts, mode))
+        stop_alert = _stop_cushion_alert_panel(alerts)
+        if stop_alert:
+            elements.append(stop_alert)
         subtitle = "14:25 实时盘中"
         title = f"C2C 智算罗盘 · 盘中快讯 · {latest_date}"
     else:
@@ -445,6 +471,9 @@ def build_card(site_url: str, mode: str = "close", alerts_file: str = "public/da
             announcement_alert = _announcement_alert_panel(Path(intel_file))
             if announcement_alert:
                 elements.append(announcement_alert)
+            stop_alert = _stop_cushion_alert_panel(alerts)
+            if stop_alert:
+                elements.append(stop_alert)
             proposal_alert = _proposal_alert_panel(Path(proposals_file))
             if proposal_alert:
                 elements.append(proposal_alert)
@@ -547,7 +576,7 @@ def main() -> int:
 
         self_alerts = Path(tempfile.gettempdir()) / "c2c-selftest-alerts.json"
         sample_item = lambda index: {"name": f"测试标的{index}", "code": f"00000{index}", "sector": "光模块", "sector_regime": "S2", "primary_pool": "trend_pullback", "engine_bucket": "overseas" if index % 2 else "domestic", "suggested_weight_pct": 12.5, "tp_score": 60 - index, "score": 60 - index, "regime": "S2", "last": 12.34 + index, "chg_pct": 1.23, "trigger_reasons": ["评分 60"], "invalidation": "收盘跌破 MA20（193.16）连续2日不收回，或跌破2×ATR止损位（166.20），或退回 S0（任一触发即失效）"}
-        self_alerts.write_text(json.dumps({"market_gate": {"label": "✅ 顺势活跃期"}, "pending_exits": [{"name": "待退出", "code": "000008"}], "new_alerts": [sample_item(i) for i in range(1, 5)], "crowd_blocked": [{"name": "过热股", "sector": "光模块"}], "invalidated_today": [{"name": "失效标的", "code": "000009", "ret_pct": -2.5, "exit_reason": "跌破止损"}], "tracking_watchlist": [{"name": "跟踪标的", "current_ret_pct": 0.0, "days_held": 2}]}, ensure_ascii=False), encoding="utf-8")
+        self_alerts.write_text(json.dumps({"market_gate": {"label": "✅ 顺势活跃期"}, "pending_exits": [{"name": "待退出", "code": "000008"}], "new_alerts": [sample_item(i) for i in range(1, 5)], "crowd_blocked": [{"name": "过热股", "sector": "光模块"}], "invalidated_today": [{"name": "失效标的", "code": "000009", "ret_pct": -2.5, "exit_reason": "跌破止损"}], "tracking_watchlist": [{"name": "跟踪标的", "code": "603893", "current_price": 101.0, "stop_price": 100.0, "invalidation_spec": {"primary_stop_price": 100.0}, "current_ret_pct": 0.0, "days_held": 2}]}, ensure_ascii=False), encoding="utf-8")
         self_intel = Path(tempfile.gettempdir()) / "c2c-selftest-intel.json"
         self_proposals = Path(tempfile.gettempdir()) / "c2c-selftest-proposals.json"
         self_intel.write_text(json.dumps({"stock_announcements": [{"name": "测试标的1", "code": "000001", "risk_level": "risk", "title": "业绩预亏公告"}, {"name": "测试标的2", "code": "000002", "risk_level": "positive", "badge": "🟢 积极催化", "title": "重大合同中标"}], "industry_intel": [{"title_zh": "Blackwell 产业链", "impact_zh": "关注供需变化", "url": "https://example.invalid/intel", "state": "O"}]}, ensure_ascii=False), encoding="utf-8")
@@ -563,8 +592,9 @@ def main() -> int:
         assert "C2C 智算罗盘 · 盘中快讯" in intraday_blob and "三大宽基" not in intraday_blob
         for needle in ("上证", "创业板", "科创", "V3.8-Frozen 正式买点信号", "下一交易日开盘(09:25–09:30)", "四维打分观察榜 Top 3（仅观察 · 非买点信号", "不代表 V3.8-Frozen 买点信号", "不构成投资建议", "collapsible_panel", "background_style", "主升回踩", "出海链", "建议", "12.5%"):
             assert needle in text_blob, needle
-        for needle in ("持仓/观察池公告排雷提醒", "C2C 硬核产业情报与公告雷达", "[O] Blackwell 产业链", "待人工审核催化剂提议"):
+        for needle in ("持仓/观察池公告排雷提醒", "持仓临近止损预警", "C2C 硬核产业情报与公告雷达", "[O] Blackwell 产业链", "待人工审核催化剂提议"):
             assert needle in text_blob, needle
+        assert "持仓临近止损预警" in intraday_blob
         assert "盘中预览·待收盘确认后次日开盘" in intraday_blob
         assert "V3.8-Frozen 盘中预览信号" in intraday_blob
         panel = next(el for el in payload["card"]["body"]["elements"] if "四维打分观察榜" in str(el))

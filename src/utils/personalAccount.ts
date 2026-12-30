@@ -144,3 +144,42 @@ export function buildTradeLogCsv(logs: PersonalTradeLogItem[]) {
     computeExecutionDeviation(row.plannedPrice, row.fillPrice)?.toFixed(2) ?? null].map(csvCell).join(','));
   return '\uFEFF' + [header, ...rows].join('\r\n');
 }
+
+function isValidTradeLogRow(row: unknown): row is PersonalTradeLogItem {
+  if (!row || typeof row !== 'object') return false;
+  const r = row as Record<string, unknown>;
+  return ['id', 'signalDate', 'code', 'name', 'systemAction', 'deviationReason', 'createdAt'].every(k => typeof r[k] === 'string')
+    && typeof r.myAction === 'string' && Object.keys(actionLabels).includes(r.myAction)
+    && (r.fillPrice === null || (typeof r.fillPrice === 'number' && Number.isFinite(r.fillPrice)))
+    && (r.shares === null || (typeof r.shares === 'number' && Number.isInteger(r.shares)));
+}
+
+export function exportTradeLogsJson(logs: PersonalTradeLogItem[]): string {
+  return JSON.stringify({ schema: 'c2c.personal.trades.v1', exportedAt: new Date().toISOString(), logs }, null, 2);
+}
+
+export function parseTradeLogsBackup(raw: string): PersonalTradeLogItem[] | null {
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    const rows = Array.isArray(parsed) ? parsed : (parsed && typeof parsed === 'object' && Array.isArray((parsed as { logs?: unknown }).logs) ? (parsed as { logs: unknown[] }).logs : null);
+    if (!rows) return null;
+    return rows.filter(isValidTradeLogRow).map(row => ({
+      ...row,
+      plannedPrice: typeof row.plannedPrice === 'number' && Number.isFinite(row.plannedPrice) ? row.plannedPrice : null,
+    }));
+  } catch {
+    return null;
+  }
+}
+
+export function mergeTradeLogs(existing: PersonalTradeLogItem[], incoming: PersonalTradeLogItem[]): PersonalTradeLogItem[] {
+  const seen = new Set(existing.map(x => x.id));
+  const merged = [...existing];
+  for (const row of incoming) {
+    if (!seen.has(row.id)) {
+      merged.push(row);
+      seen.add(row.id);
+    }
+  }
+  return merged.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
