@@ -61,7 +61,7 @@ describe('工作台导航', () => {
       const markup = renderToStaticMarkup(createElement(component, props));
       expect(markup.match(/<button/g)).toHaveLength(4);
       expect(markup.match(/aria-current="page"/g)).toHaveLength(1);
-      expect(markup).toMatch(/aria-current="page"[^]*?<\/svg>(行业与地缘|雷达)/);
+      expect(markup).toMatch(/aria-current="page"[^>]*>(行业与地缘|雷达)/);
       expect(markup).toContain('新预警</span>7');
     }
   });

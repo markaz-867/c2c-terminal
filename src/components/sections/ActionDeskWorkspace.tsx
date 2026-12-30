@@ -1,4 +1,3 @@
-import { Activity, AlertTriangle, Clock3, Compass, History, Radar, ShieldCheck, Target, Wallet, type LucideIcon } from 'lucide-react';
 import type {
   AlertCandidateItem, AlertHistoryItem, AlertRulesConfig, AlertsLatestData, CatalystProposalsData,
   CatalystStatusMap, DrawerPayload, IntelLatestData, SemiEquipAuditData, SnapshotData, StockAnnouncementItem,
@@ -29,10 +28,8 @@ interface Props {
   onCalendar?: () => void;
 }
 
-const icon = { size: 15, strokeWidth: 1.75, 'aria-hidden': true, className: 'mr-1.5 inline-block align-text-bottom' };
-
-function Heading({ glyph: Glyph, children }: { glyph: LucideIcon; children: string }) {
-  return <h3 className="font-semibold text-ink"><Glyph {...icon} />{children}</h3>;
+function Heading({ children }: { children: string }) {
+  return <h3 className="font-semibold text-ink">{children}</h3>;
 }
 
 function AlertPrice({ value }: { value: number | null | undefined }) { return <span className="num">{value == null ? NA : fmtNum(value, 2)}</span>; }
@@ -64,7 +61,7 @@ function AlertCandidateCard({ accountProfile, isIntraday, item, onOpen, snapshot
     <div className="mt-3 grid grid-cols-2 gap-2 text-[11px] text-ink-2 sm:grid-cols-4"><span>{item.primary_pool === 'trend_pullback' ? '回踩分' : '综合分'} <b className="num text-accent">{fmtNum(item.primary_pool === 'trend_pullback' ? (item.tp_score ?? item.score) : item.score, 1)}</b></span><span>状态 <b>{item.regime}</b></span><span>现价 <AlertPrice value={item.last} /></span><span className={numClass(item.chg_pct)}>今日 {fmtPct(item.chg_pct, 2)}</span></div>
     <div className="mt-2 text-[11px] text-ink-2">{item.suggested_weight_pct != null && <>ATR 逆波 建议仓位 <b className="num text-accent">{item.suggested_weight_pct.toFixed(1)}%</b> · </>}{item.shrink_5_20 != null && <>缩量比 <b className="num">{item.shrink_5_20.toFixed(2)}×</b> · </>}触发证据：{item.trigger_reasons.map(signalText).filter(Boolean).join('；') || NA}</div>
     {plan && <div className="mt-3 border-t border-line pt-3 text-[11px] leading-5 text-ink-2">
-      <b className="text-ink"><Clock3 {...icon} />开仓时间与参考区间</b>
+      <b className="text-ink">开仓时间与参考区间</b>
       <p>{stripUiEmoji(plan.action_window_short || plan.action_window)}</p>
       <PriceGaugeBar mode="entry" stopPrice={item.stop_price} low={plan.price_low} high={plan.price_high} current={plan.reference_price} />
       <p className="text-amber">{stripUiEmoji(plan.discipline_note)}</p>
@@ -111,7 +108,7 @@ function Ribbon({ alerts, snapshot, accountProfile: profile, onChange, onReview,
   const dot = !gate ? 'bg-ink-3' : gate.mode === 'defensive' ? 'bg-red-500' : gate.mode === 'cautious' ? 'bg-amber' : 'bg-emerald-500';
   return <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 xl:grid-cols-4">
     <section className={cell} title={stripUiEmoji(gate?.message)}>
-      <Heading glyph={Activity}>市场闸门与仓位上限</Heading>
+      <Heading>市场闸门与仓位上限</Heading>
       <div className="flex flex-wrap items-center gap-2">
         <strong className={value}>{gate?.gross_cap == null ? NA : fmtPct(gate.gross_cap * 100, 0, false)}</strong>
         <span className={`h-2 w-2 rounded-full ${dot}`} />{stripUiEmoji(gate?.label) || NA}
@@ -121,7 +118,7 @@ function Ribbon({ alerts, snapshot, accountProfile: profile, onChange, onReview,
       </div>
     </section>
     <section className={cell}>
-      <Heading glyph={Wallet}>个人风控与账户配置</Heading>
+      <Heading>个人风控与账户配置</Heading>
       <div className={value}>{profile.capitalYuan / 10000}万 <span className="text-ink-3">/</span> ≤{profile.riskPerTradePct}%</div>
       <div className="flex flex-wrap items-center gap-1">
         {enabled.length ? enabled.map(b => <span className="chip" key={b}>{boardLabels[b]}</span>) : '未开通板块'}
@@ -139,7 +136,7 @@ function Ribbon({ alerts, snapshot, accountProfile: profile, onChange, onReview,
       })()}
     </section>
     <section className={cell}>
-      <Heading glyph={ShieldCheck}>在轨持仓与保护状态</Heading>
+      <Heading>在轨持仓与保护状态</Heading>
       <div className="flex flex-wrap items-center gap-2">
         <strong className={value}>{alerts?.tracking_watchlist.length ?? NA} 只</strong>
         {exits > 0 && <b className="rounded-full bg-red-500/10 px-2 py-1 text-red-500">明日拟退出 {exits} 只</b>}
@@ -149,7 +146,7 @@ function Ribbon({ alerts, snapshot, accountProfile: profile, onChange, onReview,
       <p>实际敞口以个人持仓股数与止损距为准</p>
     </section>
     <section className={cell}>
-      <Heading glyph={Radar}>排雷与待核事件</Heading>
+      <Heading>排雷与待核事件</Heading>
       <div className={value}><span className={risk ? 'text-red-500' : ''}>{risk ?? NA}</span> / {pending ?? NA} / {overdue ?? NA}</div>
       <div className="flex flex-wrap gap-2">风险公告 / 待审核 / 逾期
         {onReview && <button className="ml-auto text-accent" onClick={onReview}>查阅情报</button>}
@@ -161,7 +158,7 @@ function Ribbon({ alerts, snapshot, accountProfile: profile, onChange, onReview,
 
 function Barometer({ data, onRadar }: { data: SemiEquipAuditData['engine_scissors']; onRadar: Props['onRadar'] }) {
   return <section className="card space-y-3 p-4">
-    <Heading glyph={Compass}>地缘双引擎晴雨表</Heading>
+    <Heading>地缘双引擎晴雨表</Heading>
     <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-3 gap-y-2 text-[11px]">
       <span className="text-ink-3">观察阵营</span><span>20 日涨跌</span><span className="text-right">拥挤度</span>
       {data.engines.map(e => <div className="contents" key={e.key}>
@@ -191,7 +188,7 @@ function Intel({ intelLatest, catalystProposals }: Props) {
   const autoHandled = catalystProposals ? autoHandledCatalystProposals(catalystProposals.proposals) : [];
   const news = intelLatest?.industry_intel.slice(0, 3);
   return <section id="sec-review" className="section-anchor card space-y-3 p-4 text-[11px] leading-relaxed">
-    <Heading glyph={Radar}>公告排雷与产业情报</Heading>
+    <Heading>公告排雷与产业情报</Heading>
     {!intelLatest ? <p>情报数据暂不可用</p> : <>
       <p className="text-ink-3">官方公告与产业观察 · {intelLatest._meta.asof_date}</p>
       {notices.length ? notices.map(n => <div key={n.art_code} className={n.risk_level === 'risk' ? 'rounded bg-red-500/10 p-2 text-red-500' : 'text-ink-2'}>
@@ -240,7 +237,7 @@ function Decisions({ alerts, intelLatest, snapshot, onOpen, rules, accountProfil
   return <>
     <section className="card space-y-3 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Heading glyph={Target}>今日正式买点信号</Heading>
+        <Heading>今日正式买点信号</Heading>
         <span className="chip">{alerts.is_intraday ? '盘中预览 · 待确认' : '收盘确认'} · {alerts.asof_date}</span>
       </div>
       {signals.length ? signals.map(item => <AlertCandidateCard key={item.code} item={item} accountProfile={accountProfile}
@@ -253,7 +250,7 @@ function Decisions({ alerts, intelLatest, snapshot, onOpen, rules, accountProfil
       <Rules rules={rules} />
     </section>
     <section className="space-y-3">
-      <Heading glyph={ShieldCheck}>在轨跟踪持仓监控</Heading>
+      <Heading>在轨跟踪持仓监控</Heading>
       {alerts.pending_exits?.map(x => <p key={x.code} className="rounded-lg bg-red-500/10 p-3 text-red-500">
         明日开盘拟退出 · {x.name} {x.pending_exit_from} {signalText(x.pending_exit_reason)} · 跌停锁死顺延
       </p>)}
@@ -297,7 +294,7 @@ function Decisions({ alerts, intelLatest, snapshot, onOpen, rules, accountProfil
       }) : <p className="card p-4 text-ink-3">暂无跟踪标的</p>}
     </section>
     <section className="card space-y-3 p-4">
-      <Heading glyph={History}>今日失效结算</Heading>
+      <Heading>今日失效结算</Heading>
       {closed.length ? closed.map(x => <div key={x.code} className="border-t border-line pt-3">
         <div className="flex flex-wrap items-center gap-2">
           <b>{x.name}</b><span className="code-font text-ink-3">{x.code}</span>持有 {x.days_held ?? NA}天
@@ -315,20 +312,20 @@ function Decisions({ alerts, intelLatest, snapshot, onOpen, rules, accountProfil
 }
 
 const headlineStyles = {
-  danger: [AlertTriangle, 'border-red-500 bg-red-500/10 text-red-700 dark:text-red-400'],
-  action: [Target, 'border-accent bg-accent/10 text-accent'],
-  warn: [AlertTriangle, 'border-amber bg-amber/10 text-amber-800 dark:text-amber-300'],
-  idle: [ShieldCheck, 'border-emerald-600 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'],
+  danger: 'border-red-500 bg-red-500/10 text-red-700 dark:text-red-400',
+  action: 'border-accent bg-accent/10 text-accent',
+  warn: 'border-amber bg-amber/10 text-amber-800 dark:text-amber-300',
+  idle: 'border-emerald-600 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300',
 } as const;
 
 export function ActionDeskWorkspace(props: Props) {
   const today = buildTodayHeadline(props.alerts, props.intelLatest, props.catalystProposals, props.accountProfile);
-  const [Glyph, tone] = headlineStyles[today.level];
+  const tone = headlineStyles[today.level];
   const data = props.semiEquipAudit?.engine_scissors;
   return <section id="today-action" className="mb-8 space-y-4 text-xs">
     <div role="status" className={`flex flex-wrap items-center gap-2 rounded-lg border px-4 py-3 ${tone}`}>
       <span className="h-2 w-2 rounded-full bg-current" />
-      <strong className="text-sm"><Glyph {...icon} />{today.headline}</strong>
+      <strong className="text-sm">{today.headline}</strong>
       <span className="text-ink-2 sm:ml-auto">{today.detail}</span>
     </div>
     <Ribbon {...props} />

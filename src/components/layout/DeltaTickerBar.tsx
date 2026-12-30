@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Bell, ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import type {
   CompareMode,
   DeltaLatest,
@@ -144,7 +144,6 @@ export function DeltaTickerBar({ delta, activeSnapshot, compareMode, diff, onOpe
     <div className="border-b border-line bg-surface">
       <div className="mx-auto flex min-h-10 max-w-[1600px] flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 md:px-5">
         <div className="flex shrink-0 items-center gap-1.5 text-[11px] font-semibold">
-          <Bell size={13} className="text-amber" />
           <span>每日异动</span>
           <span className="font-normal text-ink-3">{shortDate(displayDate)}</span>
           {compareMode.kind !== 'none' && <span className="chip chip-l">{compareLabel(compareMode)}</span>}

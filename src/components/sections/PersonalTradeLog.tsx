@@ -1,4 +1,3 @@
-import { NotebookPen } from 'lucide-react';
 import { fmtNum, fmtPct, NA, stripUiEmoji } from '../../utils/format';
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
@@ -68,7 +67,7 @@ export function PersonalTradeLog({ signalDate }: { signalDate?: string }) {
   }
 
   return <details className="card mt-3 p-3 text-[11px]">
-    <summary className="cursor-pointer font-semibold"><NotebookPen size={15} strokeWidth={1.75} aria-hidden className="mr-1 inline-block align-text-bottom" />个人实盘执行日志（本机存档 · 备份 / CSV）</summary>
+    <summary className="cursor-pointer font-semibold">个人实盘执行日志（本机存档 · 备份 / CSV）</summary>
     {summary.count > 0 && <p className="mt-3 rounded bg-surface-2 p-2 leading-relaxed">
       执行偏差汇总：已统计 {summary.count} 笔 · 平均偏差 {fmtPct(summary.avgDevPct)} · 累计滑点 {summary.totalImpactYuan == null ? NA : '¥' + fmtNum(summary.totalImpactYuan)}
       <span className="block text-ink-3">累计滑点仅计有股数的记录，正值表示成交价高于计划价。</span>

@@ -1,4 +1,3 @@
-import { Settings2, Zap } from 'lucide-react';
 import { useState } from 'react';
 import type { AlertsLatestData, CatalystProposalsData, CatalystStatusMap, IntelLatestData } from '../../types/c2c';
 import { formatEntryRange, resolveEntryPlan } from '../../utils/alerts';
@@ -31,7 +30,7 @@ export function TodayActionBanner({ alerts, intelLatest, catalystProposals, cata
   const card = 'min-w-0 rounded bg-surface-2 px-3 py-2 leading-5 text-ink-2';
   return <section id="today-action" className="card card-elevated mb-4 p-3 text-[11px]">
     <div className="mb-2 flex flex-wrap items-center gap-2">
-      <h2 className="text-[13px] font-semibold"><Zap size={15} strokeWidth={1.75} aria-hidden className="mr-1 inline-block align-text-bottom" />今日行动摘要（个人决策速览）</h2>
+      <h2 className="text-[13px] font-semibold">今日行动摘要（个人决策速览）</h2>
       <span className="rounded-full bg-surface-2 px-2 py-1">{profile.capitalYuan / 10000}万 · 单笔≤{profile.riskPerTradePct}% · {enabled.join('/') || '未开通板块'}</span>
       <span className="text-ink-3">{alerts?.asof_date}</span>
       <AccountSettings profile={profile} onChange={onChange} />
@@ -73,7 +72,7 @@ export function AccountSettings({ profile, onChange }: { profile: AccountProfile
   const [unsaved, setUnsaved] = useState(false);
   const update = (patch: Partial<AccountProfile>) => setUnsaved(!onChange({ ...profile, ...patch }));
   return <>
-      <button type="button" aria-expanded={open} title="个人账户设置（仅存本机）" className="ml-auto text-accent" onClick={() => setOpen(!open)}><Settings2 size={15} strokeWidth={1.75} aria-hidden className="mr-1 inline-block align-text-bottom" />设置<span className="sr-only">个人账户（仅存本机）</span>{open ? ' ▴' : ' ▾'}</button>
+      <button type="button" aria-expanded={open} title="个人账户设置（仅存本机）" className="ml-auto text-accent" onClick={() => setOpen(!open)}>设置<span className="sr-only">个人账户（仅存本机）</span>{open ? ' ▴' : ' ▾'}</button>
     {unsaved && <p className="text-amber">浏览器存储不可用，账户修改仅在本次页面有效。</p>}
     {open && <div className="my-2 flex w-full flex-wrap items-center gap-3 border-t border-line pt-2">
       <label>总资金（万元）<input type="number" min="0" step="any" required className={field} defaultValue={profile.capitalYuan / 10000}

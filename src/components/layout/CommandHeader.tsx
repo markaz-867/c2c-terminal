@@ -83,7 +83,7 @@ export function CommandHeader({
             aria-label="对比前收"
             aria-pressed={enableCompare}
           >
-            <GitCompareArrows strokeWidth={1.75} size={14} />
+            <GitCompareArrows strokeWidth={1.75} size={14} className="sm:hidden" />
             <span className="hidden sm:inline">对比前收</span>
           </button>
 
