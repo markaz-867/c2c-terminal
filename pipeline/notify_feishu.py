@@ -284,7 +284,8 @@ def _intel_panel(intel_path: Path = SIGNALS_DIR / "intel_latest.json", proposals
     proposals = load_json(proposals_path) if proposals_path.exists() else {}
     industry = intel.get("industry_intel") or []
     announcements = intel.get("stock_announcements") or []
-    pending = sum(1 for x in (proposals.get("proposals") or []) if x.get("status") == "pending_review")
+    pending_items = [x for x in (proposals.get("proposals") or []) if x.get("status") == "pending_review"]
+    pending = len(pending_items)
     lines: List[Dict[str, Any]] = []
     for item in industry[:3]:
         title = item.get("title_zh") or item.get("title") or "—"
@@ -299,10 +300,28 @@ def _intel_panel(intel_path: Path = SIGNALS_DIR / "intel_latest.json", proposals
     if summaries:
         lines.append(_md("**公告摘要**：" + "；".join(f"{x.get('name')}（{x.get('badge')}）{x.get('title')}" for x in summaries[:5])))
     if pending:
-        lines.append(_md(f"<font color='orange'>待人工审核催化剂提议：{pending} 条</font>"))
+        dates = [str(x.get("event_date") or x.get("due_date") or "待确认") for x in pending_items]
+        lines.append(_md(f"<font color='orange'>待人工审核催化剂提议：{pending} 条（事件日：{'、'.join(dates[:3])}）</font>"))
     if not lines:
         lines.append(_md("<font color='grey'>今日暂无可展示的硬核产业情报或公告摘要。</font>"))
     return _card_panel("**📡 C2C 硬核产业情报与公告雷达（点击展开）**", lines)
+
+
+def _proposal_alert_panel(proposals_path: Path = SIGNALS_DIR / "catalyst_proposals.json") -> Any:
+    if not proposals_path.exists():
+        return None
+    data = load_json(proposals_path)
+    items = [x for x in (data.get("proposals") or []) if x.get("status") == "pending_review"]
+    if not items:
+        return None
+    rows = []
+    for x in items[:5]:
+        ev_date = str(x.get("event_date") or x.get("due_date") or "待确认").replace("`", "")
+        title = str(x.get("title") or "—").replace("`", "").replace("**", "")
+        url = x.get("url") or ""
+        link = f" [原文]({url})" if url else ""
+        rows.append(f"· **{ev_date}**　{title}{link}")
+    return _columns([_col([_md(f"**📅 需你确认的精确日期催化剂（{len(items)} 条）**\n" + "\n".join(rows))], weight=1, padding="8px 10px 8px 10px")], "orange")
 
 
 def _announcement_alert_panel(intel_path: Path = SIGNALS_DIR / "intel_latest.json") -> Any:
@@ -426,6 +445,9 @@ def build_card(site_url: str, mode: str = "close", alerts_file: str = "public/da
             announcement_alert = _announcement_alert_panel(Path(intel_file))
             if announcement_alert:
                 elements.append(announcement_alert)
+            proposal_alert = _proposal_alert_panel(Path(proposals_file))
+            if proposal_alert:
+                elements.append(proposal_alert)
         candidates = compute_top_candidates(snap, load_json(STATIC_DIR / "stock_tags.json"), 3)
         ranking = [_md("<font color='grey'>以下为全池四维综合打分参考榜，不代表 V3.8-Frozen 买点信号，请勿直接据此次日开盘下单。</font>")]
         for x in candidates[:3]:
@@ -529,7 +551,7 @@ def main() -> int:
         self_intel = Path(tempfile.gettempdir()) / "c2c-selftest-intel.json"
         self_proposals = Path(tempfile.gettempdir()) / "c2c-selftest-proposals.json"
         self_intel.write_text(json.dumps({"stock_announcements": [{"name": "测试标的1", "code": "000001", "risk_level": "risk", "title": "业绩预亏公告"}, {"name": "测试标的2", "code": "000002", "risk_level": "positive", "badge": "🟢 积极催化", "title": "重大合同中标"}], "industry_intel": [{"title_zh": "Blackwell 产业链", "impact_zh": "关注供需变化", "url": "https://example.invalid/intel", "state": "O"}]}, ensure_ascii=False), encoding="utf-8")
-        self_proposals.write_text(json.dumps({"proposals": [{"id": "p1", "status": "pending_review"}]}, ensure_ascii=False), encoding="utf-8")
+        self_proposals.write_text(json.dumps({"proposals": [{"id": "p1", "title": "英伟达财报发布", "event_date": "2027-02-25", "due_date": "2027-02-25", "status": "pending_review"}]}, ensure_ascii=False), encoding="utf-8")
         payload = build_card("https://example.invalid/c2c/", "close", str(self_alerts), str(self_intel), str(self_proposals))
         text_blob = json.dumps(payload, ensure_ascii=False)
         assert payload.get("msg_type") == "interactive" and "C2C" in text_blob

@@ -316,26 +316,140 @@ def fetch_intel(errors: List[str]) -> Tuple[List[Dict[str, Any]], bool, bool]:
     return chosen[:10], health[0], health[1]
 
 
-def proposal_from_item(item: Dict[str, Any], created: str) -> Optional[Dict[str, Any]]:
+def extract_event_date(text: str) -> Tuple[str, str, Optional[str]]:
+    """严格提取未来事件日期，避免把年份区间（如 2027-2030）误截为 2027-20。"""
+    raw = str(text or "")
+    for pat in (
+        r"(?<!\d)(20\d{2})[-/](0?[1-9]|1[0-2])[-/](0?[1-9]|[12]\d|3[01])(?!\d)",
+        r"(20\d{2})\s*年\s*(0?[1-9]|1[0-2])\s*月\s*(0?[1-9]|[12]\d|3[01])\s*[日号]",
+    ):
+        m = re.search(pat, raw)
+        if m:
+            y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
+            try:
+                iso = dt.date(y, mo, d).isoformat()
+                return iso, "day", iso
+            except ValueError:
+                pass
+    qm = re.search(r"(20\d{2})\s*Q([1-4])", raw, re.I)
+    if qm:
+        return f"{qm.group(1)} Q{qm.group(2)}", "quarter", None
+    qzh = re.search(r"(20\d{2})\s*年?\s*第?([一二三四1-4])季度", raw)
+    if qzh:
+        qmap = {"一": "1", "二": "2", "三": "3", "四": "4"}
+        return f"{qzh.group(1)} Q{qmap.get(qzh.group(2), qzh.group(2))}", "quarter", None
+    for pat in (
+        r"(?<!\d)(20\d{2})[-/](0?[1-9]|1[0-2])(?!\d)",
+        r"(20\d{2})\s*年\s*(0?[1-9]|1[0-2])\s*月",
+    ):
+        mm = re.search(pat, raw)
+        if mm:
+            return f"{int(mm.group(1))}-{int(mm.group(2)):02d}", "month", None
+    return "待确认", "unknown", None
+
+
+def build_review_prompt(event_date: Optional[str], today: Optional[dt.date] = None) -> str:
+    if not event_date or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", event_date):
+        return ""
+    ref_day = today or now_bjt().date()
+    try:
+        delta = (dt.date.fromisoformat(event_date) - ref_day).days
+    except ValueError:
+        return ""
+    countdown = "今日窗口" if delta == 0 else (f"距今 {delta} 天" if delta > 0 else f"已过 {-delta} 天")
+    return f"需你核验 · 精确日期 {event_date}（{countdown}）：请确认官方出处后决定是否纳入正式催化剂日历。"
+
+
+def triage_proposal(prop: Dict[str, Any], today: Optional[dt.date] = None, now_iso: Optional[str] = None) -> Dict[str, Any]:
+    """智能分流：仅具备精确未来单日（YYYY-MM-DD）的硬催化保留 pending_review，其余系统自动归档。"""
+    item = dict(prop)
+    if item.get("status") != "pending_review":
+        return item
+    ref_day = today or now_bjt().date()
+    due_raw = str(item.get("due_date") or "").strip()
+    due, precision, event_date = extract_event_date(due_raw)
+    if precision != "day":
+        title_due, title_prec, title_ev = extract_event_date(f"{item.get('title', '')} {item.get('rationale', '')}")
+        if title_prec == "day":
+            due, precision, event_date = title_due, title_prec, title_ev
+        elif precision == "unknown" and due_raw and due_raw != "待确认":
+            due = "待确认"
+    item["due_date"] = due
+    item["date_precision"] = precision
+    item["event_date"] = event_date
+    if precision == "day" and event_date and event_date >= ref_day.isoformat():
+        item["needs_user_review"] = True
+        item["auto_handled"] = False
+        item["auto_reason"] = ""
+        item["review_prompt"] = build_review_prompt(event_date, ref_day)
+        return item
+    expired = bool(precision == "day" and event_date and event_date < ref_day.isoformat())
+    item["status"] = "rejected"
+    item["reviewed_at"] = now_iso or now_bjt().isoformat()
+    item["needs_user_review"] = False
+    item["auto_handled"] = True
+    item["auto_reason"] = "精确事件日期已过期，系统已自动归档" if expired else "无精确到单日（YYYY-MM-DD）的可交易事件日期，系统已自动过滤归档"
+    item["review_prompt"] = ""
+    return item
+
+
+def proposal_from_item(item: Dict[str, Any], created: str, today: Optional[dt.date] = None) -> Optional[Dict[str, Any]]:
     if item.get("engine_bucket") == "physical_ai":
         return None
     text = f"{item.get('title')} {item.get('summary_zh')} {item.get('impact_zh')} {item.get('future_event')}"
-    date = re.search(r"(?:20\d{2}[-/]\d{1,2}(?:[-/]\d{1,2})?|20\d{2}\s*Q[1-4]|(?:next quarter|下季度|明年|将于[^，。；]{0,20})(?:发布|投产|交付))", text, re.I)
+    due, precision, event_date = extract_event_date(text)
+    future_cue = re.search(r"(?:next quarter|下季度|明年|将于[^，。；]{0,20})(?:发布|投产|交付)", text, re.I)
     policy = any(x in text.lower() for x in ("财报", "政策", "出口管制", "关税", "earnings")) and item.get("importance", 0) >= 4
-    if not date and not policy: return None
-    due = date.group(0) if date else "待确认"
+    if precision == "unknown" and not future_cue and not policy:
+        return None
     pid = hashlib.sha256((item.get("url", "") + due + item.get("sector", "")).encode()).hexdigest()[:16]
-    return {"id": f"proposal-{pid}", "title": item.get("title_zh") or item.get("title"), "sector": item.get("sector", "算力产业链"), "layer": item.get("layer", "L2"), "due_date": due, "window": "未来事件窗口", "source": item.get("source", ""), "url": item.get("url", ""), "rationale": item.get("impact_zh", ""), "status": "pending_review", "created_at": created, "reviewed_at": ""}
+    base = {
+        "id": f"proposal-{pid}", "title": item.get("title_zh") or item.get("title"),
+        "sector": item.get("sector", "算力产业链"), "layer": item.get("layer", "L2"),
+        "due_date": due, "date_precision": precision, "event_date": event_date,
+        "window": "精确事件日" if precision == "day" else "未来事件窗口",
+        "source": item.get("source", ""), "url": item.get("url", ""),
+        "rationale": item.get("impact_zh", ""), "status": "pending_review",
+        "created_at": created, "reviewed_at": "",
+    }
+    return triage_proposal(base, today=today, now_iso=created)
 
 
-def update_proposals(items: List[Dict[str, Any]], path: Path = PROPOSALS_FILE, created: Optional[str] = None) -> Tuple[int, int]:
-    data = read_json(path, {"_meta": {}, "proposals": []}); proposals = data.get("proposals") or []; existing = {x.get("id") for x in proposals}; new = 0
+def update_proposals(items: List[Dict[str, Any]], path: Path = PROPOSALS_FILE, created: Optional[str] = None, today: Optional[dt.date] = None) -> Tuple[int, int]:
+    now_iso = created or now_bjt().isoformat()
+    ref_day = today or now_bjt().date()
+    data = read_json(path, {"_meta": {}, "proposals": []})
+    proposals = [triage_proposal(x, today=ref_day, now_iso=now_iso) for x in (data.get("proposals") or []) if isinstance(x, dict)]
+    existing = {x.get("id") for x in proposals}; new = 0
     for item in items:
-        proposal = proposal_from_item(item, created or now_bjt().isoformat())
-        if proposal and proposal["id"] not in existing: proposals.append(proposal); existing.add(proposal["id"]); new += 1
-    path.parent.mkdir(parents=True, exist_ok=True); data["_meta"] = {"updated_at_bjt": now_bjt().isoformat(), "note": "仅供人工审核；不会自动改写正式催化剂日历"}; data["proposals"] = proposals
+        proposal = proposal_from_item(item, now_iso, today=ref_day)
+        if proposal and proposal["id"] not in existing:
+            proposals.append(proposal); existing.add(proposal["id"])
+            if proposal.get("status") == "pending_review":
+                new += 1
+    path.parent.mkdir(parents=True, exist_ok=True)
+    data["_meta"] = {
+        "updated_at_bjt": now_bjt().isoformat(),
+        "note": "仅精确到单日（YYYY-MM-DD）的未来高优催化待人工确认；无精确单日或已过期噪声由系统自动过滤归档，永不自动改写正式催化剂日历",
+    }
+    data["proposals"] = proposals
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return sum(x.get("status") == "pending_review" for x in proposals), new
+
+
+def auto_triage_existing(proposals_path: Path = PROPOSALS_FILE, intel_path: Path = INTEL_FILE, today: Optional[dt.date] = None) -> Tuple[int, int]:
+    """独立执行一次存量提议智能分流，并同步更新 intel_latest.json 的待审计数。"""
+    before = read_json(proposals_path, {"_meta": {}, "proposals": []}).get("proposals") or []
+    before_pending = sum(1 for x in before if isinstance(x, dict) and x.get("status") == "pending_review")
+    pending, _ = update_proposals([], path=proposals_path, today=today)
+    if intel_path.exists():
+        intel = read_json(intel_path, {})
+        if isinstance(intel, dict):
+            summary = dict(intel.get("proposal_summary") or {})
+            summary["pending_count"] = pending
+            intel["proposal_summary"] = summary
+            intel_path.write_text(json.dumps(intel, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return before_pending, pending
 
 
 def review_proposal(pid: str, status: str, proposals_path: Path = PROPOSALS_FILE, catalyst_path: Path = CATALYST_FILE) -> bool:
@@ -400,24 +514,43 @@ def self_test() -> int:
     robot = deterministic_item(news, hard_match(news["title"]), 0)
     assert (robot["layer"], robot["sector"], robot["engine_bucket"], robot["state"]) == ("物理AI", "具身智能", "physical_ai", "O")
     assert proposal_from_item(robot, "") is None
+    assert extract_event_date("上海 2027-2030 年实现算力突破") == ("待确认", "unknown", None)
+    assert extract_event_date("NVIDIA 财报将于 2027-03-12 发布") == ("2027-03-12", "day", "2027-03-12")
+    assert extract_event_date("2027年4月8日 召开 GTC 大会") == ("2027-04-08", "day", "2027-04-08")
+    assert extract_event_date("2027 Q1 Blackwell 投产") == ("2027 Q1", "quarter", None)
     with tempfile.TemporaryDirectory() as td:
-        p = Path(td) / "p.json"; c = Path(td) / "c.json"; test_item = deterministic_item({"title": "2027 Q1 Blackwell 投产", "url": "https://x", "source": "x", "published_at": ""}, ["blackwell"], 0); saved_key = os.environ.pop("C2C_INTEL_LLM_API_KEY", None)
-        try: assert llm_enrich([test_item], [])[1] == "deterministic"
+        p = Path(td) / "p.json"; c = Path(td) / "c.json"
+        ref_today = dt.date(2026, 12, 30)
+        vague_item = deterministic_item({"title": "2027 Q1 Blackwell 投产", "url": "https://x/q1", "source": "x", "published_at": ""}, ["blackwell"], 0)
+        exact_item = deterministic_item({"title": "NVIDIA 将于 2027-03-12 发布新架构", "url": "https://x/exact", "source": "x", "published_at": ""}, ["nvidia", "blackwell"], 0)
+        saved_key = os.environ.pop("C2C_INTEL_LLM_API_KEY", None)
+        try: assert llm_enrich([vague_item], [])[1] == "deterministic"
         finally:
             if saved_key is not None: os.environ["C2C_INTEL_LLM_API_KEY"] = saved_key
-        assert update_proposals([test_item], p)[1] == 1; assert update_proposals([test_item], p)[1] == 0; proposal = read_json(p, {})["proposals"][0]; assert review_proposal(proposal["id"], "approved", p, c); assert read_json(c, {})["items"][proposal["id"]]["status"] == "approved"; assert review_proposal(proposal["id"], "rejected", p, c)
+        assert update_proposals([vague_item], p, today=ref_today) == (0, 0)
+        vague_saved = read_json(p, {})["proposals"][0]
+        assert vague_saved["status"] == "rejected" and vague_saved["auto_handled"] is True
+        assert update_proposals([exact_item], p, today=ref_today) == (1, 1)
+        assert update_proposals([exact_item], p, today=ref_today) == (1, 0)
+        proposal = next(x for x in read_json(p, {})["proposals"] if x["status"] == "pending_review")
+        assert proposal["event_date"] == "2027-03-12" and proposal["needs_user_review"] is True and "2027-03-12" in proposal["review_prompt"]
+        assert review_proposal(proposal["id"], "approved", p, c); assert read_json(c, {})["items"][proposal["id"]]["status"] == "approved"; assert review_proposal(proposal["id"], "rejected", p, c)
         for due, precision in [("2027 Q1", "quarter"), ("2027-03", "month"), ("2027-03-12", "day")]:
             p.write_text(json.dumps({"proposals": [dict(proposal, due_date=due)]}))
             assert review_proposal(proposal["id"], "approved", p, c)
             approved = read_json(c, {})["items"][proposal["id"]]
-            assert approved["date_precision"] == precision and approved["source_url"] == "https://x"
+            assert approved["date_precision"] == precision and approved["source_url"] == "https://x/exact"
             assert approved["event_date"] == (due if precision == "day" else None)
     print("update_intel_radar self-test: PASS"); return 0
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(); parser.add_argument("--self-test", action="store_true"); parser.add_argument("--approve"); parser.add_argument("--reject"); parser.add_argument("--dry-run", action="store_true"); args = parser.parse_args()
+    parser = argparse.ArgumentParser(); parser.add_argument("--self-test", action="store_true"); parser.add_argument("--approve"); parser.add_argument("--reject"); parser.add_argument("--auto-triage", action="store_true"); parser.add_argument("--dry-run", action="store_true"); args = parser.parse_args()
     if args.self_test: return self_test()
+    if args.auto_triage:
+        before, after = auto_triage_existing()
+        print(f"auto-triage complete: pending {before} -> {after}")
+        return 0
     if args.approve or args.reject:
         ok = review_proposal(args.approve or args.reject, "approved" if args.approve else "rejected"); print("proposal updated" if ok else "proposal not found"); return 0 if ok else 1
     return run(args.dry_run)

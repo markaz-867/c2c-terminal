@@ -6,7 +6,7 @@ import type {
 import { fmtNum, fmtPct, fmtPrice, NA, numClass, signalText, stripUiEmoji } from '../../utils/format';
 import { alertPoolLabel, buildTodayHeadline, engineLabel, resolveEntryPlan } from '../../utils/alerts';
 import { overdueCount } from '../../utils/catalyst';
-import { groupAnnouncementsByCode, pendingCatalystProposals } from '../../utils/intel';
+import { autoHandledCatalystProposals, groupAnnouncementsByCode, pendingCatalystProposals } from '../../utils/intel';
 import { boardLabels, boards, sizeSignalForAccount, type AccountProfile } from '../../utils/personalAccount';
 import { isSemiEquipCrowded } from '../../utils/semiEquip';
 import { PriceGaugeBar } from '../common/MicroCharts';
@@ -171,6 +171,7 @@ function Barometer({ data, onRadar }: { data: SemiEquipAuditData['engine_scissor
 function Intel({ intelLatest, catalystProposals }: Props) {
   const notices = intelLatest?.stock_announcements ?? [];
   const pending = catalystProposals && pendingCatalystProposals(catalystProposals.proposals);
+  const autoHandled = catalystProposals ? autoHandledCatalystProposals(catalystProposals.proposals) : [];
   const news = intelLatest?.industry_intel.slice(0, 3);
   return <section id="sec-review" className="section-anchor card space-y-3 p-4 text-[11px] leading-relaxed">
     <Heading glyph={Radar}>V3.7 公告排雷与硬核情报</Heading>
@@ -186,13 +187,31 @@ function Intel({ intelLatest, catalystProposals }: Props) {
         <a className="text-accent hover:underline" href={n.url} target="_blank" rel="noreferrer">{stripUiEmoji(n.source)} · 原文直链 ↗</a>
       </article>) : <p>今日暂无硬核产业情报</p>}
     </>}
-    <details className="border-t border-line pt-2">
-      <summary className="cursor-pointer font-semibold text-amber">待审核催化剂（{pending?.length ?? NA}）</summary>
-      {pending?.map(p => <div key={p.id} className="mt-2">
-        <a className="text-accent" href={p.url} target="_blank" rel="noreferrer">{stripUiEmoji(p.title)} · {p.due_date}</a>
-        <p>{stripUiEmoji(p.rationale)}</p>
-      </div>)}
-    </details>
+    {pending && pending.length > 0 ? (
+      <details open className="rounded-lg border border-amber/50 bg-amber/10 p-2.5">
+        <summary className="cursor-pointer font-semibold text-amber">需你确认的催化剂（{pending.length} · 含精确事件日）</summary>
+        {pending.map(p => <div key={p.id} className="mt-2 space-y-1 border-t border-amber/20 pt-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="rounded bg-amber/20 px-1.5 py-0.5 font-mono font-semibold text-amber">{p.event_date || p.due_date}</span>
+            <a className="font-medium text-accent hover:underline" href={p.url} target="_blank" rel="noreferrer">{stripUiEmoji(p.title)} ↗</a>
+          </div>
+          <p className="text-ink-2">{stripUiEmoji(p.review_prompt || p.rationale)}</p>
+        </div>)}
+      </details>
+    ) : (
+      <details className="border-t border-line pt-2">
+        <summary className="cursor-pointer text-ink-3">待审核催化剂（{pending?.length ?? NA} · 当前无需人工处理）</summary>
+        {autoHandled.length > 0 ? (
+          <div className="mt-2 space-y-1.5 text-ink-3">
+            <p>以下 {autoHandled.length} 条无精确单日的新闻已由系统自动过滤归档（不影响策略）：</p>
+            {autoHandled.slice(-3).reverse().map(p => <div key={p.id} className="border-l-2 border-line pl-2">
+              <a className="hover:underline" href={p.url} target="_blank" rel="noreferrer">{stripUiEmoji(p.title)}</a>
+              <p className="text-[10px]">{stripUiEmoji(p.auto_reason || '无精确单日事件，已自动归档')}</p>
+            </div>)}
+          </div>
+        ) : <p className="mt-1.5 text-ink-3">暂无待审核或自动过滤项。</p>}
+      </details>
+    )}
   </section>;
 }
 

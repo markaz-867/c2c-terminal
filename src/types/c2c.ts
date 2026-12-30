@@ -486,6 +486,12 @@ export interface CatalystProposalItem {
   sector: string;
   layer: string;
   due_date: string;
+  date_precision?: 'day' | 'month' | 'quarter' | 'unknown';
+  event_date?: string | null;
+  needs_user_review?: boolean;
+  review_prompt?: string;
+  auto_handled?: boolean;
+  auto_reason?: string;
   window: string;
   source: string;
   url: string;

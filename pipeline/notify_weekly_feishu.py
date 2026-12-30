@@ -299,9 +299,12 @@ def build_weekly_card(
         intel_lines.append(_md("<font color='grey'>跟踪池近期无风险警示公告。</font>"))
     if pending_props:
         for prop in pending_props[:4]:
-            intel_lines.append(_md(f"📝 待审提议：{sanitize_feishu_md(prop.get('title'))}（窗口：{sanitize_feishu_md(prop.get('due_date'))}）"))
+            ev_date = sanitize_feishu_md(prop.get("event_date") or prop.get("due_date") or "待确认")
+            prompt_note = sanitize_feishu_md(prop.get("review_prompt") or "")
+            suffix = f" · {prompt_note}" if prompt_note else ""
+            intel_lines.append(_md(f"📅 需你确认（**{ev_date}**）：{sanitize_feishu_md(prop.get('title'))}{suffix}"))
     else:
-        intel_lines.append(_md("<font color='grey'>暂无待审核催化剂提议。</font>"))
+        intel_lines.append(_md("<font color='grey'>暂无需要人工确认的精确日期催化剂（非单日新闻已自动过滤归档）。</font>"))
     health_errs = ((intel.get("_meta") or {}).get("source_health") or {}).get("errors") or []
     intel_lines.append(_md(f"<font color='grey'>情报源异常数：{len(health_errs)} · 逾期未核旧催化：{overdue_cats} 条</font>"))
     elements.append(_card_panel("**📡 公告排雷与待审催化剂体检（点击展开）**", intel_lines))

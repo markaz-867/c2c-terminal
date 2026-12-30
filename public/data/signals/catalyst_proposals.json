@@ -1,7 +1,7 @@
 {
   "_meta": {
-    "updated_at_bjt": "2026-12-30T16:51:28.264394+08:00",
-    "note": "仅供人工审核；不会自动改写正式催化剂日历"
+    "updated_at_bjt": "2026-12-30T17:03:39.136928+08:00",
+    "note": "仅精确到单日（YYYY-MM-DD）的未来高优催化待人工确认；无精确单日或已过期噪声由系统自动过滤归档，永不自动改写正式催化剂日历"
   },
   "proposals": [
     {
@@ -14,9 +14,15 @@
       "source": "IT之家",
       "url": "https://www.ithome.com/1/045/783.htm",
       "rationale": "关注asml对产业链供需、资本开支或国产替代预期的影响。",
-      "status": "pending_review",
+      "status": "rejected",
       "created_at": "2026-12-22T16:51:01.779927+08:00",
-      "reviewed_at": ""
+      "reviewed_at": "2026-12-30T17:03:39.136074+08:00",
+      "date_precision": "unknown",
+      "event_date": null,
+      "needs_user_review": false,
+      "auto_handled": true,
+      "auto_reason": "无精确到单日（YYYY-MM-DD）的可交易事件日期，系统已自动过滤归档",
+      "review_prompt": ""
     },
     {
       "id": "proposal-e67a4be90ce474cb",
@@ -28,23 +34,35 @@
       "source": "东方财富7x24",
       "url": "https://finance.eastmoney.com/a/202612233962334413.html",
       "rationale": "关注芯片, 出口管制对产业链供需、资本开支或国产替代预期的影响。",
-      "status": "pending_review",
+      "status": "rejected",
       "created_at": "2026-12-23T16:51:09.229336+08:00",
-      "reviewed_at": ""
+      "reviewed_at": "2026-12-30T17:03:39.136074+08:00",
+      "date_precision": "unknown",
+      "event_date": null,
+      "needs_user_review": false,
+      "auto_handled": true,
+      "auto_reason": "无精确到单日（YYYY-MM-DD）的可交易事件日期，系统已自动过滤归档",
+      "review_prompt": ""
     },
     {
       "id": "proposal-c3874e2aa40ab41e",
       "title": "上海：到 2030 年实现 L4 级自智网络，智能算力规模力争突破 500EFlops、互联网国际出口带宽力争突破 15Tbps",
       "sector": "算力产业链",
       "layer": "L2",
-      "due_date": "2027-20",
+      "due_date": "待确认",
       "window": "未来事件窗口",
       "source": "IT之家",
       "url": "https://www.ithome.com/1/049/849.htm",
       "rationale": "关注算力对产业链供需、资本开支或国产替代预期的影响。",
-      "status": "pending_review",
+      "status": "rejected",
       "created_at": "2026-12-30T16:51:28.264260+08:00",
-      "reviewed_at": ""
+      "reviewed_at": "2026-12-30T17:03:39.136074+08:00",
+      "date_precision": "unknown",
+      "event_date": null,
+      "needs_user_review": false,
+      "auto_handled": true,
+      "auto_reason": "无精确到单日（YYYY-MM-DD）的可交易事件日期，系统已自动过滤归档",
+      "review_prompt": ""
     }
   ]
 }

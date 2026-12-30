@@ -10,3 +10,7 @@ export function groupAnnouncementsByCode(items: StockAnnouncementItem[]): Map<st
 export function pendingCatalystProposals(items: CatalystProposalItem[]): CatalystProposalItem[] {
   return items.filter((item) => item.status === 'pending_review');
 }
+
+export function autoHandledCatalystProposals(items: CatalystProposalItem[]): CatalystProposalItem[] {
+  return items.filter((item) => item.status === 'rejected' && item.auto_handled === true);
+}
