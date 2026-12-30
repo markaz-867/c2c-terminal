@@ -350,7 +350,7 @@ def build_weekly_card(
             )
         )
 
-    title_prefix = "C2C 每周策略复盘（试跑预览）" if is_test else "C2C 每周策略复盘"
+    title_prefix = "C2C 智算罗盘 · 每周复盘（试跑预览）" if is_test else "C2C 智算罗盘 · 每周复盘"
     return {
         "msg_type": "interactive",
         "card": {
@@ -431,7 +431,7 @@ def self_test() -> int:
         missing = build_weekly_card(DEFAULT_SITE_URL, rep, "PASS", True, static_dir=tmp)
         validate_card_2_0(missing)
         assert "独立观察池周结" not in str(missing)
-        assert "C2C 每周策略复盘" in blob and "collapsible_panel" in blob and "打开 C2C 看板 ↗" in blob
+        assert "C2C 智算罗盘 · 每周复盘" in blob and "collapsible_panel" in blob and "打开 C2C 看板 ↗" in blob
     print("notify_weekly_feishu self-test: PASS")
     return 0
 

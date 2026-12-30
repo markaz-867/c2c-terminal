@@ -1,5 +1,4 @@
 import { Activity, Cpu, Layers, TrendingUp } from 'lucide-react';
-import { TERMINAL_VERSION_LABEL } from '../../utils/version';
 import type {
   BoardsData,
   CompareMode,
@@ -83,7 +82,6 @@ export function Hero({ snapshot, indexItem, ledger, boards, compareMode, diff }:
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-sm font-semibold">L1 全球云厂资本开支 → L2 半导体与小金属 → L3 AI 应用 → L4 A 股定价</h1>
         <div className="flex flex-wrap items-center gap-2 text-[11px]">
-          <span className="chip chip-s">{TERMINAL_VERSION_LABEL}</span>
           {indexItem && (
             <span className={`chip ${isIntraday ? 'chip-l' : 'chip-c'}`}>
               {shortDate(indexItem.date)} {indexItem.quote_ts_bjt.slice(11, 16)}

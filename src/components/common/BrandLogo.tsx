@@ -15,7 +15,7 @@ export function BrandLogo({ className = 'h-7 w-7 shrink-0' }: BrandLogoProps) {
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 256 256"
       role="img"
-      aria-label="C2C 传导台 Logo"
+      aria-label="C2C 智算罗盘 Logo"
       className={className}
     >
       <defs>

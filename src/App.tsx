@@ -339,7 +339,7 @@ export default function App() {
         )}
 
         <footer className="border-t border-line py-5 text-center text-[10px] leading-relaxed text-ink-3">
-          C2C 传导台 {TERMINAL_VERSION_LABEL} · 数据来自本地快照 · [C]/[S]/[L]/[—] 四态隔离 ·
+          C2C 智算罗盘 {TERMINAL_VERSION_LABEL} · 数据来自本地快照 · [C]/[S]/[L]/[—] 四态隔离 ·
           研究监测口径与行情整理，不构成投资建议。
         </footer>
       </main>

@@ -61,7 +61,7 @@ function AlertCandidateCard({ accountProfile, isIntraday, item, onOpen, snapshot
       </>}
       <p className="mt-1 text-[11px] text-ink-3">按止损距与 2×ATR 较大值估算，跳空可能超损。单笔测算未扣持仓，请另核仓位上限及可用资金。</p>
     </div>
-    <div className="mt-3 grid grid-cols-2 gap-2 text-[11px] text-ink-2 sm:grid-cols-4"><span>{item.primary_pool === 'trend_pullback' ? 'V3.4 回踩分' : '综合分'} <b className="num text-accent">{fmtNum(item.primary_pool === 'trend_pullback' ? (item.tp_score ?? item.score) : item.score, 1)}</b></span><span>状态 <b>{item.regime}</b></span><span>现价 <AlertPrice value={item.last} /></span><span className={numClass(item.chg_pct)}>今日 {fmtPct(item.chg_pct, 2)}</span></div>
+    <div className="mt-3 grid grid-cols-2 gap-2 text-[11px] text-ink-2 sm:grid-cols-4"><span>{item.primary_pool === 'trend_pullback' ? '回踩分' : '综合分'} <b className="num text-accent">{fmtNum(item.primary_pool === 'trend_pullback' ? (item.tp_score ?? item.score) : item.score, 1)}</b></span><span>状态 <b>{item.regime}</b></span><span>现价 <AlertPrice value={item.last} /></span><span className={numClass(item.chg_pct)}>今日 {fmtPct(item.chg_pct, 2)}</span></div>
     <div className="mt-2 text-[11px] text-ink-2">{item.suggested_weight_pct != null && <>ATR 逆波 建议仓位 <b className="num text-accent">{item.suggested_weight_pct.toFixed(1)}%</b> · </>}{item.shrink_5_20 != null && <>缩量比 <b className="num">{item.shrink_5_20.toFixed(2)}×</b> · </>}触发证据：{item.trigger_reasons.map(signalText).filter(Boolean).join('；') || NA}</div>
     {plan && <div className="mt-3 border-t border-line pt-3 text-[11px] leading-5 text-ink-2">
       <b className="text-ink"><Clock3 {...icon} />开仓时间与参考区间</b>
@@ -86,7 +86,7 @@ function Stats({ alerts }: { alerts: AlertsLatestData }) {
 
 function Rules({ rules }: Pick<Props, 'rules'>) {
   const poolKeys = ['trend_pullback', 'breakout', 'catalyst', 'bottoming'] as const;
-  return <details className="card p-3"><summary className="cursor-pointer text-[11px] font-semibold">规则透明：四池阈值、限额与双时点</summary><div className="mt-2 grid gap-2 text-[11px] text-ink-2 sm:grid-cols-3">{rules ? poolKeys.map((pool) => { const r = rules.pools[pool]; return r ? <div key={pool} className="rounded border border-line p-2"><b>{r.label}</b><div className="mt-1">{r.enabled ? '启用' : '已停用'} · 20日均额 ≥ {r.min_amount_20d_yi}亿 · 市值 ≥ {r.min_cap_yi}亿</div><div>最低分 {r.min_tp_score ?? r.min_score ?? NA} · 适用 {r.tiers.map(t => t === 'core' ? '主线' : t === 'adjacent' ? '关联延展' : '外围').join('、')}</div></div> : <div key={pool} className="rounded border border-line p-2">{alertPoolLabel(pool)} · 未配置</div>; }) : <span>规则文件暂不可用</span>}<div className="rounded border border-line p-2">单赛道上限 {rules?.market_gate.max_per_sector ?? NA} 只 · 总推送上限 {rules?.market_gate.max_total_new_alerts ?? NA} 只 · 冷却 {rules?.market_gate.cooldown_days ?? NA} 天</div></div><div className="mt-2 text-[11px] text-ink-3">V3.6 双金工防线：S4 赛道拥挤≥90% 逃顶拦截 · 缩量回踩比≤1.25 过滤放量砸盘 · 相关性去重 &gt; {rules?.market_gate.max_corr_with_picked ?? 0.78} · 建议持有至少 {rules?.market_gate.min_hold_days ?? 15} 天 · 次日开盘买入，收盘失效后下一交易日开盘退出，跌停锁死顺延。</div></details>;
+  return <details className="card p-3"><summary className="cursor-pointer text-[11px] font-semibold">规则透明：四池阈值、限额与双时点</summary><div className="mt-2 grid gap-2 text-[11px] text-ink-2 sm:grid-cols-3">{rules ? poolKeys.map((pool) => { const r = rules.pools[pool]; return r ? <div key={pool} className="rounded border border-line p-2"><b>{r.label}</b><div className="mt-1">{r.enabled ? '启用' : '已停用'} · 20日均额 ≥ {r.min_amount_20d_yi}亿 · 市值 ≥ {r.min_cap_yi}亿</div><div>最低分 {r.min_tp_score ?? r.min_score ?? NA} · 适用 {r.tiers.map(t => t === 'core' ? '主线' : t === 'adjacent' ? '关联延展' : '外围').join('、')}</div></div> : <div key={pool} className="rounded border border-line p-2">{alertPoolLabel(pool)} · 未配置</div>; }) : <span>规则文件暂不可用</span>}<div className="rounded border border-line p-2">单赛道上限 {rules?.market_gate.max_per_sector ?? NA} 只 · 总推送上限 {rules?.market_gate.max_total_new_alerts ?? NA} 只 · 冷却 {rules?.market_gate.cooldown_days ?? NA} 天</div></div><div className="mt-2 text-[11px] text-ink-3">风控拦截规则：S4 赛道拥挤≥90% 逃顶拦截 · 缩量回踩比≤1.25 过滤放量砸盘 · 相关性去重 &gt; {rules?.market_gate.max_corr_with_picked ?? 0.78} · 建议持有至少 {rules?.market_gate.min_hold_days ?? 15} 天 · 次日开盘买入，收盘失效后下一交易日开盘退出，跌停锁死顺延。</div></details>;
 }
 
 function Ribbon({ alerts, snapshot, accountProfile: profile, onChange, onReview, onCalendar, intelLatest, catalystStatus, catalystProposals }: Props) {
@@ -174,7 +174,7 @@ function Intel({ intelLatest, catalystProposals }: Props) {
   const autoHandled = catalystProposals ? autoHandledCatalystProposals(catalystProposals.proposals) : [];
   const news = intelLatest?.industry_intel.slice(0, 3);
   return <section id="sec-review" className="section-anchor card space-y-3 p-4 text-[11px] leading-relaxed">
-    <Heading glyph={Radar}>V3.7 公告排雷与硬核情报</Heading>
+    <Heading glyph={Radar}>公告排雷与产业情报</Heading>
     {!intelLatest ? <p>情报数据暂不可用</p> : <>
       <p className="text-ink-3">[L] 官方公告 / [O] 情报观察 · {intelLatest._meta.asof_date}</p>
       {notices.length ? notices.map(n => <div key={n.art_code} className={n.risk_level === 'risk' ? 'rounded bg-red-500/10 p-2 text-red-500' : 'text-ink-2'}>
@@ -223,7 +223,7 @@ function Decisions({ alerts, intelLatest, snapshot, onOpen, rules, accountProfil
   return <>
     <section className="card space-y-3 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Heading glyph={Target}>今日 V3.8-Frozen 正式买点信号</Heading>
+        <Heading glyph={Target}>今日正式买点信号</Heading>
         <span className="chip">{alerts.is_intraday ? '盘中预览 · 待确认' : '收盘确认'} · {alerts.asof_date}</span>
       </div>
       {signals.length ? signals.map(item => <AlertCandidateCard key={item.code} item={item} accountProfile={accountProfile}
@@ -231,7 +231,7 @@ function Decisions({ alerts, intelLatest, snapshot, onOpen, rules, accountProfil
         : <div className="rounded-lg border border-dashed border-line bg-surface-2 px-3 py-7 text-center text-ink-2">
           今日无新增达标标的 · 严守门禁，观望即策略
         </div>}
-      {!!alerts.crowd_blocked?.length && <p className="text-amber">V3.6 拥挤拦截 {alerts.crowd_blocked.length} 只 · {alerts.crowd_blocked.map(x => x.name ?? x.code).join('、')}</p>}
+      {!!alerts.crowd_blocked?.length && <p className="text-amber">高拥挤拦截 {alerts.crowd_blocked.length} 只 · {alerts.crowd_blocked.map(x => x.name ?? x.code).join('、')}</p>}
       {!!alerts.corr_deduped?.length && <p className="text-ink-2">相关性去重 {alerts.corr_deduped.length} 只 · {alerts.corr_deduped.map(x => x.name ?? x.code).join('、')}</p>}
       <Rules rules={rules} />
     </section>

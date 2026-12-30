@@ -425,7 +425,7 @@ def build_card(site_url: str, mode: str = "close", alerts_file: str = "public/da
         ], "grey"))
         elements.extend(_alert_section_v2(alerts, mode))
         subtitle = "14:25 实时盘中"
-        title = f"C2C 盘中快讯 · {latest_date}"
+        title = f"C2C 智算罗盘 · 盘中快讯 · {latest_date}"
     else:
         elements.extend([
             _columns([
@@ -465,7 +465,7 @@ def build_card(site_url: str, mode: str = "close", alerts_file: str = "public/da
         elements.append(_card_panel("**📊 四维打分观察榜 Top 3（仅观察 · 非买点信号，点击展开）**", ranking))
         compare_dates = sorted(str(x.get("date")) for x in index.get("snapshots", []) if str(x.get("date")) < latest_date)
         subtitle = f"对比 {compare_dates[-1] if compare_dates else '上一交易日'} · 时光机 {len(index.get('snapshots', []))} 期"
-        title = f"C2C 收盘日报 · {latest_date}"
+        title = f"C2C 智算罗盘 · 收盘日报 · {latest_date}"
     if mode == "close":
         gain = [_md(f"**{x.get('name')}** {_color_pct(x.get('chg_pct'))}") for x in delta.get("top_gainers", [])[:3]]
         loss = [_md(f"**{x.get('name')}** {_color_pct(x.get('chg_pct'))}") for x in delta.get("top_losers", [])[:3]]
@@ -560,7 +560,7 @@ def main() -> int:
         assert "#code=" in text_blob
         intraday_payload = build_card("https://example.invalid/c2c/", "intraday", str(self_alerts), str(self_intel), str(self_proposals))
         intraday_blob = json.dumps(intraday_payload, ensure_ascii=False)
-        assert "C2C 盘中快讯" in intraday_blob and "三大宽基" not in intraday_blob
+        assert "C2C 智算罗盘 · 盘中快讯" in intraday_blob and "三大宽基" not in intraday_blob
         for needle in ("上证", "创业板", "科创", "V3.8-Frozen 正式买点信号", "下一交易日开盘(09:25–09:30)", "四维打分观察榜 Top 3（仅观察 · 非买点信号", "不代表 V3.8-Frozen 买点信号", "不构成投资建议", "collapsible_panel", "background_style", "主升回踩", "出海链", "建议", "12.5%"):
             assert needle in text_blob, needle
         for needle in ("持仓/观察池公告排雷提醒", "C2C 硬核产业情报与公告雷达", "[O] Blackwell 产业链", "待人工审核催化剂提议"):

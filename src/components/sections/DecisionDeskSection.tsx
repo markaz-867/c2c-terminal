@@ -205,7 +205,7 @@ function CandidateTab({ result, onOpen, showExcluded, setShowExcluded }: { resul
       <div className="card p-5 text-center text-[11px] text-ink-3">当前筛选下暂无 S3/S4 主升段候选</div>
     )}
     <details className="card p-3">
-      <summary className="cursor-pointer text-[11px] font-semibold">S1/S2 观察区（{observeCandidates.length} 只 · 非 V3.8-Frozen 主池买点，历史审计 S2 20 日超额为负）</summary>
+      <summary className="cursor-pointer text-[11px] font-semibold">S1/S2 观察区（{observeCandidates.length} 只 · 非主池买点，历史审计 S2 20 日超额为负）</summary>
       {observeCandidates.length ? renderTable(observeCandidates) : <p>暂无观察标的</p>}
     </details>
     {!!otherCandidates.length && <details className="card p-3">
