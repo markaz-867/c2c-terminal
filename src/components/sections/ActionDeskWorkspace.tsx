@@ -103,54 +103,75 @@ function Ribbon({ alerts, snapshot, accountProfile: profile, onChange, onReview,
   const risk = intelLatest?.stock_announcements.filter(a => a.risk_level === 'risk').length;
   const pending = catalystProposals && pendingCatalystProposals(catalystProposals.proposals).length;
   const overdue = catalystStatus && overdueCount(catalystStatus);
-  const cell = 'card min-h-[124px] min-w-0 space-y-2 p-4 text-[11px] text-ink-2';
-  const value = 'num text-2xl font-semibold tracking-tight text-ink';
+  const dd = computeAccountDrawdown(profile);
+  const cell = 'card flex h-full min-w-0 flex-col p-4 text-[11px] text-ink-2';
+  const kpiRow = 'mt-2 flex min-h-8 flex-wrap items-baseline gap-2';
+  const midRow = 'mt-2.5 mb-3 flex min-h-6 flex-wrap items-center gap-x-2 gap-y-1';
+  const footRow = 'mt-auto border-t border-line/60 pt-2 text-[10px] leading-4 text-ink-3';
+  const value = 'num text-2xl font-semibold leading-8 tracking-tight text-ink';
   const dot = !gate ? 'bg-ink-3' : gate.mode === 'defensive' ? 'bg-red-500' : gate.mode === 'cautious' ? 'bg-amber' : 'bg-emerald-500';
-  return <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 xl:grid-cols-4">
+  return <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 xl:grid-cols-4">
     <section className={cell} title={stripUiEmoji(gate?.message)}>
       <Heading>市场闸门与仓位上限</Heading>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className={kpiRow}>
         <strong className={value}>{gate?.gross_cap == null ? NA : fmtPct(gate.gross_cap * 100, 0, false)}</strong>
-        <span className={`h-2 w-2 rounded-full ${dot}`} />{stripUiEmoji(gate?.label) || NA}
+        <span className="inline-flex items-center gap-1.5"><span className={`h-2 w-2 rounded-full ${dot}`} />{stripUiEmoji(gate?.label) || NA}</span>
       </div>
-      <div className="flex flex-wrap justify-between gap-1" title={snapshot._meta.asof_date}>
-        {snapshot.indices.map(i => <span key={i.code}>{i.name.replace(/指数$|指$/, '')} <b className={numClass(i.chg_pct)}>{fmtPct(i.chg_pct)}</b></span>)}
+      <div className={`${midRow} justify-between`} title={snapshot._meta.asof_date}>
+        {snapshot.indices.map(i => <span key={i.code} className="whitespace-nowrap">{i.name.replace(/指数$|指$/, '')} <b className={`num ${numClass(i.chg_pct)}`}>{fmtPct(i.chg_pct)}</b></span>)}
+      </div>
+      <div className={`${footRow} num`}>
+        {gate ? `赛道 S0 ${fmtPct(gate.s0_ratio * 100, 0, false)} · 个股 S0 ${fmtPct((gate.stock_s0_ratio ?? 0) * 100, 0, false)}` : '大盘闸门状态监测'}
       </div>
     </section>
     <section className={cell}>
       <Heading>个人风控与账户配置</Heading>
-      <div className={value}>{profile.capitalYuan / 10000}万 <span className="text-ink-3">/</span> ≤{profile.riskPerTradePct}%</div>
-      <div className="flex flex-wrap items-center gap-1">
+      <div className={kpiRow}>
+        <div className={value}>{profile.capitalYuan / 10000}万 <span className="text-ink-3">/</span> ≤{profile.riskPerTradePct}%</div>
+      </div>
+      <div className={midRow}>
         {enabled.length ? enabled.map(b => <span className="chip" key={b}>{boardLabels[b]}</span>) : '未开通板块'}
         {onChange && <AccountSettings profile={profile} onChange={onChange} />}
       </div>
-      {(() => {
-        const dd = computeAccountDrawdown(profile);
-        if (dd?.triggered) {
-          return <p className="rounded bg-red-500/15 px-2 py-1 font-semibold text-red-500 num">已触发回撤熔断（距高点 {fmtPct(dd.drawdownPct, 1)} ≤ -20%）· 暂停开仓复盘</p>;
-        }
-        if (dd) {
-          return <p className="num">距历史高点 {fmtPct(dd.drawdownPct, 1)}（熔断线 -20%）· 建议 AI 主题总敞口 ≤ 60%</p>;
-        }
-        return <p>建议 AI 主题总敞口 ≤ 60% · 可在设置填历史高点启用 20% 自动熔断</p>;
-      })()}
+      <div className={footRow}>
+        {dd?.triggered ? (
+          <span className="font-semibold text-red-500 num">已触发 20% 回撤熔断（距高点 {fmtPct(dd.drawdownPct, 1)}）· 暂停开仓</span>
+        ) : dd ? (
+          <span className="num">距高点 {fmtPct(dd.drawdownPct, 1)}（熔断 -20%）· AI 总敞口 ≤ 60%</span>
+        ) : (
+          <span>AI 主题总敞口 ≤ 60% · 可填历史高点启用 20% 熔断</span>
+        )}
+      </div>
     </section>
     <section className={cell}>
       <Heading>在轨持仓与保护状态</Heading>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className={kpiRow}>
         <strong className={value}>{alerts?.tracking_watchlist.length ?? NA} 只</strong>
-        {exits > 0 && <b className="rounded-full bg-red-500/10 px-2 py-1 text-red-500">明日拟退出 {exits} 只</b>}
+        {exits > 0 && <b className="rounded-full bg-red-500/10 px-2 py-0.5 text-[10px] text-red-500">明日拟退出 {exits} 只</b>}
       </div>
-      {tightest && <p>{tightest.name} 主止损位 <b className="num text-ink">{fmtPrice(tightest.stop)}</b>{tightest.cushion != null && <span className={`ml-1 num font-semibold ${tightest.cushion < 2 ? 'text-red-500' : tightest.cushion < 3 ? 'text-amber' : 'text-ink-3'}`}>（安全垫 {fmtPct(tightest.cushion, 1)}）</span>}</p>}
-      <p>估算止损总敞口 <b className="num text-ink">{exposure == null ? NA : '≤ ¥' + fmtNum(exposure)}</b></p>
-      <p>实际敞口以个人持仓股数与止损距为准</p>
+      <div className={midRow}>
+        {tightest ? (
+          <span className="truncate">{tightest.name} 止损 <b className="num text-ink">{fmtPrice(tightest.stop)}</b>{tightest.cushion != null && <span className={`ml-1 num font-semibold ${tightest.cushion < 2 ? 'text-red-500' : tightest.cushion < 3 ? 'text-amber' : 'text-ink-3'}`}>（安全垫 {fmtPct(tightest.cushion, 1)}）</span>}</span>
+        ) : <span className="text-ink-3">当前无在轨持仓</span>}
+      </div>
+      <div className={`${footRow} num`}>
+        估算止损总敞口 <b className="text-ink-2">{exposure == null ? NA : '≤ ¥' + fmtNum(exposure)}</b>（以实际股数为准）
+      </div>
     </section>
     <section className={cell}>
       <Heading>排雷与待核事件</Heading>
-      <div className={value}><span className={risk ? 'text-red-500' : ''}>{risk ?? NA}</span> / {pending ?? NA} / {overdue ?? NA}</div>
-      <div className="flex flex-wrap gap-2">风险公告 / 待审核 / 逾期
-        {onReview && <button className="ml-auto text-accent" onClick={onReview}>查阅情报</button>}
-        {onCalendar && <button className="text-accent" onClick={onCalendar}>日历</button>}
+      <div className={kpiRow}>
+        <div className={value}><span className={risk ? 'text-red-500' : ''}>{risk ?? NA}</span> / {pending ?? NA} / {overdue ?? NA}</div>
+      </div>
+      <div className={midRow}>
+        <span>风险公告 / 待审核 / 逾期</span>
+        <span className="ml-auto flex items-center gap-2">
+          {onReview && <button className="text-accent hover:underline" onClick={onReview}>查阅情报</button>}
+          {onCalendar && <button className="text-accent hover:underline" onClick={onCalendar}>日历</button>}
+        </span>
+      </div>
+      <div className={footRow}>
+        公告实时排雷 · 精确日期催化自动提醒
       </div>
     </section>
   </div>;
