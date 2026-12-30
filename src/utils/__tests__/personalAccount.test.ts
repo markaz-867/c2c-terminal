@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  boardOfCode, buildTradeLogCsv, computeExecutionDeviation, exportTradeLogsJson, mergeTradeLogs,
+  boardOfCode, buildTradeLogCsv, computeAccountDrawdown, computeExecutionDeviation, exportTradeLogsJson, mergeTradeLogs,
   parseTradeLogsBackup, summarizeTradeDeviations, fallbackEtfForSector, loadAccountProfile, loadTradeLogs,
   saveAccountProfile, saveTradeLogs, sizeSignalForAccount, type PersonalTradeLogItem,
 } from '../personalAccount';
@@ -107,5 +107,13 @@ describe('执行偏差', () => {
     const older = { ...trade, id: '2', createdAt: '2026-12-20T08:00:00Z' };
     const merged = mergeTradeLogs([above], [above, older]);
     expect(merged.map((x) => x.id)).toEqual(['1', '2']);
+  });
+  it('按历史最高资产自动计算回撤与 20% 熔断', () => {
+    expect(computeAccountDrawdown(profile)).toBeNull();
+    expect(computeAccountDrawdown({ ...profile, capitalYuan: 90000, peakCapitalYuan: 100000 })).toEqual({
+      drawdownPct: -10, triggered: false, peakCapitalYuan: 100000,
+    });
+    expect(computeAccountDrawdown({ ...profile, capitalYuan: 80000, peakCapitalYuan: 100000 })?.triggered).toBe(true);
+    expect(computeAccountDrawdown({ ...profile, capitalYuan: 120000, peakCapitalYuan: 100000 })?.drawdownPct).toBe(0);
   });
 });

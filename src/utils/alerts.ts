@@ -1,5 +1,6 @@
 import { fmtPrice, isNum, NA, stripUiEmoji } from './format';
 import { pendingCatalystProposals } from './intel';
+import { computeAccountDrawdown, type AccountProfile } from './personalAccount';
 import type { AlertsLatestData, IntelLatestData, CatalystProposalsData, AlertCandidateItem, AlertEntryPlan, AlertPoolType, AlertMarketGate } from '../types/c2c';
 
 export function alertPoolLabel(pool: AlertPoolType | string): string {
@@ -76,6 +77,7 @@ export function buildTodayHeadline(
   alerts: AlertsLatestData | null,
   intelLatest: IntelLatestData | null,
   catalystProposals: CatalystProposalsData | null,
+  accountProfile?: AccountProfile | null,
 ): TodayHeadline {
   if (!alerts) return { level: 'idle', headline: '信号数据暂不可用', detail: '暂无法判断今日动作' };
   const { pending_exits: exits = [], new_alerts: signals, tracking_watchlist: holdings, invalidated_today: closed } = alerts;
@@ -86,6 +88,14 @@ export function buildTodayHeadline(
   if (exits.length) {
     const names = exits.map(x => stripUiEmoji(x.name) || x.code).join('、');
     return { level: 'danger', headline: `明日开盘拟退出 ${exits.length} 只（${names}）`, detail };
+  }
+  const dd = computeAccountDrawdown(accountProfile);
+  if (dd?.triggered) {
+    return {
+      level: 'danger',
+      headline: `触发账户回撤熔断（距高点 ${dd.drawdownPct.toFixed(1)}% ≤ -20%）· 暂停新开仓并复盘`,
+      detail,
+    };
   }
   if (signals.length) {
     return { level: 'action', headline: `今日新增买点信号 ${signals.length} 只（次日 09:25–09:30 开盘观察）`, detail };
@@ -102,7 +112,11 @@ export function buildTodayHeadline(
     }
   }
   if (nearest && nearest.cushion < 3) {
-    return { level: 'warn', headline: `持仓临近止损位（${nearest.name} · 安全垫 ${nearest.cushion.toFixed(1)}%）`, detail };
+    return {
+      level: 'warn',
+      headline: `持仓临近止损位（${nearest.name} · 安全垫 ${nearest.cushion.toFixed(1)}%）· 收盘跌破 ¥${fmtPrice(nearest.stop)} 次日开盘卖出`,
+      detail,
+    };
   }
   const settlement = closed.length ? ` · 今日已失效结算 ${closed.length} 只` : '';
   const stopLabel = nearest ? `（最近止损位 ¥${fmtPrice(nearest.stop)}）` : '';

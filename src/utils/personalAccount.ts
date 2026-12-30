@@ -2,6 +2,21 @@ export interface AccountProfile {
   capitalYuan: number;
   riskPerTradePct: number;
   enabledBoards: { main: boolean; chinext: boolean; star: boolean; bse: boolean };
+  peakCapitalYuan?: number | null;
+}
+
+export function computeAccountDrawdown(profile?: AccountProfile | null): {
+  drawdownPct: number;
+  triggered: boolean;
+  peakCapitalYuan: number;
+} | null {
+  const peak = profile?.peakCapitalYuan;
+  const cur = profile?.capitalYuan;
+  if (peak == null || cur == null || !Number.isFinite(peak) || peak <= 0 || !Number.isFinite(cur) || cur < 0) {
+    return null;
+  }
+  const drawdownPct = cur >= peak ? 0 : (cur - peak) / peak * 100;
+  return { drawdownPct, triggered: drawdownPct <= -20, peakCapitalYuan: peak };
 }
 
 type Board = keyof AccountProfile['enabledBoards'];
@@ -90,7 +105,11 @@ export function loadAccountProfile(): AccountProfile {
   const p = read(profileKey);
   if (Number.isFinite(p?.capitalYuan) && p.capitalYuan >= 0 &&
       Number.isFinite(p.riskPerTradePct) && p.riskPerTradePct >= 0 && p.riskPerTradePct <= 100 &&
-      boards.every(b => typeof p.enabledBoards?.[b] === 'boolean')) return p;
+      boards.every(b => typeof p.enabledBoards?.[b] === 'boolean')) {
+    const peak = typeof p.peakCapitalYuan === 'number' && Number.isFinite(p.peakCapitalYuan) && p.peakCapitalYuan > 0
+      ? p.peakCapitalYuan : undefined;
+    return peak != null ? { ...p, peakCapitalYuan: peak } : p;
+  }
   return { capitalYuan: 100000, riskPerTradePct: 1, enabledBoards: { main: true, chinext: true, star: false, bse: false } };
 }
 

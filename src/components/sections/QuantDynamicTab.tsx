@@ -38,7 +38,7 @@ export function QuantDynamicTab({ theme = 'light', quantLab, signalAudit, simple
   const [engine, setEngine] = useState<Engine>('all');
   const challengers = useMemo(() => dynamicUniverse?.challengers.filter((x) => engine === 'all' || x.engine === engine) ?? [], [dynamicUniverse, engine]);
   return <div className="space-y-4">
-    {simpleAudit && <EvidenceChartsPanel audit={simpleAudit} theme={theme} liveSignalCount={liveSignalCount} />}
+    {simpleAudit && <EvidenceChartsPanel audit={simpleAudit} signalAudit={signalAudit} theme={theme} liveSignalCount={liveSignalCount} />}
     {signalAudit && <SignalAuditCard audit={signalAudit} />}
     <section className="space-y-3">
       <div className="flex items-end justify-between"><div><h3 className="text-[13px] font-semibold">动态个股池 · 强弱轮换</h3><p className="text-[10px] text-ink-3">基座池健康度、挑战者与按当时数据记录的升降级历史。</p></div><span className="chip">动态跟踪</span></div>

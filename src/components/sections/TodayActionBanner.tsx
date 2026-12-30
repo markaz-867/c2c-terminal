@@ -82,6 +82,13 @@ export function AccountSettings({ profile, onChange }: { profile: AccountProfile
       <label>单笔最大亏损（%）<input type="number" min="0" max="100" step="any" required className={field} defaultValue={profile.riskPerTradePct}
         onChange={({ target }) => { if (target.validity.valid) update({ riskPerTradePct: target.valueAsNumber }); }}
         onBlur={({ target }) => { target.value = String(profile.riskPerTradePct); }} /></label>
+      <label>历史最高资产（万元，选填）<input type="number" min="0" step="any" placeholder="用于 20% 熔断" className={field} defaultValue={profile.peakCapitalYuan ? profile.peakCapitalYuan / 10000 : ''}
+        onChange={({ target }) => {
+          if (!target.value.trim()) { update({ peakCapitalYuan: null }); return; }
+          if (target.validity.valid && Number.isFinite(target.valueAsNumber * 1e6) && target.valueAsNumber > 0) {
+            update({ peakCapitalYuan: Math.round(target.valueAsNumber * 1e6) / 100 });
+          }
+        }} /></label>
       {boards.map(b => <label key={b} className="flex items-center gap-1"><input type="checkbox" checked={profile.enabledBoards[b]}
         onChange={e => update({ enabledBoards: { ...profile.enabledBoards, [b]: e.target.checked } })} />{boardLabels[b]}</label>)}
       <span className="text-ink-3">设置仅保存在本机浏览器，不写入共享文件。请按实际权限勾选（创业板 10 万 / 24 月，科创板 50 万 / 24 月）。</span>

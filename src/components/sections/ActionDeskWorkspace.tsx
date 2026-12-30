@@ -7,7 +7,7 @@ import { fmtNum, fmtPct, fmtPrice, NA, numClass, signalText, stripUiEmoji } from
 import { alertPoolLabel, buildTodayHeadline, engineLabel, resolveEntryPlan } from '../../utils/alerts';
 import { overdueCount } from '../../utils/catalyst';
 import { autoHandledCatalystProposals, groupAnnouncementsByCode, pendingCatalystProposals } from '../../utils/intel';
-import { boardLabels, boards, sizeSignalForAccount, type AccountProfile } from '../../utils/personalAccount';
+import { boardLabels, boards, computeAccountDrawdown, sizeSignalForAccount, type AccountProfile } from '../../utils/personalAccount';
 import { isSemiEquipCrowded } from '../../utils/semiEquip';
 import { PriceGaugeBar } from '../common/MicroCharts';
 import { AccountSettings } from './TodayActionBanner';
@@ -127,7 +127,16 @@ function Ribbon({ alerts, snapshot, accountProfile: profile, onChange, onReview,
         {enabled.length ? enabled.map(b => <span className="chip" key={b}>{boardLabels[b]}</span>) : '未开通板块'}
         {onChange && <AccountSettings profile={profile} onChange={onChange} />}
       </div>
-      <p>建议 AI 主题总敞口 ≤ 60% · 账户自高点回撤 &gt; 20% 暂停开仓复盘</p>
+      {(() => {
+        const dd = computeAccountDrawdown(profile);
+        if (dd?.triggered) {
+          return <p className="rounded bg-red-500/15 px-2 py-1 font-semibold text-red-500 num">已触发回撤熔断（距高点 {fmtPct(dd.drawdownPct, 1)} ≤ -20%）· 暂停开仓复盘</p>;
+        }
+        if (dd) {
+          return <p className="num">距历史高点 {fmtPct(dd.drawdownPct, 1)}（熔断线 -20%）· 建议 AI 主题总敞口 ≤ 60%</p>;
+        }
+        return <p>建议 AI 主题总敞口 ≤ 60% · 可在设置填历史高点启用 20% 自动熔断</p>;
+      })()}
     </section>
     <section className={cell}>
       <Heading glyph={ShieldCheck}>在轨持仓与保护状态</Heading>
@@ -313,7 +322,7 @@ const headlineStyles = {
 } as const;
 
 export function ActionDeskWorkspace(props: Props) {
-  const today = buildTodayHeadline(props.alerts, props.intelLatest, props.catalystProposals);
+  const today = buildTodayHeadline(props.alerts, props.intelLatest, props.catalystProposals, props.accountProfile);
   const [Glyph, tone] = headlineStyles[today.level];
   const data = props.semiEquipAudit?.engine_scissors;
   return <section id="today-action" className="mb-8 space-y-4 text-xs">

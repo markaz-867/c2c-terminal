@@ -94,10 +94,19 @@ describe('今日一句话结论', () => {
       level: 'action', headline: '今日新增买点信号 1 只（次日 09:25–09:30 开盘观察）',
     });
   });
-  it('提示安全垫最小的持仓', () => {
+  it('提示安全垫最小的持仓并给出具体卖出动作', () => {
     expect(buildTodayHeadline(base, null, null)).toMatchObject({
-      level: 'warn', headline: '持仓临近止损位（乙 · 安全垫 1.0%）',
+      level: 'warn', headline: '持仓临近止损位（乙 · 安全垫 1.0%）· 收盘跌破 ¥99.00 次日开盘卖出',
     });
+  });
+  it('账户距历史高点回撤达 20% 触发熔断预警', () => {
+    const tripped = buildTodayHeadline(base, null, null, {
+      capitalYuan: 79000, riskPerTradePct: 1, peakCapitalYuan: 100000,
+      enabledBoards: { main: true, chinext: true, star: false, bse: false },
+    });
+    expect(tripped.level).toBe('danger');
+    expect(tripped.headline).toContain('触发账户回撤熔断');
+    expect(tripped.headline).toContain('-21.0%');
   });
   it('安全垫等于 3% 不报警，汇总失效、持仓和待核事件', () => {
     const intel = { stock_announcements: [{ risk_level: 'risk' }, { risk_level: 'positive' }] } as IntelLatestData;

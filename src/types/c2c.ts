@@ -788,7 +788,18 @@ interface AuditMetrics {
   trades: number;
 }
 type AuditPool = 'c2c' | 'peer';
-export type SignalEfficacyAudit = Record<AuditPool, { stocks: number } & Record<AuditPeriod, AuditSegment>> & {
+export interface AuditTradeRecord {
+  code: string;
+  signal_date: string;
+  entry_date: string;
+  exit_date: string;
+  entry_open: number;
+  exit_open: number;
+  net_return: number;
+  hold_days: number;
+}
+
+export type SignalEfficacyAudit = Record<AuditPool, { stocks: number; trades?: AuditTradeRecord[] } & Record<AuditPeriod, AuditSegment>> & {
   sims: number;
   splits: Record<AuditPeriod, [string, string, number] | null>;
   u5_verdict: { passed: boolean; verdict_text: string };

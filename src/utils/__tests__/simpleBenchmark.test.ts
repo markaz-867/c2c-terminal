@@ -2,10 +2,13 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
 import raw from '../../../public/data/static/simple_benchmark_audit.json?raw';
+import rawEff from '../../../public/data/static/signal_efficacy_audit.json?raw';
 import { EvidenceChartsPanel } from '../../components/charts/EvidenceChartsPanel';
-import type { SimpleBenchmarkAuditData } from '../../types/c2c';
+import type { SignalEfficacyAudit, SimpleBenchmarkAuditData } from '../../types/c2c';
+import { computeConcentrationRobustness, computeQuarterlyTradeMeans, computeUnderwaterStatus } from '../benchmarkRobustness';
 
 const audit: SimpleBenchmarkAuditData = JSON.parse(raw);
+const signalAudit: SignalEfficacyAudit = JSON.parse(rawEff);
 
 it('EXP-10 离线扣费与冻结口径', () => {
   expect(new TextEncoder().encode(raw).length).toBeLessThanOrEqual(150000);
@@ -53,14 +56,34 @@ it.each(['c2c', 'peer'] as const)('%s 曲线、谷底及完整交易与指标一
   expect(dist.buckets.reduce((n, b) => n + b.count, 0)).toBe(dist.count);
 });
 
-it.each(['dark', 'light'] as const)('%s 静态渲染三图、风险排序与独立验证进度', theme => {
-  const html = renderToStaticMarkup(createElement(EvidenceChartsPanel, { audit, theme, liveSignalCount: 3 }));
+it.each(['dark', 'light'] as const)('%s 静态渲染三图、默认冻结后风险排序、水下状态与稳健性视图', theme => {
+  const html = renderToStaticMarkup(createElement(EvidenceChartsPanel, { audit, signalAudit, theme, liveSignalCount: 3 }));
   expect(html.match(/role="img"/g)).toHaveLength(3);
   expect(html).toContain('实盘 3 / 30 笔');
   expect(html).toContain('全样本参考 ' + audit.c2c.trade_distribution.count + ' / 100 笔');
+  expect(html).toContain('冻结后（唯一严格未见区间）两池合计');
+  expect(html).toContain('影子净值当前状态');
+  expect(html).toContain('稳健性检验 · 去掉最佳大赢家与分季度表现');
   expect(html).toContain(audit.verdict.summary_zh);
   expect(html).not.toMatch(/NaN|Infinity/);
   const rows = html.split('<tbody>')[1].split('</tbody>')[0];
   expect(rows.indexOf('V3.8-Frozen')).toBeLessThan(rows.indexOf('MA60+闸门'));
-  expect(rows.indexOf('等权持有')).toBeLessThan(rows.indexOf('MA60一条线'));
+  expect(rows.indexOf('MA60一条线')).toBeLessThan(rows.indexOf('等权持有'));
+});
+
+it('水下回撤、去极值集中度与分季度均值计算准确', () => {
+  const uw = computeUnderwaterStatus(audit.c2c.curves.dates, audit.c2c.curves.frozen_v38);
+  expect(uw).not.toBeNull();
+  expect(uw!.isUnderwater).toBe(true);
+  expect(uw!.drawdownPct).toBeLessThan(-30);
+  expect(uw!.unrecoveredDays).toBeGreaterThan(100);
+
+  const conc = computeConcentrationRobustness(signalAudit.c2c.trades ?? []);
+  expect(conc.totalCount).toBe(297);
+  expect(conc.rows.map((r) => r.dropTopK)).toEqual([5, 10, 25]);
+  expect(conc.rows[2].trimmedMeanPct).toBeLessThan(0);
+
+  const q = computeQuarterlyTradeMeans(signalAudit.c2c.trades ?? []);
+  expect(q.some((x) => x.quarter === '2026Q2' && x.meanPct > 30)).toBe(true);
+  expect(q.some((x) => x.quarter === '2026Q3' && x.meanPct < 0)).toBe(true);
 });

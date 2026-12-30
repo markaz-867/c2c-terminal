@@ -98,8 +98,16 @@ export function useSnapshotData(showEvidence = false): SnapshotDataState {
   useEffect(() => {
     if (!showEvidence) return;
     let alive = true;
-    getOptionalJson<SimpleBenchmarkAuditData>('static/simple_benchmark_audit.json')
-      .then(audit => { if (alive) setSimpleAudit(audit); });
+    Promise.all([
+      getOptionalJson<SimpleBenchmarkAuditData>('static/simple_benchmark_audit.json'),
+      getOptionalJson<QuantLabReport>('static/quant_lab_report.json'),
+      getOptionalJson<SignalEfficacyAudit>('static/signal_efficacy_audit.json'),
+      getOptionalJson<PhysicalAiAuditData>('static/physical_ai_audit.json'),
+    ]).then(([audit, quantLab, signalAudit, physicalAiAudit]) => {
+      if (!alive) return;
+      setSimpleAudit(audit);
+      setData((prev) => (prev ? { ...prev, quantLab, signalAudit, physicalAiAudit } : prev));
+    });
     return () => { alive = false; };
   }, [showEvidence, reloadKey]);
 
@@ -110,7 +118,7 @@ export function useSnapshotData(showEvidence = false): SnapshotDataState {
 
     (async () => {
       try {
-        const [index, delta, meta, ledger, boards, trend, thermo, annual, stockTags, backtestSummary, catalystStatus, eventStudy, alertsLatest, alertRules, l2Visuals, quantLab, signalAudit, dynamicUniverse, physicalAiAudit, semiEquipAudit, intelLatest, catalystProposals] = await Promise.all([
+        const [index, delta, meta, ledger, boards, trend, thermo, annual, stockTags, backtestSummary, catalystStatus, eventStudy, alertsLatest, alertRules, l2Visuals, dynamicUniverse, semiEquipAudit, intelLatest, catalystProposals] = await Promise.all([
           getJson<SnapshotIndex>('snapshots/index.json'),
           getJson<DeltaLatest>('snapshots/delta_latest.json'),
           getJson<MetaContract>('static/meta_contract.json'),
@@ -126,26 +134,22 @@ export function useSnapshotData(showEvidence = false): SnapshotDataState {
           getOptionalJson<AlertsLatestData>('signals/alerts_latest.json'),
           getOptionalJson<AlertRulesConfig>('static/alert_rules.json'),
           getOptionalJson<L2VisualsData>('static/l2_visuals.json'),
-          getOptionalJson<QuantLabReport>('static/quant_lab_report.json'),
-          getOptionalJson<SignalEfficacyAudit>('static/signal_efficacy_audit.json'),
           getOptionalJson<DynamicUniverseData>('static/dynamic_universe.json'),
-          getOptionalJson<PhysicalAiAuditData>('static/physical_ai_audit.json'),
           getOptionalJson<SemiEquipAuditData>('static/semi_equip_audit.json'),
           getOptionalJson<IntelLatestData>('signals/intel_latest.json'),
           getOptionalJson<CatalystProposalsData>('signals/catalyst_proposals.json'),
         ]);
 
-        const snapshots = await Promise.all(
-          index.snapshots.map((item) => getJson<SnapshotData>(`snapshots/${item.file}`)),
-        );
+        // 首屏仅加载最新 1 份快照，历史快照在切换时光机或对比基期时按需拉取并缓存。
+        const latestItem = index.snapshots.find((item) => item.date === index.latest) ?? index.snapshots[index.snapshots.length - 1];
         const snapshotMap: Record<string, SnapshotData> = {};
-        index.snapshots.forEach((item, i) => {
-          snapshotMap[item.date] = snapshots[i];
-        });
+        if (latestItem) {
+          snapshotMap[latestItem.date] = await getJson<SnapshotData>(`snapshots/${latestItem.file}`);
+        }
 
         if (!alive) return;
-        setData({ index, snapshots: snapshotMap, delta, meta, ledger, boards, trend, thermo, annual, stockTags, backtestSummary, catalystStatus, eventStudy, alertsLatest, alertRules, l2Visuals, quantLab, signalAudit, dynamicUniverse, physicalAiAudit, semiEquipAudit, intelLatest, catalystProposals });
-        setSelectedDate(index.latest);
+        setData({ index, snapshots: snapshotMap, delta, meta, ledger, boards, trend, thermo, annual, stockTags, backtestSummary, catalystStatus, eventStudy, alertsLatest, alertRules, l2Visuals, quantLab: null, signalAudit: null, dynamicUniverse, physicalAiAudit: null, semiEquipAudit, intelLatest, catalystProposals });
+        setSelectedDate(latestItem?.date ?? index.latest);
       } catch (e) {
         if (alive) setError(e instanceof Error ? e.message : '数据加载失败');
       } finally {
@@ -158,7 +162,37 @@ export function useSnapshotData(showEvidence = false): SnapshotDataState {
     };
   }, [reloadKey]);
 
-  const activeSnapshot = data?.snapshots[selectedDate] ?? null;
+  // 时光机切日或对比历史快照时，按需拉取缺失日期并缓存到内存，避免首屏线性膨胀。
+  useEffect(() => {
+    if (!data) return;
+    const neededDates = [selectedDate, compareMode.kind === 'snapshot' ? compareMode.baseDate : '']
+      .filter((d): d is string => Boolean(d) && !data.snapshots[d]);
+    if (!neededDates.length) return;
+    let alive = true;
+    const targets = neededDates
+      .map((date) => data.index.snapshots.find((item) => item.date === date))
+      .filter((item): item is SnapshotIndexItem => Boolean(item));
+    if (!targets.length) return;
+    Promise.all(targets.map((item) => getOptionalJson<SnapshotData>(`snapshots/${item.file}`)))
+      .then((loaded) => {
+        if (!alive) return;
+        setData((prev) => {
+          if (!prev) return prev;
+          const next = { ...prev.snapshots };
+          let changed = false;
+          targets.forEach((item, i) => {
+            if (loaded[i] && !next[item.date]) {
+              next[item.date] = loaded[i]!;
+              changed = true;
+            }
+          });
+          return changed ? { ...prev, snapshots: next } : prev;
+        });
+      });
+    return () => { alive = false; };
+  }, [data, selectedDate, compareMode]);
+
+  const activeSnapshot = data ? (data.snapshots[selectedDate] ?? data.snapshots[data.index.latest] ?? null) : null;
   const activeIndexItem =
     data?.index.snapshots.find((s) => s.date === selectedDate) ?? null;
   const baseSnapshot =
