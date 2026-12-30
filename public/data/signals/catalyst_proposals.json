@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "updated_at_bjt": "2026-12-29T16:51:27.885108+08:00",
+    "updated_at_bjt": "2026-12-30T16:51:28.264394+08:00",
     "note": "仅供人工审核；不会自动改写正式催化剂日历"
   },
   "proposals": [
@@ -30,6 +30,20 @@
       "rationale": "关注芯片, 出口管制对产业链供需、资本开支或国产替代预期的影响。",
       "status": "pending_review",
       "created_at": "2026-12-23T16:51:09.229336+08:00",
+      "reviewed_at": ""
+    },
+    {
+      "id": "proposal-c3874e2aa40ab41e",
+      "title": "上海：到 2030 年实现 L4 级自智网络，智能算力规模力争突破 500EFlops、互联网国际出口带宽力争突破 15Tbps",
+      "sector": "算力产业链",
+      "layer": "L2",
+      "due_date": "2027-20",
+      "window": "未来事件窗口",
+      "source": "IT之家",
+      "url": "https://www.ithome.com/1/049/849.htm",
+      "rationale": "关注算力对产业链供需、资本开支或国产替代预期的影响。",
+      "status": "pending_review",
+      "created_at": "2026-12-30T16:51:28.264260+08:00",
       "reviewed_at": ""
     }
   ]
