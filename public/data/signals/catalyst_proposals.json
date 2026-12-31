@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "updated_at_bjt": "2026-12-30T17:03:39.136928+08:00",
+    "updated_at_bjt": "2026-12-31T16:50:51.653311+08:00",
     "note": "仅精确到单日（YYYY-MM-DD）的未来高优催化待人工确认；无精确单日或已过期噪声由系统自动过滤归档，永不自动改写正式催化剂日历"
   },
   "proposals": [
@@ -62,6 +62,26 @@
       "needs_user_review": false,
       "auto_handled": true,
       "auto_reason": "无精确到单日（YYYY-MM-DD）的可交易事件日期，系统已自动过滤归档",
+      "review_prompt": ""
+    },
+    {
+      "id": "proposal-d0c273eebd49e4fb",
+      "title": "Claude 偷偷采集“电脑指纹”，Anthropic 遭用户起诉",
+      "sector": "算力产业链",
+      "layer": "L1",
+      "due_date": "2026-12-30",
+      "date_precision": "day",
+      "event_date": "2026-12-30",
+      "window": "精确事件日",
+      "source": "IT之家",
+      "url": "https://www.ithome.com/1/050/394.htm",
+      "rationale": "关注anthropic, claude对产业链供需、资本开支或国产替代预期的影响。",
+      "status": "rejected",
+      "created_at": "2026-12-31T16:50:51.650982+08:00",
+      "reviewed_at": "2026-12-31T16:50:51.650982+08:00",
+      "needs_user_review": false,
+      "auto_handled": true,
+      "auto_reason": "精确事件日期已过期，系统已自动归档",
       "review_prompt": ""
     }
   ]

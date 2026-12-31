@@ -1,7 +1,7 @@
 {
   "_meta": {
-    "asof_date": "2026-12-30",
-    "generated_at_bjt": "2026-12-30T16:51:28.262194+08:00",
+    "asof_date": "2026-12-31",
+    "generated_at_bjt": "2026-12-31T16:50:51.650963+08:00",
     "state_note": "[L] 公告为官方事实；[O] 情报仅供观察，零污染量化评分与正式催化剂日历。",
     "llm_mode": "deterministic",
     "source_health": {
@@ -14,66 +14,70 @@
   "stock_announcements": [],
   "industry_intel": [
     {
-      "id": "intel-860954aefe8c38fa",
-      "title": "Nvidia’s AI chips now use more EUV capacity for memory than for GPU dies, by one estimate",
-      "title_zh": "Nvidia’s AI chips now use more EUV capacity for memory than for GPU dies, by one estimate",
-      "summary_zh": "According to a new report, Nvidia's AI systems will demand around 8-9% of total global EUV output. But it's not Nvidia's logic dies taking up the lion's share of capacity. Instead, around 5% is solely dedicated to the HBM found in the company's AI accelerators, compared to logic wafers demanding a smaller estimated share of around 3.6% by Q2 2027. Memory alone accounts for around 58% of the EUV demand, Epoch AI...",
-      "impact_zh": "关注euv, nvidia对产业链供需、资本开支或国产替代预期的影响。",
+      "id": "intel-e496d0e7d8847c2e",
+      "title": "Claude 偷偷采集“电脑指纹”，Anthropic 遭用户起诉",
+      "title_zh": "Claude 偷偷采集“电脑指纹”，Anthropic 遭用户起诉",
+      "summary_zh": "IT之家 12 月 31 日消息，据 MLQ.ai 报道，两名 Claude 订阅用户于当地时间 2026 年 12 月 30 日向美国加州北区联邦地区法院旧金山分院提起拟议集体诉讼，起诉 Anthropic。案号为 3:26-cv-17205，案件由原告律所 Hall Attorneys 等提交，核心争议直指 Anthropic 于 12 月在 Claude 桌面端暗中运行的隐藏设备检测程序“Umber Finch”。 根据原告律所 Hall Attorneys 公布的盖章起诉书副本，两名原告分别是来自得克萨斯州科利维尔的瑞安・博斯韦尔（Ryan Boswell）与来自密歇根州弗拉特罗克的詹姆斯・唐尼（James Downey）。诉状指控称，Anthropic 借助 Claude 桌面端的例行更新，在用户电脑中安装了一个可检查本机信息并回传报告的程序。 “在运行检查之前，Claude Desktop 曾请求许可。它问的是...",
+      "impact_zh": "关注anthropic, claude对产业链供需、资本开支或国产替代预期的影响。",
+      "future_event": "",
+      "layer": "L1",
+      "sector": "算力产业链",
+      "engine_bucket": "overseas",
+      "importance": 5,
+      "source": "IT之家",
+      "published_at": "Thu, 31 Dec 2026 08:00:10 GMT",
+      "url": "https://www.ithome.com/1/050/394.htm",
+      "matched_keywords": [
+        "anthropic",
+        "claude"
+      ],
+      "state": "O"
+    },
+    {
+      "id": "intel-68aa50288dc9f0f3",
+      "title": "三星计划 2028 年率先将 High-NA EUV 光刻机用于 DRAM 量产，消息称明年攻坚良率验证",
+      "title_zh": "三星计划 2028 年率先将 High-NA EUV 光刻机用于 DRAM 量产，消息称明年攻坚良率验证",
+      "summary_zh": "IT之家 12 月 31 日消息，据韩媒 Chosun Biz 韩国时间 12 月 31 日报道，三星电子正推进将集当前半导体行业顶尖技术于一身的高数值孔径（High-NA）极紫外（EUV）光刻机率先投入 DRAM 领域，以简化日益复杂的制造工艺。随着正式量产节点临近，2027 年将成为三星全面验证该工艺的关键一年。 据业内人士 12 月 31 日透露， 三星电子计划在 2028 年成为行业首家将 High-NA EUV 设备应用于 DRAM 量产的厂商 。为此，三星将在 2027 年把工作重心从单一的设备性能验证转向良率与生产效率验证，以此作为核心攻坚课题。 High-NA EUV 是目前采用最新技术的光刻设备，其将聚光能力（数值孔径）从现有 EUV 设备的 0.33 提升至 0.55，能够更清晰地蚀刻出更精细的电路，相当于为相机换上了性能最强的镜头。该设备由荷兰半导体设备巨头 ASML 独家生产，单台售价高达约 4 亿美元...",
+      "impact_zh": "关注high-na, euv对产业链供需、资本开支或国产替代预期的影响。",
       "future_event": "",
       "layer": "L2",
       "sector": "算力产业链",
       "engine_bucket": "overseas",
       "importance": 5,
-      "source": "Tom Hardware",
-      "published_at": "Mon, 28 Dec 2026 13:50:00 +0000",
-      "url": "https://www.tomshardware.com/tech-industry/semiconductors/nvidia-ai-chips-set-to-account-for-up-to-9-percent-of-all-total-euv-capacity-by-q2-2027-with-more-than-half-dedicated-to-memory-production-report-claims-hbm-production-comes-into-focus-as-ai-demand-continues-to-swell",
+      "source": "IT之家",
+      "published_at": "Thu, 31 Dec 2026 06:51:45 GMT",
+      "url": "https://www.ithome.com/1/050/321.htm",
       "matched_keywords": [
-        "euv",
-        "nvidia"
+        "high-na",
+        "euv"
       ],
       "state": "O"
     },
     {
-      "id": "intel-3dd5be3a921139ac",
-      "title": "SK 海力士拟斥资 65.3 亿欧元向 ASML 采购 DUV 光刻机",
-      "title_zh": "SK 海力士拟斥资 65.3 亿欧元向 ASML 采购 DUV 光刻机",
-      "summary_zh": "IT之家 12 月 30 日消息，SK 海力士在最新提交的监管文件中披露，计划于 2028 年 12 月 31 日前向荷兰半导体设备制造商阿斯麦（ASML）采购价值 65.3 亿欧元 （IT之家注：现汇率约合 464.56 亿元人民币） 的深紫外（DUV）光刻设备。 按照 SK 海力士披露的数据，65.3 亿欧元（约 9.3135 万亿韩元）的采购金额相当于公司截至 2025 年末合并资产总额的 5.3%。 此次披露的采购金额不仅包括 DUV 光刻设备本身，还涵盖设备导入和投入运行所需的新机械设备、安装及改造费用。SK 海力士计划在未来两年内分批采购，并在每台设备交付时分期支付相应款项。 在此之前，2026 年 3 月 24 日，SK 海力士曾通过监管文件披露，计划向阿斯麦采购价值约 69.134 亿欧元 （现汇率约合 491.84 亿元人民币） 的极紫外（EUV）光刻设备，预计于 2027 年底前完成交付。",
-      "impact_zh": "关注asml对产业链供需、资本开支或国产替代预期的影响。",
+      "id": "intel-b7375ae5f10eafa4",
+      "title": "算力碾压同行：SpaceX 成全球最大 AI 超算巨头，马斯克晒 120 万块英伟达 Blackwell 芯片家底",
+      "title_zh": "算力碾压同行：SpaceX 成全球最大 AI 超算巨头，马斯克晒 120 万块英伟达 Blackwell 芯片家底",
+      "summary_zh": "IT之家 12 月 31 日消息，全球首富埃隆 · 马斯克（Elon Musk）昨日（12 月 30 日）在回应 Epoch AI 的数据中心排名时， 表示 SpaceX 目前已有超过 120 万块 Blackwell GPU 投入运行，其中 100 万块为 GB300。这一数字较今年 9 月的 58 万块增长一倍以上。 IT之家附上相关截图如下： Epoch AI 最新排名显示，在全球 102 个 AI 数据中心中，SpaceX 位于孟菲斯的 Colossus 2 位居第一，算力比 OpenAI 的 Stargate 高出近 45%，相当于 147.5 万块 H100。 AI 业务已成为 SpaceX 的收入支柱。第三季度其超级智能板块营收 75.6 亿美元 （IT之家注：现汇率约合 504.66 亿元人民币） ，占总营收 146 亿美元 （现汇率约合 974.61 亿元人民币） 的一半以上，去年同期仅为 8.13 亿美元...",
+      "impact_zh": "关注blackwell, 算力, 芯片对产业链供需、资本开支或国产替代预期的影响。",
       "future_event": "",
-      "layer": "L2",
+      "layer": "L1",
       "sector": "算力产业链",
-      "engine_bucket": "overseas",
-      "importance": 4,
+      "engine_bucket": "domestic",
+      "importance": 5,
       "source": "IT之家",
-      "published_at": "Wed, 30 Dec 2026 08:15:58 GMT",
-      "url": "https://www.ithome.com/1/049/822.htm",
+      "published_at": "Thu, 31 Dec 2026 06:49:03 GMT",
+      "url": "https://www.ithome.com/1/050/315.htm",
       "matched_keywords": [
-        "asml"
-      ],
-      "state": "O"
-    },
-    {
-      "id": "intel-5a9e85b81be49343",
-      "title": "上海：到 2030 年实现 L4 级自智网络，智能算力规模力争突破 500EFlops、互联网国际出口带宽力争突破 15Tbps",
-      "title_zh": "上海：到 2030 年实现 L4 级自智网络，智能算力规模力争突破 500EFlops、互联网国际出口带宽力争突破 15Tbps",
-      "summary_zh": "IT之家 12 月 30 日消息，上海市经济和信息化委员会 12 月 29 日印发《上海市新型信息基础设施高质量发展行动方案（2027-2030 年）》。其中提出，到 2030 年形成“万兆接入、千星互联、百 E 计算、十 T 出口”的基础设施服务能力。 《方案》明确，上海到 2030 年要实现 L4 级自智网络（IT之家注：L4 级自智网络指网络在限定范围内具备自动感知、决策与闭环优化能力），并持续扩大量子城域网覆盖范围。 网络升级方面，《方案》提出做深做广 5G-A 3CC 网络，基站规模突破 3 万个；推进 50G-PON 进园区、进企业、进家庭，同步推进 FTTR 与 Wi-Fi7 协同部署。 同时，上海城域承载网络将深化 IPv6 升级改造，推进行业专网、物联网等场景 IPv6 单栈部署，前瞻布局空芯光纤等新型光纤技术，储备下一代超大容量全光承载能力。 6G 方面，《方案》提出推进创新发展部省协同试点，建设国家级...",
-      "impact_zh": "关注算力对产业链供需、资本开支或国产替代预期的影响。",
-      "future_event": "",
-      "layer": "L2",
-      "sector": "算力产业链",
-      "engine_bucket": "overseas",
-      "importance": 4,
-      "source": "IT之家",
-      "published_at": "Wed, 30 Dec 2026 08:42:00 GMT",
-      "url": "https://www.ithome.com/1/049/849.htm",
-      "matched_keywords": [
-        "算力"
+        "blackwell",
+        "算力",
+        "芯片",
+        "spacex"
       ],
       "state": "O"
     }
   ],
   "proposal_summary": {
     "pending_count": 0,
-    "new_today_count": 1
+    "new_today_count": 0
   }
 }
