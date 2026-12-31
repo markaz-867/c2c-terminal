@@ -280,7 +280,7 @@ export default function App() {
             />
           </DeferredSection>
 
-          <L1CapexSection ledger={data.ledger} theme={theme} onOpen={onOpen} />
+          <L1CapexSection ledger={data.ledger} frontier={data.l1Frontier} theme={theme} onOpen={onOpen} />
 
           <DeferredSection id="sec-l2" eager={eager('sec-l2')}>
             <L2BoardsSection

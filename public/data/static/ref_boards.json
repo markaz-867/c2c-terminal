@@ -2128,6 +2128,39 @@
       "detail": "SEMI 官方日程：2027-03-24 至 03-26 上海新国际博览中心举办，集中验证国产半导体设备、材料与先进制程生态进展。",
       "source": "SEMI 官方日程",
       "state": "S"
+    },
+    {
+      "id": "cal_58",
+      "sector": "光模块",
+      "title": "SpaceX（SPCX，含 xAI）2026 Q4 财报与 2027 算力 Capex 指引",
+      "window": "2027 Q1",
+      "grade": "F",
+      "isKey": true,
+      "detail": "跟踪 SpaceX（含已并入的 xAI 超算业务）2026 全年及 2027 资本开支指引、星链现金流与 AI 算力基建扩张节奏；待官方公布精确财报日后升级为单日倒计时。",
+      "source": "SEC 财报窗口",
+      "state": "S"
+    },
+    {
+      "id": "cal_59",
+      "sector": "先进封装",
+      "title": "Anthropic（ANT）上市后首份完整季报与算力采购指引",
+      "window": "2027 Q1",
+      "grade": "F",
+      "isKey": true,
+      "detail": "验证企业级 Claude 收入增速、营业利润率及长期云算力承诺兑现节奏，评估前沿大模型商业化对上游算力 Capex 的拉动持续性；待官方公布精确日期后更新。",
+      "source": "SEC 财报窗口",
+      "state": "S"
+    },
+    {
+      "id": "cal_60",
+      "sector": "光模块",
+      "title": "OpenAI 公开 S-1 招股书与 2027 H1 IPO 进展",
+      "window": "2027 H1",
+      "grade": "F",
+      "isKey": true,
+      "detail": "OpenAI 已向 SEC 秘密提交 S-1 草案，关注正式公开招股书披露的 ARR、算力成本结构及 Stargate 集群扩建计划，对全球算力链估值具有显著情绪锚作用。",
+      "source": "SEC 招股书窗口",
+      "state": "S"
     }
   ],
   "matrices_by_sector": {

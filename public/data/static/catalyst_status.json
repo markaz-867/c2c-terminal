@@ -1,7 +1,7 @@
 {
   "_meta": {
-    "asof_date": "2026-12-30",
-    "note": "58 条全链路催化剂核销状态表（已核销 7 条历史过期占位，新增 4 条 2027 Q1 精确官方单日催化）"
+    "asof_date": "2026-12-31",
+    "note": "61 条全链路催化剂核销状态表（含 4 条 2027 Q1 精确官方单日催化及 SPCX/ANT/OpenAI 窗口跟踪）"
   },
   "items": {
     "cal_0": {
@@ -525,6 +525,33 @@
       "date_precision": "day",
       "event_date": "2027-03-24",
       "source_url": "https://www.semiconchina.org/"
+    },
+    "cal_58": {
+      "status": "upcoming",
+      "due_date": "2027-03-31",
+      "updated_at": "2026-12-31",
+      "note": "2027 Q1 财报窗口，待 SpaceX 官方公布精确单日后升级倒计时",
+      "date_precision": "quarter",
+      "event_date": null,
+      "source_url": null
+    },
+    "cal_59": {
+      "status": "upcoming",
+      "due_date": "2027-03-31",
+      "updated_at": "2026-12-31",
+      "note": "2027 Q1 财报窗口，待 Anthropic 官方公布精确单日后升级倒计时",
+      "date_precision": "quarter",
+      "event_date": null,
+      "source_url": null
+    },
+    "cal_60": {
+      "status": "upcoming",
+      "due_date": "2027-06-30",
+      "updated_at": "2026-12-31",
+      "note": "2027 H1 IPO 进展窗口，待公开 S-1 与挂牌日确定后升级",
+      "date_precision": "quarter",
+      "event_date": null,
+      "source_url": null
     }
   }
 }

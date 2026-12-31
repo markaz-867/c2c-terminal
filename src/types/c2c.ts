@@ -501,6 +501,24 @@ export interface CatalystProposalItem {
   reviewed_at: string;
 }
 
+export interface L1FrontierGiantItem {
+  id: string;
+  name: string;
+  ticker: string;
+  status_tag: string;
+  category: string;
+  headline_metric: string;
+  sub_metric: string;
+  transmission_chain: string;
+  double_count_note: string;
+  asof: string;
+}
+
+export interface L1FrontierGiantsData {
+  _meta: { asof_date: string; state: string; note: string };
+  items: L1FrontierGiantItem[];
+}
+
 export interface CatalystProposalsData {
   _meta: { updated_at_bjt: string; note: string };
   proposals: CatalystProposalItem[];

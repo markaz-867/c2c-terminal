@@ -24,6 +24,7 @@ import type {
   PhysicalAiAuditData, SemiEquipAuditData,
   IntelLatestData,
   CatalystProposalsData,
+  L1FrontierGiantsData,
 } from '../types/c2c';
 import { allRows, computeDiff, type DiffResult } from '../utils/diff';
 
@@ -67,6 +68,7 @@ export interface LoadedData {
   semiEquipAudit: SemiEquipAuditData | null;
   intelLatest: IntelLatestData | null;
   catalystProposals: CatalystProposalsData | null;
+  l1Frontier: L1FrontierGiantsData | null;
 }
 
 export interface SnapshotDataState {
@@ -118,7 +120,7 @@ export function useSnapshotData(showEvidence = false): SnapshotDataState {
 
     (async () => {
       try {
-        const [index, delta, meta, ledger, boards, trend, thermo, annual, stockTags, backtestSummary, catalystStatus, eventStudy, alertsLatest, alertRules, l2Visuals, dynamicUniverse, semiEquipAudit, intelLatest, catalystProposals] = await Promise.all([
+        const [index, delta, meta, ledger, boards, trend, thermo, annual, stockTags, backtestSummary, catalystStatus, eventStudy, alertsLatest, alertRules, l2Visuals, dynamicUniverse, semiEquipAudit, intelLatest, catalystProposals, l1Frontier] = await Promise.all([
           getJson<SnapshotIndex>('snapshots/index.json'),
           getJson<DeltaLatest>('snapshots/delta_latest.json'),
           getJson<MetaContract>('static/meta_contract.json'),
@@ -138,6 +140,7 @@ export function useSnapshotData(showEvidence = false): SnapshotDataState {
           getOptionalJson<SemiEquipAuditData>('static/semi_equip_audit.json'),
           getOptionalJson<IntelLatestData>('signals/intel_latest.json'),
           getOptionalJson<CatalystProposalsData>('signals/catalyst_proposals.json'),
+          getOptionalJson<L1FrontierGiantsData>('static/l1_frontier_giants.json'),
         ]);
 
         // 首屏仅加载最新 1 份快照，历史快照在切换时光机或对比基期时按需拉取并缓存。
@@ -148,7 +151,7 @@ export function useSnapshotData(showEvidence = false): SnapshotDataState {
         }
 
         if (!alive) return;
-        setData({ index, snapshots: snapshotMap, delta, meta, ledger, boards, trend, thermo, annual, stockTags, backtestSummary, catalystStatus, eventStudy, alertsLatest, alertRules, l2Visuals, quantLab: null, signalAudit: null, dynamicUniverse, physicalAiAudit: null, semiEquipAudit, intelLatest, catalystProposals });
+        setData({ index, snapshots: snapshotMap, delta, meta, ledger, boards, trend, thermo, annual, stockTags, backtestSummary, catalystStatus, eventStudy, alertsLatest, alertRules, l2Visuals, quantLab: null, signalAudit: null, dynamicUniverse, physicalAiAudit: null, semiEquipAudit, intelLatest, catalystProposals, l1Frontier });
         setSelectedDate(latestItem?.date ?? index.latest);
       } catch (e) {
         if (alive) setError(e instanceof Error ? e.message : '数据加载失败');

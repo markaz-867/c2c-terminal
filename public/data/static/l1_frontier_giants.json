@@ -1,0 +1,69 @@
+{
+  "_meta": {
+    "asof_date": "2026-12-31",
+    "state": "O",
+    "note": "L1 扩展需求侧观察：覆盖 2026 年新上市算力巨头（SpaceX/SPCX 含 xAI、Anthropic/ANT）、IPO 跑道模型巨头（OpenAI）、新云厂（Oracle）与国内云厂需求头。严守财务口径：不与传统六大厂 GAAP Capex 简单加总（避免云算力租用重复计算）；新上市标的季报不足 11 期，暂不混入历史 55 场 CAR 统计池。"
+  },
+  "items": [
+    {
+      "id": "l1f-spcx",
+      "name": "SpaceX（含 xAI）",
+      "ticker": "NASDAQ: SPCX",
+      "status_tag": "2026-06 上市",
+      "category": "独立算力基建",
+      "headline_metric": "9M26 Capex >$48B",
+      "sub_metric": "2025 Capex $20.7B（AI 基建 $12.7B）· 9M26 营收 $27.1B",
+      "transmission_chain": "自建超算集群（原 xAI）+ 星链/轨道算力，独立于传统云厂 Capex 的真实增量，直接拉动机柜、光模块与液冷。",
+      "double_count_note": "独立自建为主，不与六大云厂 Capex 重叠；2026-02 并购 xAI、2026-06-12 挂牌，公开季报期数尚少，暂不进历史 CAR 池。",
+      "asof": "2026-12"
+    },
+    {
+      "id": "l1f-ant",
+      "name": "Anthropic",
+      "ticker": "NASDAQ: ANT",
+      "status_tag": "2026-11 上市",
+      "category": "前沿模型需求锚",
+      "headline_metric": "ARR ~$81B",
+      "sub_metric": "H1 2026 营收 $16.3B · 算力支出 $8.9B · 长期承诺 $895B+",
+      "transmission_chain": "企业级 Claude 商业化与算力兑现风向标，验证下游模型变现能否持续支撑云厂高 Capex，同时锚定 L3 AI 应用估值。",
+      "double_count_note": "与 AWS、Google Cloud 存在大额云算力采购交叉（各超 $110B 承诺），不可与云厂 GAAP Capex 算术叠加。",
+      "asof": "2026-12"
+    },
+    {
+      "id": "l1f-openai",
+      "name": "OpenAI",
+      "ticker": "拟 2027 H1 IPO",
+      "status_tag": "已秘密交 S-1",
+      "category": "前沿模型需求锚",
+      "headline_metric": "估值 $852B",
+      "sub_metric": "Series G 估值基准 · Stargate 算力需求核心引擎",
+      "transmission_chain": "全球推理 Token 放量与 Stargate 集群落地的核心牵引方，新代际模型与招股书披露将直接影响算力链风险偏好。",
+      "double_count_note": "算力高度依托微软 Azure、Oracle 等云伙伴承建，不与上市云厂 Capex 重复加总；正式公开 S-1 后跟进口径。",
+      "asof": "2026-12"
+    },
+    {
+      "id": "l1f-orcl",
+      "name": "Oracle（甲骨文）",
+      "ticker": "NYSE: ORCL",
+      "status_tag": "上市新云厂",
+      "category": "海外新云扩产",
+      "headline_metric": "Stargate 核心承建",
+      "sub_metric": "跟踪 OCI 季度 Capex、RPO 积压订单与 GPU 机柜交付",
+      "transmission_chain": "承接 OpenAI 等前沿模型大规模集群订单的增量云厂，季度 RPO 与 Capex 指引是海外算力景气度的重要前瞻指标。",
+      "double_count_note": "独立上市云厂，与原有五家 CAR 样本分列观察，后续可按季度扩展事件研究。",
+      "asof": "2026-12"
+    },
+    {
+      "id": "l1f-cn-cloud",
+      "name": "国内大厂（字节 / 阿里 / 腾讯）",
+      "ticker": "国产算力需求头",
+      "status_tag": "国产链锚点",
+      "category": "国内算力基建",
+      "headline_metric": "国产替代买单方",
+      "sub_metric": "对应国产 AI 芯片、先进封装、光刻胶与国产半导体设备",
+      "transmission_chain": "北美云厂拉动出海光模块/PCB，而字节/阿里/腾讯的算力资本开支与国产卡采购比例，才是国产芯片与设备链的真正需求源头。",
+      "double_count_note": "按独立国产链需求侧观察，不与北美六大厂美元 Capex 混算。",
+      "asof": "2026-12"
+    }
+  ]
+}
