@@ -1,25 +1,32 @@
-name: C2C Intraday Alert & Feishu Push (14:30 BJT)
+name: C2C Intraday Alert & Feishu Push (14:35 BJT Fallback)
 
 on:
-  # 盘中 14:25 推送已由本机 macOS launchd (com.c2c.terminal.intraday) 秒级准点接管；
-  # 暂停 GitHub 免费 schedule 以免其延迟数小时后重复补发；保留 workflow_dispatch 供随时手动触发。
+  schedule:
+    # 06:35 UTC = 北京时间 14:35（本机 macOS launchd 14:25 优先推送；
+    # 云端错峰 10 分钟作为兜底：若本机休眠/断网未同步今日盘中快照，则由云端补发并刷新在线看板；
+    # 若本机已完成同步，或 GitHub 队列延迟超过 15:05 收盘，则自动静默跳过，绝不重复或迟发）。
+    - cron: '35 6 * * 1-5'
   workflow_dispatch:
     inputs:
       force_notify:
-        description: '无新增信号时也发送盘中测试卡片'
+        description: '忽略跨机防重与时段限制，强制执行盘中抓取并推送飞书卡片'
         required: false
         default: 'false'
 
 permissions:
-  contents: read
+  contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: c2c-intraday-alert
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   alert:
     runs-on: ubuntu-latest
+    outputs:
+      pushed: ${{ steps.sync.outputs.pushed }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,45 +36,133 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Pre-check (trading window & cross-machine dedup)
+        id: precheck
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          FORCE_NOTIFY: ${{ github.event.inputs.force_notify || 'false' }}
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, json, os
+          from pathlib import Path
+
+          bjt = dt.timezone(dt.timedelta(hours=8))
+          now = dt.datetime.now(dt.timezone.utc).astimezone(bjt)
+          today = now.date().isoformat()
+          hhmm = now.strftime("%H%M")
+          event_name = os.environ.get("EVENT_NAME", "")
+          force_notify = os.environ.get("FORCE_NOTIFY", "false").lower() == "true"
+
+          idx = json.loads(Path("public/data/snapshots/index.json").read_text(encoding="utf-8"))
+          latest = str(idx.get("latest", ""))
+          meta = next((x for x in idx.get("snapshots", []) if x.get("date") == latest), {})
+
+          should_run = True
+          reason = "ok"
+          if event_name == "schedule":
+              if hhmm < "1420" or hhmm > "1505":
+                  should_run = False
+                  reason = f"当前北京时间 {hhmm} 不在盘中兜底窗口 (14:20–15:05，可能为队列延迟)，静默跳过"
+              elif latest == today:
+                  kind = "收盘" if meta.get("is_intraday") is False else "盘中"
+                  should_run = False
+                  reason = f"远端已存在今日 ({today}) {kind}快照（本机或前序任务已完成推送），云端兜底静默跳过"
+          else:
+              if not force_notify and latest == today:
+                  kind = "收盘" if meta.get("is_intraday") is False else "盘中"
+                  should_run = False
+                  reason = f"远端已存在今日 ({today}) {kind}快照；如需强制重推请勾选 force_notify"
+
+          print(f"[precheck] event={event_name} now={now.strftime('%Y-%m-%d %H:%M:%S BJT')} latest={latest} is_intraday={meta.get('is_intraday')} -> should_run={should_run} ({reason})")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"should_run={'true' if should_run else 'false'}\n")
+              fh.write(f"today={today}\n")
+          PY
+
       - name: Fetch temporary intraday snapshot
+        if: steps.precheck.outputs.should_run == 'true'
         run: |
           python3 pipeline/fetch_daily_live.py --force
           python3 pipeline/compute_delta.py
 
       - name: Validate trading-day intraday snapshot
         id: validate
+        if: steps.precheck.outputs.should_run == 'true'
         run: |
           python3 - <<'PY'
-          import datetime as dt, json, sys
-          import os
+          import datetime as dt, json, os, sys
           from pathlib import Path
-          snap = json.loads(Path('public/data/snapshots/index.json').read_text())
-          latest = snap.get('latest')
+
+          snap = json.loads(Path("public/data/snapshots/index.json").read_text(encoding="utf-8"))
+          latest = snap.get("latest")
           day = dt.datetime.now(dt.timezone.utc).astimezone(dt.timezone(dt.timedelta(hours=8))).date().isoformat()
-          item = next((x for x in snap.get('snapshots', []) if x.get('date') == latest), {})
-          if latest != day or item.get('is_intraday') is not True:
-              print('休市日或非盘中快照，静默跳过')
-              with open(os.environ['GITHUB_OUTPUT'], 'a') as fh:
-                  fh.write('trading_day=false\n')
+          item = next((x for x in snap.get("snapshots", []) if x.get("date") == latest), {})
+          if latest != day or item.get("is_intraday") is not True:
+              print(f"休市日或非盘中快照（latest={latest}, today={day}, is_intraday={item.get('is_intraday')}），静默跳过")
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+                  fh.write("trading_day=false\n")
               sys.exit(0)
-          with open(os.environ['GITHUB_OUTPUT'], 'a') as fh:
-              fh.write('trading_day=true\n')
-          print('交易日盘中快照校验通过')
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write("trading_day=true\n")
+          print("交易日盘中快照校验通过")
           PY
 
-      - name: Screen ephemeral alerts
+      - name: Screen ephemeral alerts (display only, no ledger write)
         if: steps.validate.outputs.trading_day == 'true'
-        run: python3 pipeline/screen_alerts.py --ephemeral-out /tmp/intraday_alerts.json
+        run: python3 pipeline/screen_alerts.py --ephemeral-out public/data/signals/alerts_latest.json
+
+      - name: Sync intraday snapshot to main (cross-machine dedup lock)
+        id: sync
+        if: steps.validate.outputs.trading_day == 'true'
+        env:
+          TODAY: ${{ steps.precheck.outputs.today }}
+          FORCE_NOTIFY: ${{ github.event.inputs.force_notify || 'false' }}
+        run: |
+          set -euo pipefail
+          # 二次竞态检查：防止抓取行情的几十秒内本机刚刚完成同步与推送
+          git fetch origin main
+          REMOTE_LATEST=$(git show origin/main:public/data/snapshots/index.json | python3 -c "import json,sys; print(json.load(sys.stdin).get('latest',''))")
+          if [ "${FORCE_NOTIFY}" != "true" ] && [ "${REMOTE_LATEST}" = "${TODAY}" ]; then
+            echo "抓取期间远端已出现今日 (${TODAY}) 快照（本机刚完成推送），取消云端兜底以防重复发飞书。"
+            echo "skip_notify=true" >> "$GITHUB_OUTPUT"
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git config user.name "c2c-bot"
+          git config user.email "c2c-bot@users.noreply.github.com"
+          git add \
+            "public/data/snapshots/${TODAY}.json" \
+            public/data/snapshots/index.json \
+            public/data/snapshots/delta_latest.json \
+            public/data/signals/alerts_latest.json
+
+          if git diff --cached --quiet; then
+            echo "盘中展示文件无变更，跳过提交。"
+            echo "skip_notify=false" >> "$GITHUB_OUTPUT"
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git commit -m "chore(intraday): sync C2C intraday snapshot ${TODAY} (cloud fallback, display only, no ledger write)"
+          if git push origin main; then
+            echo "skip_notify=false" >> "$GITHUB_OUTPUT"
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "[WARN] 盘中展示快照 git push 失败（可能与远端并发），继续检查并推送飞书盘中卡片。"
+            echo "skip_notify=false" >> "$GITHUB_OUTPUT"
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Push intraday Feishu card
-        if: steps.validate.outputs.trading_day == 'true'
+        if: steps.validate.outputs.trading_day == 'true' && steps.sync.outputs.skip_notify != 'true'
         env:
           FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
           FEISHU_SECRET: ${{ secrets.FEISHU_SECRET }}
           C2C_SITE_URL: ${{ vars.C2C_SITE_URL || 'https://markaz-867.github.io/c2c-terminal/' }}
         run: |
           # 每个交易日均发一条盘中简报/确认卡（无新增信号时也会明示“无新增 + 当前跟踪列表”）
-          python3 pipeline/notify_feishu.py --mode intraday --alerts-file /tmp/intraday_alerts.json --force-send
+          python3 pipeline/notify_feishu.py --mode intraday --alerts-file public/data/signals/alerts_latest.json --force-send
 
       - name: Alert Feishu on intraday failure
         if: failure()
@@ -81,8 +176,43 @@ jobs:
           if hook:
               payload = {
                   "msg_type": "text",
-                  "content": {"text": f"⚠️ C2C 传导台盘中扫描异常（请查看日志）：{os.environ.get('RUN_URL', '')}"}
+                  "content": {"text": f"⚠️ C2C 智算罗盘盘中云端兜底异常（请查看日志）：{os.environ.get('RUN_URL', '')}"}
               }
               req = urllib.request.Request(hook, data=json.dumps(payload).encode("utf-8"), headers={"Content-Type": "application/json"}, method="POST")
               urllib.request.urlopen(req, timeout=15).read()
           PY
+
+  deploy_pages:
+    needs: alert
+    if: needs.alert.outputs.pushed == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout latest
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build online dashboard
+        run: npm run build
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

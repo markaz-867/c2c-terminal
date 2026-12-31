@@ -149,8 +149,12 @@ def run_intraday(env: Dict[str, str], dry_run: bool = False) -> int:
             before_idx = json.loads(idx_path.read_text(encoding="utf-8"))
             before_latest = before_idx.get("latest", "")
             before_meta = next((x for x in before_idx.get("snapshots", []) if x.get("date") == before_latest), {})
-            if before_latest == today and before_meta.get("is_intraday") is False:
-                log(f"远端已包含今日 ({today}) 正式收盘快照，跳过盘中同步。")
+            if before_latest == today:
+                kind = "正式收盘" if before_meta.get("is_intraday") is False else "盘中"
+                log(f"远端已包含今日 ({today}) {kind}快照（云端兜底或前序任务已完成），静默跳过盘中同步以防重复推送。")
+                state["last_intraday_pushed_date"] = today
+                state["last_intraday_pushed_at"] = now_bjt().strftime("%Y-%m-%d %H:%M:%S BJT (synced from remote)")
+                save_state(state)
                 return 0
 
         run_step(["python3", "pipeline/fetch_daily_live.py", "--force"], work_root, env, "抓取盘中临时行情")
