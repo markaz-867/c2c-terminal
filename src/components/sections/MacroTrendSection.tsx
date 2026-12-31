@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Activity, CalendarRange, Thermometer } from 'lucide-react';
 import type {
   DrawerPayload,
   LiveEquityRow,
@@ -45,14 +44,14 @@ export function MacroTrendSection({ trend, annual, thermo, warnings, snapshot, t
       </div>
       <div className="grid gap-4 xl:grid-cols-2">
         <div className="card p-3.5">
-          <div className="mb-2 flex items-center gap-2 text-[12px] font-semibold">
-            <Activity size={14} className="text-accent" /> 三大指数 12 个月趋势
+          <div className="mb-2 text-[12px] font-semibold">
+            三大指数 12 个月趋势
           </div>
           <Trend12mChart data={trend} theme={theme} />
         </div>
         <div className="card p-3.5">
-          <div className="mb-2 flex items-center gap-2 text-[12px] font-semibold">
-            <CalendarRange size={14} className="text-purple" /> 2016–2026 逐年高低点（5 品种）
+          <div className="mb-2 text-[12px] font-semibold">
+            2016–2026 逐年高低点（5 品种）
           </div>
           <AnnualBandChart data={annual} theme={theme} />
         </div>
@@ -191,8 +190,8 @@ function ThermoPanel({
   return (
     <div className="card p-3.5">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-[12px] font-semibold">
-          <Thermometer size={14} className="text-amber" /> 3 年板块位置温度计 · {sorted.length} 项
+        <div className="text-[12px] font-semibold">
+          3 年板块位置温度计 · {sorted.length} 项
         </div>
         <div className="flex gap-1 rounded border border-line p-0.5">
           {([

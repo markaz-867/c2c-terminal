@@ -35,7 +35,7 @@
   --amber: #F59E0B;
 }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; font-size: 17px; }
 body {
   margin: 0;
   min-height: 100vh;
@@ -92,8 +92,8 @@ body {
     gap: 4px;
     padding: 2px 7px;
     border-radius: 5px;
-    font-size: 11px;
-    line-height: 18px;
+    font-size: 12px;
+    line-height: 19px;
     border: 1px solid var(--line);
     background: var(--surface-2);
     color: var(--ink-2);
@@ -139,7 +139,7 @@ table.market-table {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 12px;
+  font-size: 13px;
 }
 table.market-table th, table.market-table td {
   padding: 7px 10px;
@@ -179,3 +179,13 @@ table.market-table thead .sticky-col { z-index: 3; background: var(--surface-2);
   html { scroll-behavior: auto; }
   .axis-active { animation: none; }
 }
+
+/* 统一适度放大细小字号，提升长时间看盘阅读舒适度 */
+.text-\[9px\] { font-size: 11px !important; }
+.text-\[10px\] { font-size: 12px !important; }
+.text-\[11px\] { font-size: 13px !important; }
+.text-\[12px\] { font-size: 14px !important; }
+.text-\[13px\] { font-size: 15px !important; }
+.text-\[15px\] { font-size: 16.5px !important; }
+.text-\[16px\] { font-size: 17.5px !important; }
+.text-\[17px\] { font-size: 19px !important; }

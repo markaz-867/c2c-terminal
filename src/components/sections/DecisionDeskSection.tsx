@@ -1,4 +1,3 @@
-import { Activity, Crosshair, FlaskConical, History, ShieldCheck, Zap } from 'lucide-react';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import type { AlertRulesConfig, AlertsLatestData, BacktestSummary, CatalystProposalsData, DrawerPayload, DynamicUniverseData, PhysicalAiAuditData, SemiEquipAuditData, IntelLatestData, LiveEquityRow, QuantLabReport, SimpleBenchmarkAuditData, SignalEfficacyAudit, Regime, SectorRegime, SnapshotData, StockTags } from '../../types/c2c';
 import type { ThemeName } from '../../hooks/useTheme';
@@ -85,13 +84,6 @@ function buildRegimes(rows: LiveEquityRow[], snapshot: SnapshotData): SectorRegi
   });
 }
 
-const decisionIcons = { 1: Activity, 2: Crosshair, 3: ShieldCheck, 4: History, 5: Zap, 6: FlaskConical };
-
-function TabIcon({ tab }: { tab: DecisionTab }) {
-  const Icon = decisionIcons[tab];
-  return <Icon size={15} strokeWidth={1.75} aria-hidden className="inline-block" />;
-}
-
 const decisionLabels: Record<DecisionTab, string> = {
   1: '赛道择时状态机与地缘剪刀差',
   2: '多因子候选池',
@@ -119,7 +111,7 @@ export function DecisionDeskSection({ tab: selected, allowedTabs = [1, 2, 3, 4, 
   const tab = allowedTabs.includes(selected) ? selected : allowedTabs[0];
   return <section id="sec-decision" className="section-anchor mb-8">
     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-      <h2 className="text-[17px] font-bold"><TabIcon tab={tab} /> {decisionLabels[tab]}</h2>
+      <h2 className="text-[17px] font-bold">{decisionLabels[tab]}</h2>
       <div className="num text-[11px] text-ink-2">{snapshot._meta.asof_date} · {rows.length} 只唯一标的</div>
     </div>
     {allowedTabs.length > 1 && (
@@ -132,7 +124,7 @@ export function DecisionDeskSection({ tab: selected, allowedTabs = [1, 2, 3, 4, 
             className={`flex flex-1 basis-32 items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11px] transition ${tab === key ? 'bg-surface font-semibold text-accent shadow-card' : 'text-ink-2 hover:text-ink'}`}
             onClick={() => setTab(key)}
           >
-            <TabIcon tab={key} />{decisionLabels[key]}
+            {decisionLabels[key]}
             {key === 5 && !!alertsLatest?.new_alerts.length && <span className="num text-up">{alertsLatest.new_alerts.length}</span>}
             {key === 6 && !!dynamicUniverse?.challengers.length && <span className="num text-accent">{dynamicUniverse.challengers.length}</span>}
           </button>

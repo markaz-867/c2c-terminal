@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { LayoutList, TrendingDown } from 'lucide-react';
 import type { ThemeName } from '../../hooks/useTheme';
 import type {
   DrawerPayload,
@@ -176,8 +175,8 @@ export function OverviewSection({ snapshot, indexItem, annual, diff, theme, onOp
       ) : tab === 'drawdown' ? (
         <div id="sec-drawdown" className="card p-4">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-[12px] font-semibold">
-              <TrendingDown size={14} className="text-down" /> 三层回撤梯度：宽基 / ETF 代理 · L2 板块 ETF · L2 唯一标的
+            <div className="text-[12px] font-semibold">
+              三层回撤梯度：宽基 / ETF 代理 · L2 板块 ETF · L2 唯一标的
             </div>
             <span className="text-[10px] text-ink-3">悬停看详情 · 点击圆点打开标的抽屉</span>
           </div>
@@ -189,7 +188,6 @@ export function OverviewSection({ snapshot, indexItem, annual, diff, theme, onOp
       ) : (
         <div className="space-y-3">
           <div className="card flex flex-wrap items-center gap-1.5 p-2">
-            <LayoutList size={13} className="shrink-0 text-accent" />
             {subTables.map((t) => (
               <button
                 key={t.key}

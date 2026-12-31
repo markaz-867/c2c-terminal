@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CalendarClock, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import type { BoardsData, CatalystStatusMap, CatalystStatusValue, DrawerPayload, EvidenceGrade } from '../../types/c2c';
 import { CATALYST_STATUS_LABEL, diffDays, isDueSoon, mergeCatalystStatuses, overdueCount, saveCatalystOverride } from '../../utils/catalyst';
 
@@ -55,7 +55,6 @@ export function CatalystCalendar({ boards, onOpen, onNavigate, catalystStatus, a
       <div className="card p-3.5">
         <div className="mb-3 flex flex-wrap items-center gap-2 rounded border border-line bg-surface-2 px-2.5 py-2 text-[10px]"><span className="text-amber">待核销 {overdueCount(statuses)} 条</span><span className="text-accent">未来 14 天内到期 {all.filter((c) => isDueSoon(statuses?.items[c.id], asofDate)).length} 条</span><button type="button" className="chip ml-auto" onClick={exportReview}>导出核销记录 JSON</button></div>
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <CalendarClock size={14} className="text-amber" />
           <select
             value={sector}
             onChange={(e) => setSector(e.target.value)}

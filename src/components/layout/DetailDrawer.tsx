@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { ArrowUpRight, CalendarDays, FileText, X } from 'lucide-react';
+import { ArrowUpRight, X } from 'lucide-react';
 import type { BoardsData, DrawerPayload, SnapshotIndexItem, StockTags } from '../../types/c2c';
 import { bandPosition, fmtKeyPct, fmtNum, fmtPct, NA, numClass } from '../../utils/format';
 import { classifyRegime, getInvalidation, getRegimeMeta } from '../../utils/screener';
@@ -126,8 +126,7 @@ export function DetailDrawer({ payload, onClose, onOpen, indexItem, boards, stoc
               {payload.detail || NA}
             </div>
             {payload.source && (
-              <div className="flex items-start gap-2 text-[11px] text-ink-3">
-                <FileText size={13} className="mt-0.5 shrink-0" />
+              <div className="text-[11px] text-ink-3">
                 <span>来源：{payload.source}</span>
               </div>
             )}
@@ -143,7 +142,6 @@ export function DetailDrawer({ payload, onClose, onOpen, indexItem, boards, stoc
             </div>
             <h2 className="serif text-xl font-bold leading-snug">{payload.item.title}</h2>
             <div className="flex items-center gap-2 text-[11px] text-ink-3">
-              <CalendarDays size={13} />
               <span>{payload.item.window}</span>
               <span>·</span>
               <span>{payload.item.sector}</span>
@@ -151,8 +149,7 @@ export function DetailDrawer({ payload, onClose, onOpen, indexItem, boards, stoc
             <div className="card whitespace-pre-wrap p-4 text-[12px] leading-relaxed text-ink-2">
               {payload.item.detail || NA}
             </div>
-            <div className="flex items-start gap-2 text-[11px] text-ink-3">
-              <FileText size={13} className="mt-0.5 shrink-0" />
+            <div className="text-[11px] text-ink-3">
               <span>来源：{payload.item.source}</span>
             </div>
             <div className="flex flex-wrap gap-1.5">

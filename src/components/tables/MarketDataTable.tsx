@@ -1,7 +1,7 @@
 import { MiniSparkline } from '../common/MicroCharts';
 import { Fragment, useMemo, useState } from 'react';
 import type { ReactNode, KeyboardEvent } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpDown, Download, Search, Table2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, Download, Search } from 'lucide-react';
 import type { DataState, DrawerPayload, LiveEquityRow } from '../../types/c2c';
 import { compareLabel, compareNullable, type DiffResult } from '../../utils/diff';
 import { exportCsv } from '../../utils/exportCsv';
@@ -258,7 +258,6 @@ export function MarketDataTable({
   return (
     <section id={id} className="card overflow-hidden">
       <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2.5">
-        <Table2 size={14} className="text-accent" />
         <h3 className="text-[12px] font-semibold">{title}</h3>
         <span className={`chip ${state === 'C' ? 'chip-c' : state === 'S' ? 'chip-s' : 'chip-l'}`}>[{state}]</span>
         <span className="num text-[10px] text-ink-3">

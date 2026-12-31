@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { AlertCircle, Layers3 } from 'lucide-react';
 import type { DrawerPayload, LedgerVerified, SnapshotData } from '../../types/c2c';
 import type { ThemeName } from '../../hooks/useTheme';
 import type { DiffResult } from '../../utils/diff';
@@ -45,8 +44,8 @@ export function L3AppsSection({ snapshot, ledger, diff, active, onChange, onOpen
 
       <div className="card mb-3 p-3.5">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-[12px] font-semibold text-amber">
-            <AlertCircle size={14} /> 结构一致 ≠ 数据齐备（真实缺口可视化）
+          <div className="text-[12px] font-semibold text-amber">
+            结构一致 ≠ 数据齐备（真实缺口可视化）
           </div>
           <span className="text-[10px] text-ink-3">缺口按账本登记逐行核对，绝不编造内容</span>
         </div>
@@ -96,8 +95,8 @@ export function L3AppsSection({ snapshot, ledger, diff, active, onChange, onOpen
       </div>
 
       <div className="card mb-3 p-3.5">
-        <div className="mb-2 flex items-center gap-2 text-[12px] font-semibold">
-          <Layers3 size={14} className="text-purple" /> {app.name}
+        <div className="mb-2 text-[12px] font-semibold">
+          {app.name}
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-ink-3">
           <span>观察池个股 {stocks.length} 行 / 主题 ETF {etfs.length} 行</span>
