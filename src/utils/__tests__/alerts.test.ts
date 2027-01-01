@@ -87,16 +87,17 @@ describe('今日一句话结论', () => {
   const signals = [{ name: '丙' } as AlertCandidateItem];
   it('拟退出优先于新增买点', () => {
     const result = buildTodayHeadline({ ...base, pending_exits: base.tracking_watchlist, new_alerts: signals }, null, null);
-    expect(result).toMatchObject({ level: 'danger', headline: '明日开盘拟退出 2 只（甲、乙）' });
+    expect(result).toMatchObject({ level: 'danger', headline: '下一交易日开盘拟退出 2 只（甲、乙）' });
+    expect(result.headline).not.toContain('\u660e\u65e5');
   });
   it('新增买点优先于临近止损', () => {
     expect(buildTodayHeadline({ ...base, new_alerts: signals }, null, null)).toMatchObject({
-      level: 'action', headline: '今日新增买点信号 1 只（次日 09:25–09:30 开盘观察）',
+      level: 'action', headline: '今日新增买点信号 1 只（下一交易日 09:25–09:30 开盘观察）',
     });
   });
   it('提示安全垫最小的持仓并给出具体卖出动作', () => {
     expect(buildTodayHeadline(base, null, null)).toMatchObject({
-      level: 'warn', headline: '持仓临近止损位（乙 · 安全垫 1.0%）· 收盘跌破 ¥99.00 次日开盘卖出',
+      level: 'warn', headline: '持仓临近止损位（乙 · 安全垫 1.0%）· 收盘跌破 ¥99.00 下一交易日开盘卖出',
     });
   });
   it('账户距历史高点回撤达 20% 触发熔断预警', () => {

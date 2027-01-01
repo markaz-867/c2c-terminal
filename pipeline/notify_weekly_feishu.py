@@ -217,7 +217,7 @@ def build_weekly_card(
 
     if pending_exits:
         names = "、".join(f"{x.get('name')}（{x.get('code')}）" for x in pending_exits[:5])
-        elements.append(_md(f"<font color='orange'>**明日开盘拟失效退出**　{sanitize_feishu_md(names)}（跌停锁死顺延）</font>"))
+        elements.append(_md(f"<font color='orange'>**下一交易日开盘拟失效退出**　{sanitize_feishu_md(names)}（跌停锁死顺延）</font>"))
 
     # 2. 跟踪持仓灰底子卡片（与日更卡保持同一套高颜值视觉语言）
     elements.append(_md(f"**👁️ 当前跟踪持仓明细（{len(tracking)} 只）**", size="notation"))

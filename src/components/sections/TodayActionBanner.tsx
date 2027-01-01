@@ -42,15 +42,15 @@ export function TodayActionBanner({ alerts, intelLatest, catalystProposals, cata
         <p>赛道 S0 {percent(gate?.s0_ratio)} · 个股 S0 {percent(gate?.stock_s0_ratio)}</p>
       </div>
       <div className={card}>
-        <h3 className="font-semibold text-ink">持仓与明日触发价 · 跟踪池 {alerts ? tracking.length : NA} 只</h3>
-        {exits > 0 && <strong className="rounded bg-orange-500/15 px-1 text-orange-600 dark:text-orange-400">明日开盘拟退出 {exits} 只</strong>}
+        <h3 className="font-semibold text-ink">持仓与下一交易日触发价 · 跟踪池 {alerts ? tracking.length : NA} 只</h3>
+        {exits > 0 && <strong className="rounded bg-orange-500/15 px-1 text-orange-600 dark:text-orange-400">下一交易日开盘拟退出 {exits} 只</strong>}
         <p>主止损位 · {tracking.slice(0, 3).map(t => t.name + ' ' + fmtPrice(t.invalidation_spec?.primary_stop_price)).join('、') || NA}</p>
       </div>
       <div className={card}>
         <h3 className="font-semibold text-ink">可买新信号与股数</h3>
         <p className="font-semibold text-accent">{!alerts ? '信号暂不可用' : buys.length ? '可买 ' + buys.length + ' 只' : '今日无可执行动作（观望即策略）'}</p>
         {buys.length > 0 && <>
-          <p className="font-semibold">{alerts?.is_intraday ? '盘中预览 · 待收盘确认后次日开盘' : '下一交易日开盘（09:25–09:30）'}</p>
+          <p className="font-semibold">{alerts?.is_intraday ? '盘中预览 · 待收盘确认后下一交易日开盘' : '下一交易日开盘（09:25–09:30）'}</p>
           {buys.map(({ item, shares, estWorstLossYuan }) => {
             const plan = resolveEntryPlan(item, alerts?.is_intraday);
             return <p key={item.code}>{item.name} {shares} 股{plan && ` · 区间 ${formatEntryRange(plan)}`} · 最坏估算亏 ¥{fmtPrice(estWorstLossYuan)}</p>;

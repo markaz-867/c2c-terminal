@@ -147,7 +147,7 @@ function Ribbon({ alerts, snapshot, accountProfile: profile, onChange, onReview,
       <Heading>在轨持仓与保护状态</Heading>
       <div className={kpiRow}>
         <strong className={value}>{alerts?.tracking_watchlist.length ?? NA} 只</strong>
-        {exits > 0 && <b className="rounded-full bg-red-500/10 px-2 py-0.5 text-[10px] text-red-500">明日拟退出 {exits} 只</b>}
+        {exits > 0 && <b className="rounded-full bg-red-500/10 px-2 py-0.5 text-[10px] text-red-500">下一交易日拟退出 {exits} 只</b>}
       </div>
       <div className={midRow}>
         {tightest ? (
@@ -273,7 +273,7 @@ function Decisions({ alerts, intelLatest, snapshot, onOpen, rules, accountProfil
     <section className="space-y-3">
       <Heading>在轨跟踪持仓监控</Heading>
       {alerts.pending_exits?.map(x => <p key={x.code} className="rounded-lg bg-red-500/10 p-3 text-red-500">
-        明日开盘拟退出 · {x.name} {x.pending_exit_from} {signalText(x.pending_exit_reason)} · 跌停锁死顺延
+        下一交易日开盘拟退出 · {x.name} {x.pending_exit_from} {signalText(x.pending_exit_reason)} · 跌停锁死顺延
       </p>)}
       {holdings.length ? holdings.map(x => {
         const row = rows.find(r => r.code === x.code);

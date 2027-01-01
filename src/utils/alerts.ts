@@ -87,7 +87,7 @@ export function buildTodayHeadline(
   const detail = alerts.is_intraday ? '盘中预览 · 待收盘确认 · ' + events : events;
   if (exits.length) {
     const names = exits.map(x => stripUiEmoji(x.name) || x.code).join('、');
-    return { level: 'danger', headline: `明日开盘拟退出 ${exits.length} 只（${names}）`, detail };
+    return { level: 'danger', headline: `下一交易日开盘拟退出 ${exits.length} 只（${names}）`, detail };
   }
   const dd = computeAccountDrawdown(accountProfile);
   if (dd?.triggered) {
@@ -98,7 +98,7 @@ export function buildTodayHeadline(
     };
   }
   if (signals.length) {
-    return { level: 'action', headline: `今日新增买点信号 ${signals.length} 只（次日 09:25–09:30 开盘观察）`, detail };
+    return { level: 'action', headline: `今日新增买点信号 ${signals.length} 只（下一交易日 09:25–09:30 开盘观察）`, detail };
   }
 
   let nearest: { name: string; stop: number; cushion: number } | undefined;
@@ -114,7 +114,7 @@ export function buildTodayHeadline(
   if (nearest && nearest.cushion < 3) {
     return {
       level: 'warn',
-      headline: `持仓临近止损位（${nearest.name} · 安全垫 ${nearest.cushion.toFixed(1)}%）· 收盘跌破 ¥${fmtPrice(nearest.stop)} 次日开盘卖出`,
+      headline: `持仓临近止损位（${nearest.name} · 安全垫 ${nearest.cushion.toFixed(1)}%）· 收盘跌破 ¥${fmtPrice(nearest.stop)} 下一交易日开盘卖出`,
       detail,
     };
   }

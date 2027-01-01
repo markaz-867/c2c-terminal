@@ -381,8 +381,8 @@ def _alert_section_v2(alerts: Dict[str, Any], mode: str = "close") -> List[Dict[
         title = "**⚡ V3.8-Frozen 盘中预览信号（未定型 · 待收盘确认）**"
         empty = "当前盘中无新增达标信号（观望即策略）"
     else:
-        title = "**⚡ V3.8-Frozen 正式买点信号（次日开盘拟观察）**"
-        empty = "今日无新增买点信号（明日无新开仓动作，观望即策略）"
+        title = "**⚡ V3.8-Frozen 正式买点信号（下一交易日开盘拟观察）**"
+        empty = "今日无新增买点信号（下一交易日无新开仓动作，观望即策略）"
     out = [_md(title, size="notation")]
     if new_items:
         out.extend(_card_stock(x, i, mode) for i, x in enumerate(new_items[:3]))
@@ -467,7 +467,7 @@ def build_card(site_url: str, mode: str = "close", alerts_file: str = "public/da
         if mode == "close":
             if alerts.get("pending_exits"):
                 names = "、".join(f"{x.get('name')}（{x['code']}）" for x in alerts["pending_exits"])
-                elements.append(_md(f"<font color='orange'>**明日开盘拟失效退出**　{names}（跌停锁死顺延）</font>"))
+                elements.append(_md(f"<font color='orange'>**下一交易日开盘拟失效退出**　{names}（跌停锁死顺延）</font>"))
             announcement_alert = _announcement_alert_panel(Path(intel_file))
             if announcement_alert:
                 elements.append(announcement_alert)
@@ -478,7 +478,7 @@ def build_card(site_url: str, mode: str = "close", alerts_file: str = "public/da
             if proposal_alert:
                 elements.append(proposal_alert)
         candidates = compute_top_candidates(snap, load_json(STATIC_DIR / "stock_tags.json"), 3)
-        ranking = [_md("<font color='grey'>以下为全池四维综合打分参考榜，不代表 V3.8-Frozen 买点信号，请勿直接据此次日开盘下单。</font>")]
+        ranking = [_md("<font color='grey'>以下为全池四维综合打分参考榜，不代表 V3.8-Frozen 买点信号，请勿直接据此于下一交易日开盘下单。</font>")]
         for x in candidates[:3]:
             x = dict(x)
             x["sector_regime"] = sector_map.get(x.get("sector"), "—")
@@ -585,7 +585,7 @@ def main() -> int:
         text_blob = json.dumps(payload, ensure_ascii=False)
         assert payload.get("msg_type") == "interactive" and "C2C" in text_blob
         assert payload["card"]["schema"] == "2.0" and "elements" in payload["card"]["body"]
-        assert "明日开盘拟失效退出" in text_blob and "待退出" in text_blob
+        assert "下一交易日开盘拟失效退出" in text_blob and "待退出" in text_blob
         assert "#code=" in text_blob
         intraday_payload = build_card("https://example.invalid/c2c/", "intraday", str(self_alerts), str(self_intel), str(self_proposals))
         intraday_blob = json.dumps(intraday_payload, ensure_ascii=False)
@@ -622,10 +622,12 @@ def main() -> int:
         empty = Path(tempfile.gettempdir()) / "c2c-empty-alerts.json"
         empty.write_text(json.dumps({"new_alerts": [], "invalidated_today": []}), encoding="utf-8")
         assert not should_send_intraday(load_json(empty), False)
-        for mode, message in (("close", "明日无新开仓动作"), ("intraday", "当前盘中无新增达标信号")):
+        for mode, message in (("close", "下一交易日无新开仓动作"), ("intraday", "当前盘中无新增达标信号")):
             empty_card = build_card("", mode, str(empty))
             check_card(empty_card)
             assert message in str(empty_card)
+        ambiguous_tomorrow = "\u660e\u65e5"
+        assert ambiguous_tomorrow not in text_blob and ambiguous_tomorrow not in intraday_blob
         print("notify_feishu self-test: PASS")
         return 0
 
